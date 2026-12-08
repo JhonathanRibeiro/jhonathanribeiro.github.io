@@ -1,150 +1,248 @@
-<!DOCTYPE html>
-<html lang="pt-br">
+<!doctype html>
+<html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <title>Website Under Construction</title>
-  <meta content="width=device-width, initial-scale=1.0" name="viewport">
-  <meta name="keywords" content="Desenvolvimento web,criação de sites,html,css,javascript,
-  aplicativos,programador,website em construção,blog de tecnologia, tendencias, dicas,
-  promoções, condições de pagamento,aplicativos,desenvolvimento,web,app,blog">
-  
-  <meta name="description" content="Olá, me chamo Jhonathan Ribeiro,sou desenvolvedor web e mobile em 
-  Pato Branco - PR. Especialista na criação de sites e aplicativos com layouts desenvolvidos do zero totalmente responsivos, otimização para motores de busca (SEO - Search Engine Optimization), integração  com Web APIs, criação de single page aplications e muito mais! Confira!">
-  <meta name="robots" content="index">
-  <meta name="author" content="Jhonathan Ribeiro">
-  <meta name="creator" content="Jhonathan Ribeiro">
-  <meta http-equiv="content-language" content="pt-br">
-  <meta name="application-name" content="Site Jhonathan Ribeiro">
-  <!-- Meta tags Facebook -->
-  <meta property=”og:locale” content=”pt_BR”>
-  <meta property=”og:type” content=”website”>
-  <meta property=”og:title” content=”Título da página ou artigo”>
-  <meta property=”og:description” content=”Uma descrição para página ou artigo”>
-  <meta property=”og:url” content=”http://www.neilpatel.com”>
-  <meta property=”og:site_name” content=”Neil Patel”>
-  <meta property=”og:image” content=”www.neilpatel.com/imagem1983.jpg”>
-  <!-- Favicons -->
-  <link href="img/favicon.png" rel="icon">
-  <link href="img/apple-touch-icon.png" rel="apple-touch-icon">
-  <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css?family=Lato:300,400,700,900" rel="stylesheet">
-  <!-- Bootstrap CSS File -->
-  <link href="lib/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-  <!-- Libraries CSS Files -->
-  <link href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
-  <link href="css/style.css" rel="stylesheet">
-  <script data-ad-client="ca-pub-6965206929061734" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Portfólio de Jhonathan Ribeiro — Engenheiro de Software Sênior, Full Stack e Coordenador de Inovação em Pato Branco, PR. CooperSoft, SoyVision e IA aplicada ao agro.">
+<link rel="icon" href="data:,">
+<title>Jhonathan Ribeiro — Portfólio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef1ed; --bg2:#e3e9e1; --surface:#ffffff; --surface2:#f7f8f6;
+  --ink:#101613; --muted:#5a665e; --line:#d5ddd3;
+  --green:#14532d; --green2:#166534; --lime:#84cc16; --amber:#b45309; --amber-bg:#fef3c7;
+  --chip:#e8efe6;
+  --radius:20px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0b100d; --bg2:#111814; --surface:#151d17; --surface2:#1a241c; --ink:#edf2ec; --muted:#a8b5aa; --line:#2a352c; --green:#4ade80; --green2:#22c55e; --chip:#1e2b20; --amber-bg:#2b2110; }
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))}
+a{color:inherit} button,[role="button"]{min-height:44px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.topbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb, var(--bg) 88%, transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.topbar-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
+.logo{font-family:Archivo,sans-serif;font-weight:900;letter-spacing:-.02em;font-size:20px;text-decoration:none}
+.logo span{color:var(--green2)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{text-decoration:none;font-weight:700;font-size:14px;padding:10px 12px;border-radius:999px;color:var(--muted)}
+nav a:hover{background:var(--chip);color:var(--ink)}
+.hero{padding:52px 0 28px}
+.hero-grid{display:grid;grid-template-columns:1.35fr .85fr;gap:28px;align-items:start}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:800}
+.dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px #22c55e22}
+h1{font-family:Archivo,sans-serif;font-size:clamp(42px,7vw,76px);line-height:.95;letter-spacing:-.04em;margin:18px 0 14px}
+h1 em{font-style:normal;color:var(--green2)}
+.lead{font-size:19px;color:var(--muted);max-width:640px;margin:0}
+.lead strong{color:var(--ink)}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:800;font-size:15px;padding:13px 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);min-height:48px}
+.btn.primary{background:var(--green);color:#fff;border-color:var(--green)}
+@media(prefers-color-scheme:dark){.btn.primary{background:#22c55e;color:#07130a;border-color:#22c55e}}
+.btn:hover{transform:translateY(-1px)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.profile-card h3{margin:0 0 4px;font-family:Archivo,sans-serif;font-size:20px}
+.profile-card p{margin:0;color:var(--muted);font-size:14px}
+.meta{margin-top:16px;display:grid;gap:10px;font-size:14px}
+.meta div{display:flex;justify-content:space-between;gap:12px;border-top:1px dashed var(--line);padding-top:10px}
+.meta b{white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:28px 0 8px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat strong{font-family:Archivo,sans-serif;font-size:28px;line-height:1;display:block;letter-spacing:-.03em}
+.stat span{font-size:13px;color:var(--muted);font-weight:700}
+section{padding:42px 0}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:20px;flex-wrap:wrap}
+h2{font-family:Archivo,sans-serif;font-size:clamp(28px,4vw,40px);letter-spacing:-.03em;line-height:1.05;margin:0}
+.sec-head p{color:var(--muted);max-width:520px;margin:6px 0 0}
+.featured{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.proj{overflow:hidden;display:flex;flex-direction:column}
+.proj-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.tag{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--chip);padding:6px 8px;border-radius:999px;white-space:nowrap}
+.proj h3{font-family:Archivo,sans-serif;font-size:26px;line-height:1.1;margin:12px 0 8px;letter-spacing:-.02em}
+.proj p{color:var(--muted);margin:0;font-size:15px}
+.numbers{display:flex;gap:16px;flex-wrap:wrap;margin:18px 0;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.numbers div strong{font-family:Archivo,sans-serif;font-size:22px;display:block;line-height:1}
+.numbers div span{font-size:12px;color:var(--muted);font-weight:700}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:14px}
+.tags span{font-size:12px;font-weight:800;background:var(--surface2);border:1px solid var(--line);padding:6px 9px;border-radius:999px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.mini h3{font-family:Archivo,sans-serif;margin:10px 0 6px;font-size:19px;line-height:1.2}
+.mini p{color:var(--muted);font-size:14px;margin:0}
+.stack-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stack-grid h3{font-size:14px;text-transform:uppercase;letter-spacing:.07em;color:var(--green2);margin:0 0 12px;font-family:"JetBrains Mono",monospace}
+.stack-grid ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-weight:700;font-size:14px}
+.timeline{display:grid;gap:0}
+.tl{display:grid;grid-template-columns:150px 1fr;gap:18px;padding:18px 0;border-top:1px solid var(--line)}
+.tl time{font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:700;color:var(--muted)}
+.tl h3{margin:0;font-family:Archivo,sans-serif;font-size:18px}
+.tl p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.research{background:var(--green);color:#eaffef;border-radius:24px;padding:28px;display:grid;grid-template-columns:1.2fr .8fr;gap:24px}
+@media(prefers-color-scheme:dark){.research{background:#14251a}}
+.research h2{color:#fff}.research p{color:#cfe8d3}
+.research .card{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff}
+.research .card p{color:#d6ead9;font-size:14px}
+.articles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.article-card{cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit}
+.article-card:hover{border-color:var(--green2)}
+.article-card h3{font-family:Archivo,sans-serif;font-size:20px;line-height:1.2;margin:10px 0 8px}
+.article-card p{color:var(--muted);font-size:14px;margin:0}
+.read{margin-top:14px;font-weight:800;color:var(--green2);font-size:14px}
+.reader{margin-top:16px;display:none}
+.reader.open{display:block}
+.reader article{max-width:760px}
+.reader h3{font-family:Archivo,sans-serif;font-size:30px;line-height:1.1;margin:6px 0 12px}
+.reader p,.reader li{color:var(--muted)} .reader p strong,.reader li strong{color:var(--ink)}
+.reader h4{font-family:Archivo,sans-serif;margin:22px 0 6px;color:var(--ink)}
+.close-btn{float:right}
+.contact{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:28px;display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:center}
+.contact-links{display:grid;gap:10px}
+.contact-links a{display:flex;justify-content:space-between;gap:12px;text-decoration:none;font-weight:800;border:1px solid var(--line);background:var(--surface2);padding:14px 16px;border-radius:14px;min-height:52px;align-items:center}
+footer{padding:28px 0 10px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--muted);background:var(--amber-bg);border-radius:12px;padding:12px 14px;margin-top:14px}
+@media(max-width:900px){.hero-grid,.featured,.research,.contact{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.grid3,.articles,.stack-grid{grid-template-columns:1fr 1fr} nav{order:3;width:100%}}
+@media(max-width:560px){.grid3,.articles,.stack-grid{grid-template-columns:1fr}.tl{grid-template-columns:1fr;gap:4px}.hero{padding-top:28px}}
+</style>
 </head>
 <body>
-  <div id="h">
-    <header>
-    <div class="container">
-      <div class="row">
-        <div class="col-md-8 col-md-12 col-sm-12 col-md-offset-2 content">
-          <h1 class="text-center">Jhonathan Ribeiro</h1>
-          <h5 style="line-height: 17px;"><b>Em construção</b></h5>
-          <h2><b>Este site será lançado em:</b></h2>
-          <div class="countdown-header">
-            <div class="countdown" data-date="2020/08/31"></div>
-          </div>
-        </div>
-      </div><!--/row-->
-    </div><!--/container-->
-  </header>
-  <header>
-    <div class="container text-center">
-      <a href="#">
-       <div class="arrow" id="scroll-arrow">
-         <span></span>
-         <span></span>
-       </div>
-      </a>
-    </div>
-  </header>
-  </div>
-  <div class="container newsletter-section">
-    <section class="cta-section theme-bg-light py-5">
-      <div class="container text-center">
-          <h2 class="heading">Avise-me quando estiver tudo pronto</h2>
-            <div class="container">
-              <div class="intro">
-                Promoções exclusivas de inauguração, ganhe descontos de até 50% e brindes.🤩🏆🎁
-                (Somente os 100 primeiros inscritos irão concorrer, vai perder essa? 😎)<br>
-                 Clique no botão abaixo e informe seu melhor e-mail. 😊
-               </div>
-            </div><br>
-          <form class="signup-form form-inline justify-content-center pt-3" id="Form_login"
-          method="POST" action="https://github.us18.list-manage.com/subscribe/post?u=267ca37c6e5348cd9abb7f3c0&amp;id=1aa891af16"">
-              <button type="submit" class="btn btn-primary btn-news">Inscrever-se</button>
-          </form>
-      </div><!--//container-->
-  </section>
-  </div>
-  <div class="container bg-dark text-center">
-   <p>Desenvolvido por Jhonathan Ribeiro&copy;2020 - Todos os direitos reservados.</p>
-   <p>
-    <ul class="social-list list-inline py-3 mx-auto text-center">
-      <li class="list-inline-item">
-          <a href="https://twitter.com/jhonathanjbr/" target="_blank">
-              <i class="fa fa-twitter fa-fw"></i>
-          </a>
-      </li>
-      <li class="list-inline-item">
-          <a href="https://www.linkedin.com/in/jhonathan-ribeiro/"
-              target="_blank">
-              <i class="fa fa-linkedin fa-fw"></i>
-          </a>
-      </li>
-      <li class="list-inline-item">
-          <a href="https://www.facebook.com/Jhonathanjbr"
-              target="_blank">
-              <i class="fa fa-facebook fa-fw"></i>
-          </a>
-      </li>
-      <li class="list-inline-item">
-          <a href="https://www.instagram.com/jhonathanrjb/" target="_blank"><i
-                  class="fa fa-instagram fa-fw"></i>
-          </a>
-      </li>
-      <li class="list-inline-item">
-          <a href="https://github.com/JhonathanRibeiro" target="_blank"><i
-                  class="fa fa-github-alt fa-fw">
-              </i>
-          </a>
-      </li>
-      <li class="list-inline-item">
-        <a href="https://jhonathanribeiro.tumblr.com/" target="_blank"><i
-                class="fa fa-tumblr fa-fw">
-            </i>
-        </a>
-    </li>
-  </ul>
-   </p>
-  </div>
-  <!-- JavaScript Libraries -->
-  <script src="lib/jquery/jquery.min.js"></script>
-  <script src="lib/bootstrap/js/bootstrap.min.js"></script>
-  <script src="lib/countdown/jquery.plugin.min.js"></script>
-  <script src="lib/countdown/jquery.countdown.min.js"></script>
-  <!-- Template Main Javascript File -->
-  <script src="js/main.js"></script>
-  <script>
-    // É executado apenas uma vez
-    var $brandImage = $("#scroll-arrow");
-    $(window).scroll(function() {
-        // Usa a refêrencia salva anteriormente
-        $brandImage.fadeOut();
-    });
-  </script>
- <!-- Global site tag (gtag.js) - Google Analytics -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=UA-151948537-3">
-</script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+<header class="topbar"><div class="wrap topbar-in"><a class="logo" href="#inicio">jhonathan<span>.</span>dev</a><nav aria-label="Navegação principal"><a href="#projetos">Projetos</a><a href="#stack">Stack</a><a href="#trajetoria">Trajetória</a><a href="#artigos">Artigos</a><a href="#contato">Contato</a></nav><a class="btn primary" style="min-height:44px;padding:10px 16px" href="mailto:rjhonathanribeiro@gmail.com">Falar comigo</a></div></header>
 
-  gtag('config', 'UA-151948537-3');
+<main class="wrap" id="inicio">
+  <div class="hero">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow"><span class="dot"></span> Pato Branco, PR · Disponível para projetos remotos</span>
+        <h1>Jhonathan<br>Ribeiro<em>.</em></h1>
+        <p class="lead"><strong>Coordenador de Inovação e Engenheiro de Software Sênior.</strong> Construo software do zero que entra em produção e fica: o <strong>CooperSoft</strong>, usado por mais de 500 pessoas todos os dias, e o <strong>SoyVision</strong>, IA de visão computacional para classificação de grãos em 14 unidades.</p>
+        <div class="cta">
+          <a class="btn primary" href="#projetos">Ver projetos ↓</a>
+          <a class="btn" href="https://github.com/JhonathanRibeiro" target="_blank" rel="noopener">GitHub ↗</a>
+          <a class="btn" href="https://www.linkedin.com/in/jhonathan-ribeiro" target="_blank" rel="noopener">LinkedIn ↗</a>
+        </div>
+      </div>
+      <aside class="card profile-card">
+        <h3>Resumo rápido</h3>
+        <p>Full Stack · Arquitetura · IA aplicada ao agro</p>
+        <div class="meta">
+          <div><span>Empresa atual</span><b>Cooperativa Tradição</b></div>
+          <div><span>Cargo</span><b>Coord. de Inovação</b></div>
+          <div><span>Desde</span><b>2019 em tecnologia</b></div>
+          <div><span>Pesquisa</span><b>Mestrado UTFPR — IA / Visão</b></div>
+          <div><span>Foco</span><b>Produto, IA e escala</b></div>
+        </div>
+        <div class="note">Este site é 100% frontend, sem backend. Para publicar no Netlify ou GitHub Pages, basta usar este único arquivo <b>index.html</b> — e os artigos abaixo já vivem dentro dele, prontos para virar arquivos Markdown depois.</div>
+      </aside>
+    </div>
+    <div class="stats">
+      <div class="stat"><strong>576</strong><span>usuários no CooperSoft</span></div>
+      <div class="stat"><strong>70 mil+</strong><span>atividades na plataforma</span></div>
+      <div class="stat"><strong>14</strong><span>unidades com SoyVision</span></div>
+      <div class="stat"><strong>R$ 950 mil</strong><span>economia anual estimada*</span></div>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin:4px 2px 0">* Estimativa registrada no currículo para o CooperSoft.</p>
+  </div>
+
+  <section id="projetos">
+    <div class="sec-head"><div><h2>Projetos em destaque</h2><p>Não são demos. São sistemas em produção, com usuário real, número real e manutenção contínua desde 2022.</p></div></div>
+    <div class="featured">
+      <article class="card proj">
+        <div class="proj-top"><span class="tag">Produto interno · Desde 2022</span><span class="tag">★ Principal</span></div>
+        <h3>CooperSoft</h3>
+        <p>Plataforma corporativa construída do zero — um “Jira” sob medida para uma cooperativa agro de R$ 3 bilhões/ano e mais de 1.000 colaboradores. Gestão de atividades, projetos e fluxos internos, hoje evoluindo para um ecossistema integrado (V2) com cerca de 85 projetos mapeados e mais de 2.000 atividades de backlog, 1.700+ estruturadas por automação.</p>
+        <div class="numbers"><div><strong>576</strong><span>usuários ativos</span></div><div><strong>70k+</strong><span>atividades</span></div><div><strong>~85</strong><span>projetos no ecossistema</span></div></div>
+        <div class="tags"><span>React</span><span>Node.js</span><span>MySQL</span><span>Redis</span><span>Knex</span><span>Arquitetura</span></div>
+      </article>
+      <article class="card proj">
+        <div class="proj-top"><span class="tag">IA · Visão computacional</span><span class="tag">3º lugar / 40</span></div>
+        <h3>SoyVision</h3>
+        <p>Solução de IA para classificação de grãos com imagens densas: captura, pré-anotação, construção de dataset, treino e inferência. Pipeline com YOLO e CVAT, implantado em 14 unidades. Projeto premiado com o 3º lugar geral entre 40 residentes na Residência em IA do SENAI Paraná — e hoje é o ambiente prático da minha pesquisa de mestrado.</p>
+        <div class="numbers"><div><strong>14</strong><span>unidades implantadas</span></div><div><strong>YOLO</strong><span>detecção</span></div><div><strong>CVAT</strong><span>anotação</span></div></div>
+        <div class="tags"><span>Python</span><span>YOLO</span><span>CVAT</span><span>Dataset</span><span>Pré-anotação</span><span>IA aplicada</span></div>
+      </article>
+    </div>
+
+    <div class="grid3" style="margin-top:14px">
+      <article class="card mini"><span class="tag">Mobile · Campo</span><h3>E-Campo</h3><p>Aplicativo React Native + Expo para propriedades agrícolas e checklists em campo, com sincronização offline (SQLite ↔ MySQL sem perda de dados) e mapa Leaflet embarcado via WebView.</p><div class="tags"><span>React Native</span><span>Expo</span><span>SQLite</span><span>Leaflet</span></div></article>
+      <article class="card mini"><span class="tag">Módulo CooperSoft</span><h3>Universidade Tradição</h3><p>Módulo de capacitação dentro do CooperSoft, com integrações existentes reaproveitadas (incluindo Google Drive) e base própria de tabelas — formação interna sem comprar mais uma ferramenta.</p><div class="tags"><span>React</span><span>Node.js</span><span>Google Drive</span></div></article>
+      <article class="card mini"><span class="tag">Ecossistema V2</span><h3>E-Frotas, Social, Gamificação & BI</h3><p>Frentes recentes do CooperSoft V2: gestão de frotas, social interno, gamificação, BI e ferramentas de Marketing — consolidando sistemas legados sem perder funcionalidade que o negócio usa.</p><div class="tags"><span>Produto</span><span>Integrações</span><span>BI</span><span>Mobile iOS</span></div></article>
+    </div>
+  </section>
+
+  <section id="stack">
+    <div class="sec-head"><div><h2>Stack que eu uso em produção</h2><p>O que está aqui é o que sustenta os projetos acima — não uma lista de cursos.</p></div></div>
+    <div class="stack-grid">
+      <div class="card"><h3>Backend</h3><ul><li>Node.js · Express</li><li>Python</li><li>PHP</li><li>APIs REST</li><li>Testes automatizados</li></ul></div>
+      <div class="card"><h3>Frontend & Mobile</h3><ul><li>React</li><li>React Native · Expo</li><li>JavaScript</li><li>Leaflet</li><li>WebView / híbrido</li></ul></div>
+      <div class="card"><h3>Dados & Infra</h3><ul><li>MySQL · PostgreSQL</li><li>Redis · Knex</li><li>Docker · Git</li><li>Jenkins · n8n</li><li>Google Cloud / Drive</li></ul></div>
+      <div class="card"><h3>IA & Automação</h3><ul><li>YOLO · CVAT</li><li>Datasets & pré-anotação</li><li>Puppeteer / Chromium</li><li>WhatsApp APIs</li><li>Codex · Claude Code · Gemini*</li></ul></div>
+    </div>
+    <p style="font-size:12px;color:var(--muted)">* Desenvolvimento AI-first com revisão, arquitetura e validação sob minha responsabilidade.</p>
+  </section>
+
+  <section id="trajetoria">
+    <div class="sec-head"><div><h2>Trajetória</h2><p>De jovem aprendiz a coordenação de inovação — sempre construindo, nunca só gerenciando papel.</p></div></div>
+    <div class="card" style="padding-top:6px;padding-bottom:6px">
+      <div class="timeline">
+        <div class="tl"><time>2026 — atual</time><div><h3>Coordenador de Inovação — Cooperativa Tradição</h3><p>Liderança de projetos de inovação, IA e transformação digital, incluindo SoyVision e a evolução do CooperSoft.</p></div></div>
+        <div class="tl"><time>2022 — 2025</time><div><h3>Engenheiro de Software Sênior — Cooperativa Tradição</h3><p>Criação e evolução do CooperSoft do zero, arquitetura Full Stack e entregas usadas por centenas de colaboradores.</p></div></div>
+        <div class="tl"><time>2022</time><div><h3>Estagiário de Desenvolvimento — WEG</h3><p>Experiência industrial em Jaraguá do Sul antes de assumir o CooperSoft em tempo integral.</p></div></div>
+        <div class="tl"><time>2021</time><div><h3>Estagiário — Sudoeste Informática</h3><p>Primeiras entregas profissionais em desenvolvimento de software.</p></div></div>
+        <div class="tl" style="border-bottom:none"><time>2019 — 2020</time><div><h3>Jovem Aprendiz — Atlas Eletrodomésticos</h3><p>Início da trajetória profissional em Pato Branco.</p></div></div>
+      </div>
+    </div>
+    <div style="height:14px"></div>
+    <div class="grid3">
+      <div class="card mini"><span class="tag">Formação</span><h3>Mestrado — UTFPR</h3><p>Engenharia Elétrica e de Computação (PPGEEC, Pato Branco), linha Processamento de Informação. Em andamento, foco em IA e visão computacional.</p></div>
+      <div class="card mini"><span class="tag">Especialização</span><h3>IA Aplicada à Indústria — SENAI PR</h3><p>Pós-graduação e Residência em IA, onde o SoyVision ficou em 3º lugar geral entre 40 residentes.</p></div>
+      <div class="card mini"><span class="tag">Base</span><h3>ADS + Técnico em Informática</h3><p>Tecnólogo em Análise e Desenvolvimento de Sistemas (UTFPR) e técnico em Informática (IFPR).</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="research">
+      <div><h2>Pesquisa de mestrado</h2><p><strong style="color:#fff">Seleção adaptativa de instâncias para construção de datasets confiáveis em imagens densas de grãos.</strong> Em imagem densa, anotar tudo custa caro e anotar mal custa o modelo. Minha contribuição é o método que decide o que vale revisão humana primeiro — usando o SoyVision como ambiente experimental real, sob orientação do Prof. Dalcimar Casanova (UTFPR).</p></div>
+      <div class="card"><h3 style="margin:0 0 8px;font-family:Archivo,sans-serif">Por que isso importa fora da academia?</h3><p>Menos horas de anotação, dataset mais confiável e modelo melhor com o mesmo orçamento. É o mesmo problema que qualquer empresa com visão computacional em produção enfrenta.</p></div>
+    </div>
+  </section>
+
+  <section id="artigos">
+    <div class="sec-head"><div><h2>Artigos</h2><p>Textos curtos e diretos sobre o que eu construí. Clique para ler aqui mesmo — sem sair da página.</p></div><span class="tag">Formato pronto p/ Markdown</span></div>
+    <div class="articles" role="list">
+      <button class="card article-card" onclick="openArticle('a1')" aria-haspopup="true"><span class="tag">IA · Caso real</span><h3>SoyVision: IA para classificar grãos em 14 unidades</h3><p>O problema, o pipeline com YOLO e CVAT e o que a implantação ensinou sobre dataset.</p><div class="read">Ler artigo →</div></button>
+      <button class="card article-card" onclick="openArticle('a2')" aria-haspopup="true"><span class="tag">Produto · Arquitetura</span><h3>CooperSoft: do zero a 576 usuários sem comprar um Jira</h3><p>Por que construir dentro de casa fez sentido — e o preço de manter isso vivo por anos.</p><div class="read">Ler artigo →</div></button>
+      <button class="card article-card" onclick="openArticle('a3')" aria-haspopup="true"><span class="tag">Pesquisa · Mestrado</span><h3>Nem toda anotação vale o mesmo: seleção adaptativa de instâncias</h3><p>A ideia central da minha pesquisa, explicada sem jargão desnecessário.</p><div class="read">Ler artigo →</div></button>
+    </div>
+
+    <div class="card reader" id="reader" aria-live="polite">
+      <button class="btn close-btn" onclick="closeArticle()">Fechar ✕</button>
+      <div id="reader-content"></div>
+    </div>
+  </section>
+
+  <section id="contato">
+    <div class="contact">
+      <div><h2>Vamos construir algo que entra em produção?</h2><p style="color:var(--muted)">Para vagas remotas, consultoria ou projetos de IA e software interno: me chama no e-mail ou no LinkedIn. Respondo direto, sem intermediário.</p><div class="cta"><a class="btn primary" href="mailto:rjhonathanribeiro@gmail.com">rjhonathanribeiro@gmail.com</a><a class="btn" href="tel:+5546999100267">(46) 99910-0267</a></div></div>
+      <div class="contact-links">
+        <a href="https://github.com/JhonathanRibeiro" target="_blank" rel="noopener"><span>GitHub — código e SoyVision</span><span>↗</span></a>
+        <a href="https://www.linkedin.com/in/jhonathan-ribeiro" target="_blank" rel="noopener"><span>LinkedIn — trajetória completa</span><span>↗</span></a>
+        <a href="mailto:rjhonathanribeiro@gmail.com"><span>E-mail — contato direto</span><span>↗</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="wrap"><span>© 2026 Jhonathan Ribeiro · Pato Branco, PR, Brasil</span><span>Site estático de um arquivo — pronto para Netlify, GitHub Pages ou Vercel.</span></footer>
+
+<script>
+var ARTICLES={
+a1:{kicker:"IA · Caso real · SoyVision",title:"SoyVision: IA para classificar grãos em 14 unidades",html:"<p>Classificar grãos na mão é lento, subjetivo e não escala na safra. O <strong>SoyVision</strong> nasceu para tirar essa decisão do improviso: imagem, modelo e um fluxo de revisão que a operação realmente usa.</p><h4>O pipeline</h4><p>O fluxo junta <strong>captura de imagens densas de grãos, pré-anotação automática, revisão no CVAT, construção do dataset e treino com YOLO</strong>. A pré-anotação não substitui a pessoa — ela faz a pessoa revisar o que importa, em vez de desenhar tudo do zero.</p><h4>O que a implantação ensinou</h4><ul><li><strong>Dataset manda no modelo.</strong> A maior parte do ganho veio de organizar dado e revisão, não de trocar de arquitetura.</li><li><strong>14 unidades não são 14 cópias.</strong> Luz, equipamento e rotina mudam — o processo precisou absorver variação sem quebrar.</li><li><strong>Adoção se mede.</strong> O projeto tem acompanhamento de uso por unidade, porque IA que ninguém usa é só demonstração.</li></ul><p>O resultado foi o <strong>3º lugar geral entre 40 residentes</strong> na Residência em IA do SENAI Paraná — e, mais importante, um sistema que continuou vivo depois da apresentação.</p>"},
+a2:{kicker:"Produto · Arquitetura · CooperSoft",title:"CooperSoft: do zero a 576 usuários sem comprar um Jira",html:"<p>Em 2022, a alternativa era adaptar o trabalho de uma cooperativa inteira ao molde de uma ferramenta genérica — ou construir a ferramenta no molde do trabalho. Construímos. O <strong>CooperSoft</strong> nasceu do zero e hoje sustenta <strong>mais de 70 mil atividades</strong> para <strong>576 usuários</strong>.</p><h4>Por que construir fez sentido</h4><p>O processo interno não era um quadro de tarefas qualquer: tinha regra de negócio, integração e rotina própria de uma operação agro de grande porte. Comprar pronto resolveria a lista de tarefas e criaria um problema novo em todo o resto.</p><h4>O preço (honesto) de manter</h4><ul><li><strong>Você vira o fornecedor.</strong> Suporte, evolução e dívida técnica são seus — para sempre.</li><li><strong>Reaproveitar é regra.</strong> Módulos como a Universidade Tradição nascem sobre a mesma base, integrações e padrões, sem refazer a casa a cada pedido.</li><li><strong>Ecossistema exige poda.</strong> Na V2, com cerca de 85 projetos mapeados, parte do trabalho é aposentar integração legada preservando o que o negócio ainda usa.</li></ul><p>A economia estimada registrada é de <strong>R$ 950 mil por ano</strong> — mas o número que eu acompanho todo dia é outro: gente usando, sem abrir chamado.</p>"},
+a3:{kicker:"Pesquisa · Mestrado UTFPR",title:"Nem toda anotação vale o mesmo: seleção adaptativa de instâncias",html:"<p>Em imagens densas de grãos, uma única foto pode ter centenas de instâncias. Anotar e revisar tudo, na mesma profundidade, é caro demais. Revisar de menos derruba a confiabilidade do dataset. Minha pesquisa ataca exatamente esse meio.</p><h4>A ideia</h4><p>Proponho uma <strong>seleção adaptativa de instâncias</strong>: um método que prioriza, para revisão humana, as anotações com maior potencial de corrigir o dataset — em vez de distribuir esforço de forma uniforme ou aleatória.</p><h4>Onde isso é testado</h4><p>O ambiente experimental é real: o <strong>SoyVision</strong>, em produção em 14 unidades. A pesquisa é orientada pelo Prof. <strong>Dalcimar Casanova</strong>, no PPGEEC da UTFPR (Campus Pato Branco), linha de Processamento de Informação.</p><p>A contribuição que busco não é uma ferramenta isolada, e sim o <strong>método de seleção</strong> — algo que qualquer time com anotação densa e orçamento finito de revisão pode aplicar.</p>"}
+};
+function openArticle(id){var a=ARTICLES[id]; if(!a) return; document.getElementById('reader-content').innerHTML='<span class="tag">'+a.kicker+'</span><h3>'+a.title+'</h3>'+a.html; var r=document.getElementById('reader'); r.classList.add('open'); r.scrollIntoView({behavior:'smooth',block:'start'});}
+function closeArticle(){document.getElementById('reader').classList.remove('open'); document.getElementById('artigos').scrollIntoView({behavior:'smooth'});}
 </script>
 </body>
 </html>
