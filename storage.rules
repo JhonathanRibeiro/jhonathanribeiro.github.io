@@ -1,0 +1,10 @@
+rules_version = '2';
+service firebase.storage {
+ match /b/{bucket}/o {
+  function admin(){return request.auth != null && request.auth.uid == 'ibQjk6fcWsN4aldowO01UaGYmGc2' && request.auth.token.email_verified == true && request.auth.token.firebase.sign_in_provider == 'google.com' && request.auth.token.firebase.sign_in_second_factor == 'totp';}
+  function valid(){return (request.resource.contentType.matches('image/(jpeg|png|webp|gif)') && request.resource.size <= 5*1024*1024) || (request.resource.contentType == 'application/pdf' && request.resource.size <= 10*1024*1024);}
+  match /media/public/{name} {allow get: if true; allow list: if false; allow create,update: if admin() && valid(); allow delete: if admin();}
+  match /media/private/{name} {allow read: if admin(); allow create,update: if admin() && valid(); allow delete: if admin();}
+  match /{path=**} {allow read,write: if false;}
+ }
+}
