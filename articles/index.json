@@ -1,7 +1,7 @@
 {
   "format": "jr-articles-v1",
   "active": true,
-  "revision": "activation-20261209-1796829631602",
+  "revision": "f02813f8-4b5a-4fcb-bfc7-c0be75666574",
   "items": [
     {
       "id": "soyvision-ia-classificar-graos",
@@ -59,6 +59,23 @@
       "publicado_em": "",
       "atualizado_em": "2026-12-08",
       "file": "selecao-adaptativa-de-instancias.html"
+    },
+    {
+      "id": "teste-de-publicacao",
+      "slug": "teste-de-publicacao",
+      "file": "teste-de-publicacao.html",
+      "titulo": "Teste de publicação",
+      "subtitulo": "Validação da integração editorial.",
+      "resumo": "",
+      "categoria": "Engenharia de Software",
+      "capa_alt": "",
+      "seo_titulo": "",
+      "seo_descricao": "",
+      "publicado_em": "2026-12-09",
+      "atualizado_em": "2026-12-09",
+      "tags": [],
+      "leitura_min": 1,
+      "capa": ""
     }
   ]
 }
