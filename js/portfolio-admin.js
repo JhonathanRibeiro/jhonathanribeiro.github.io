@@ -132,7 +132,7 @@ function seedStore() {
     }
   });
   var projects = PROJETOS.map(function (p) {
-    return { id: p.id || p.slug, nome: p.nome, slug: p.slug, categoria: p.categoria, situacao: p.situacao, origem: p.origem || "corporativa", resumo: p.resumo || "", detalhes: p.detalhes || "", tecnologias: (p.tecnologias || []).slice(), area: p.area_aplicacao || "", tipo: p.tipo_solucao || "", projeto_principal: p.projeto_principal || "", destaque: !!p.destaque, visivel: !/^A identificar/i.test(p.nome||""), epic: p.epic || "", escopo: p.escopo || "", resultado: p.resultado_esperado || "", atualizado_em: "2026-12-08" };
+    return { id: p.id || p.slug, nome: p.nome, slug: p.slug, categoria: p.categoria, situacao: p.situacao, origem: p.origem || "corporativa", resumo: p.resumo || "", detalhes: p.detalhes || "", tecnologias: (p.tecnologias || []).slice(), area: p.area_aplicacao || "", tipo: p.tipo_solucao || "", projeto_principal: p.projeto_principal || "", destaque: !!p.destaque, visivel: !/^A identificar/i.test(p.nome||""), epic: p.epic || "", escopo: p.escopo || "", resultado: p.resultado_esperado || "", status_documentado:p.status_documentado||"", observacao:p.observacao||"", categorias:(p.categorias||[]).slice(), atualizado_em: "2026-12-08" };
   });
   return {
     articles: articles,
@@ -250,8 +250,8 @@ function renderAdmin() {
   if(ADMIN.mode==="pending"){root.innerHTML=pendingHtml();bindPending();return;}
   if(["firstaccess","login","mfa"].includes(ADMIN.mode)){root.innerHTML=authHtml();bindAuth();return;}
   var label=(ADMIN_TABS.find(t=>t[0]===ADMIN.tab)||["dashboard","Dashboard"])[1];
-  var who=ADMIN.user?esc(ADMIN.user.email||""):"";
-  root.innerHTML='<div class="pa-shell"><aside class="pa-sidebar" id="pa-sidebar"><a class="pa-brand" href="#/admin"><img src="/assets/jr-mark.svg" alt="" width="38" height="38"><span>Jhonathan<span class="pa-brand-sub">PORTFÓLIO · ADMIN</span></span></a><div class="pa-identity"><img src="/assets/profile-cropped.svg" alt="" width="44" height="44"><div><strong>Jhonathan Ribeiro</strong><small>Administrador</small></div></div><div class="pa-search"><input id="pa-menu-search" placeholder="Pesquisar menu…" aria-label="Pesquisar menu"></div>'+adminTabsHtml()+'<div class="pa-side-footer"><span class="pa-online"></span> Sessão protegida · MFA</div></aside><button class="pa-overlay" id="pa-overlay" aria-label="Fechar menu"></button><div class="pa-work"><header class="pa-header"><button class="pa-icon-btn" id="pa-toggle" aria-label="Alternar menu" aria-expanded="true">☰</button><span class="pa-head-label">Gestão do portfólio</span><div class="pa-header-actions"><a class="pa-visit" href="#/inicio">Ver site ↗</a><button class="pa-icon-btn" id="pa-theme" title="Alternar tema" aria-label="Alternar tema">'+(adminTheme()==="dark"?"☀":"☾")+'</button><span class="pa-header-user" title="'+who+'"><img src="/assets/profile-cropped.svg" alt="" width="30" height="30"><span>Jhonathan</span></span><button class="btn sm" data-act="logout" type="button">Sair</button></div></header><div class="pa-breadcrumb"><a href="#/admin" data-tab="dashboard">Administração</a><span>/</span>'+esc(label)+'</div><main class="pa-content"><div class="pa-page-head"><div><span class="pa-kicker">JHONATHAN RIBEIRO</span><h1>'+esc(label)+'</h1></div><span class="pa-secure"><span class="pa-online"></span> Google + TOTP</span></div>'+(ADMIN.notice?'<div class="admin-msg info" role="status">'+esc(ADMIN.notice)+'</div>':'')+'<div id="admin-body">'+moduleHtml(ADMIN.tab)+'</div></main><footer class="pa-footer">JR · Gestão de conteúdo <span>Firebase Authentication · Firestore</span></footer></div></div>';
+  var who=ADMIN.user?esc(ADMIN.user.email||""):"";var profile=ADMIN.store?.profile||{},avatar=esc(validProfilePhoto(profile.foto)||"/assets/profile-cropped.svg"),displayName=esc(profile.nome||"Jhonathan Ribeiro");
+  root.innerHTML='<div class="pa-shell"><aside class="pa-sidebar" id="pa-sidebar"><a class="pa-brand" href="#/admin"><img src="/assets/jr-mark.svg" alt="" width="38" height="38"><span>Jhonathan<span class="pa-brand-sub">PORTFÓLIO · ADMIN</span></span></a><div class="pa-identity"><img src="'+avatar+'" alt="" width="44" height="44"><div><strong>'+displayName+'</strong><small>Administrador</small></div></div><div class="pa-search"><input id="pa-menu-search" placeholder="Pesquisar menu…" aria-label="Pesquisar menu"></div>'+adminTabsHtml()+'<div class="pa-side-footer"><span class="pa-online"></span> Sessão protegida · MFA</div></aside><button class="pa-overlay" id="pa-overlay" aria-label="Fechar menu"></button><div class="pa-work"><header class="pa-header"><button class="pa-icon-btn" id="pa-toggle" aria-label="Alternar menu" aria-expanded="true">☰</button><span class="pa-head-label">Gestão do portfólio</span><div class="pa-header-actions"><a class="pa-visit" href="#/inicio">Ver site ↗</a><button class="pa-icon-btn" id="pa-theme" title="Alternar tema" aria-label="Alternar tema">'+(adminTheme()==="dark"?"☀":"☾")+'</button><span class="pa-header-user" title="'+who+'"><img src="'+avatar+'" alt="" width="30" height="30"><span>'+displayName+'</span></span><button class="btn sm" data-act="logout" type="button">Sair</button></div></header><div class="pa-breadcrumb"><a href="#/admin" data-tab="dashboard">Administração</a><span>/</span>'+esc(label)+'</div><main class="pa-content"><div class="pa-page-head"><div><span class="pa-kicker">JHONATHAN RIBEIRO</span><h1>'+esc(label)+'</h1></div><span class="pa-secure"><span class="pa-online"></span> Google + TOTP</span></div>'+(ADMIN.notice?'<div class="admin-msg info" role="status">'+esc(ADMIN.notice)+'</div>':'')+'<div id="admin-body">'+moduleHtml(ADMIN.tab)+'</div></main><footer class="pa-footer">JR · Gestão de conteúdo <span>Firebase Authentication · Firestore</span></footer></div></div>';
   applyAdminShell();bindAdmin();mountAdminWidgets();
 }
 
@@ -539,18 +539,19 @@ function ctFormHtml(c) {
 /* ----- Biblioteca de mídia ----- */
 function mediaHtml() {
   var list = ADMIN.store.media;
-  return sectionHead("Biblioteca de mídia", "Upload de imagens e documentos, organização, texto alternativo e controle de publicação. Tipos permitidos: imagens JPEG, PNG, WebP e GIF (máx. " + UPLOAD_MAX_IMAGE_MB + " MB) e PDF (máx. " + UPLOAD_MAX_DOC_MB + " MB). SVG não é permitido (risco de script embutido).",
-    '<div class="card"><div class="fld"><label for="media-file">Enviar arquivo</label><input id="media-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf"></div>' +
+  return sectionHead("Biblioteca de mídia", "Registre imagens e vídeos públicos por URL sem usar Cloud Storage. Upload direto depende do Blaze. Upload de imagens e documentos, organização, texto alternativo e controle de publicação. Tipos permitidos: imagens JPEG, PNG, WebP e GIF (máx. " + UPLOAD_MAX_IMAGE_MB + " MB) e PDF (máx. " + UPLOAD_MAX_DOC_MB + " MB). SVG não é permitido (risco de script embutido).",
+    mediaUrlHtml()+'<div class="card"><div class="fld"><label for="media-file">Enviar arquivo (requer Blaze)</label><input id="media-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf"></div>' +
     '<div class="admin-grid2"><div class="fld"><label for="media-alt">Texto alternativo (acessibilidade)</label><input id="media-alt" maxlength="200" placeholder="Descreva a imagem…"></div>' +
     '<div class="fld"><label for="media-pub">Publicação</label><select id="media-pub"><option value="publico">Público</option><option value="privado">Privado (sem URL pública)</option></select></div></div>' +
     '<div class="cta"><button class="btn primary" type="button" data-act="media-upload">Enviar</button></div>' +
-    '<p class="note">No modo demonstração o arquivo fica só na memória desta página e some ao recarregar. Com o Firebase configurado, o upload vai para o Cloud Storage (regras: só o UID admin com MFA envia; leitura pública só para arquivos marcados como públicos).</p></div>') +
+    '<p class="note">No Spark, utilize o cadastro por URL acima. O Cloud Storage exige Blaze; não é habilitado automaticamente.</p></div>') +
     (list.length ? '<div class="grid2" style="margin-top:16px">' + list.map(function (m) {
-      return '<div class="card"><h3 style="margin:0 0 4px;font-size:16px">' + esc(m.nome) + '</h3><p class="note">' + esc(m.tipo) + " · " + (m.tamanho_kb >= 1024 ? (m.tamanho_kb / 1024).toFixed(1) + " MB" : m.tamanho_kb + " KB") + " · " + esc(m.visibilidade) + "</p><p>" + esc(m.alt || "Sem texto alternativo.") + '</p><div class="rowbtns"><button class="btn sm" type="button" data-media-del="' + esc(m.id) + '">Excluir</button></div></div>';
+      return '<div class="card"><h3 style="margin:0 0 4px;font-size:16px">' + esc(m.nome) + '</h3><p class="note">' + esc(m.tipo) + " · " + (m.tamanho_kb >= 1024 ? (m.tamanho_kb / 1024).toFixed(1) + " MB" : m.tamanho_kb + " KB") + " · " + esc(m.visibilidade) + "</p><p>" + esc(m.alt || "Sem texto alternativo.") + '</p>'+(m.url?'<p><a target="_blank" rel="noopener noreferrer" href="'+esc(articleImageUrl(m.url))+'">Abrir mídia ↗</a></p>':"")+'<div class="rowbtns"><button class="btn sm" type="button" data-media-del="' + esc(m.id) + '">Excluir</button></div></div>';
     }).join("") + "</div>" : '<p class="note" style="margin-top:14px">Nenhum arquivo enviado ainda.</p>');
 }
 function handleMediaUpload() {
   if (!reqWrite()) return;
+  if(!confirm("O envio direto exige Cloud Storage no plano Blaze. Se você continua no Spark, cancele e cadastre uma URL pública. Prosseguir com a tentativa de upload?"))return;
   var input = document.getElementById("media-file");
   var file = input && input.files ? input.files[0] : null;
   if (!file) { ADMIN.notice = "Escolha um arquivo para enviar."; renderAdmin(); return; }
@@ -774,6 +775,8 @@ function adminAction(act, btn) {
     case "cms-save": saveCmsPage(); break;
     case "cms-nav-save": saveCmsNavigation(); break;
     case "analytics-save": saveAnalyticsConfig(); break;
+    case "articles-migrate": migrateArticleStorage(); break;
+    case "media-url-save": saveMediaUrl(); break;
     case "exp-new": ADMIN.editing = { collection: "experiences", id: null }; renderAdmin(); break;
     case "exp-save": saveSimple("experiences", id, { empresa: val("ex-empresa").trim(), cargo: val("ex-cargo").trim(), periodo: val("ex-periodo").trim(), descricao: val("ex-desc").trim() }, "Experiência"); break;
     case "exp-cancel": ADMIN.editing = null; renderAdmin(); break;
@@ -899,12 +902,13 @@ async function deleteMedia(id) {
 }
 function saveProfile() {
   if (!reqWrite()) return;
+  var chosen=profilePhotoValue();if(chosen===null)return alert("Foto inválida ou ainda carregando. Confira a prévia.");
   var p = ADMIN.store.profile;
   p.nome = val("pr-nome").trim() || p.nome;
   p.titulo = val("pr-titulo").trim();
   p.bio = val("pr-bio").trim();
   p.resumo = val("pr-resumo").trim();
-  var chosen=profilePhotoValue();if(chosen===null){ADMIN.notice="Foto inválida. Confira a prévia antes de salvar.";return alert(ADMIN.notice);} p.foto=chosen;
+  p.foto=chosen;
   p.especialidades=val("pr-special").trim();p.idiomas_sidebar=val("pr-lang-short").trim();
   p.localizacao = val("pr-loc").trim();
   p.competencias = val("pr-comp").split("\n").map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 20);
@@ -1148,10 +1152,10 @@ async function doLogout() {
 var CONTENT_KEYS=["articles","projects","repos","profile","experiences","education","contacts","media","comparisons","indicators","settings"];
 function publicProjection(key,value){
   if(key==="articles")return value.filter(x=>x.status==="publicado").map(x=>({id:x.id,slug:x.slug,titulo:x.titulo,subtitulo:x.subtitulo,resumo:x.resumo,categoria:x.categoria,tags:x.tags,conteudo:x.conteudo,conteudo_html:x.conteudo_html?sanitizeArticleHtml(x.conteudo_html):"",formato:x.formato||"markdown",capa:articleImageUrl(x.capa)||"",capa_alt:x.capa_alt||"",seo_titulo:x.seo_titulo||"",seo_descricao:x.seo_descricao||"",publicado_em:x.publicado_em||"",leitura_min:x.leitura_min,atualizado_em:x.atualizado_em}));
-  if(key==="projects")return value.filter(isPublicProject).map(x=>({id:x.id,slug:x.slug,nome:x.nome,categoria:x.categoria,situacao:x.situacao,origem:x.origem,resumo:x.resumo,detalhes:x.detalhes,tecnologias:x.tecnologias,area:x.area,tipo:x.tipo,projeto_principal:x.projeto_principal,destaque:x.destaque,visivel:true}));
+  if(key==="projects")return value.filter(isPublicProject).map(x=>({id:x.id,slug:x.slug,nome:x.nome,categoria:x.categoria,situacao:x.situacao,origem:x.origem,resumo:x.resumo,detalhes:x.detalhes,tecnologias:x.tecnologias,area:x.area,tipo:x.tipo,projeto_principal:x.projeto_principal,destaque:x.destaque,epic:x.epic||"",escopo:x.escopo||"",resultado_esperado:x.resultado||"",status_documentado:x.status_documentado||"",observacao:x.observacao||"",categorias:x.categorias?.length?x.categorias:[x.categoria],visivel:true}));
   if(key==="repos")return value.filter(x=>x.visivel!==false).map(x=>({nome:x.nome,url:x.url,categoria:x.categoria,tipo:x.tipo,linguagem:x.linguagem,stars:x.stars,forks:x.forks,descricao:x.descricao,descricao_personalizada:x.descricao_personalizada,finalidade:x.finalidade,destaque:x.destaque}));
   if(key==="contacts")return value.filter(x=>x.visivel===true);
-  if(key==="media")return value.filter(x=>x.visibilidade==="publico").map(x=>({id:x.id,nome:x.nome,tipo:x.tipo,alt:x.alt,path:x.path||""}));
+  if(key==="media")return value.filter(x=>x.visibilidade==="publico").map(x=>({id:x.id,nome:x.nome,tipo:x.tipo,alt:x.alt,path:x.path||"",url:x.url||""}));
   if(key==="settings")return {site_titulo:value.site_titulo,site_descricao:value.site_descricao,curriculo_url:value.curriculo_url,idioma_padrao:value.idioma_padrao,tema_padrao:value.tema_padrao,pages:value.pages||{},navigation:value.navigation||null,analytics:/^G-[A-Z0-9]+$/.test(value.analytics||"")?value.analytics:""};
   return value;
 }
@@ -1160,6 +1164,8 @@ async function loadFromFirestore(){
   var f=ADMIN.fb.fns;
   var snaps=await Promise.all(CONTENT_KEYS.map(k=>f.getDoc(f.doc(ADMIN.fb.db,"privateContent",k))));
   snaps.forEach((snap,i)=>{if(snap.exists())ADMIN.store[CONTENT_KEYS[i]]=snap.data().value;});
+  ADMIN.articlesV2=isArticleIndex(ADMIN.store.articles);if(ADMIN.articlesV2){var manifest=ADMIN.store.articles;ADMIN.store.articles=await readPrivateArticleItems(manifest,f,ADMIN.fb.db);}
+  ADMIN.articleMigration=false;
   ADMIN.initialized=snaps.every(s=>s.exists());ADMIN.committed=jsonCopy(ADMIN.store);
 }
 async function persist(coll,id,data){
@@ -1179,6 +1185,7 @@ async function commitContent(keys){
     // On first save, materialize every collection to avoid fallback resurrecting deleted content.
     var selected=ADMIN.initialized?keys:CONTENT_KEYS;
     selected.forEach(k=>{
+      if(k==="articles"&&(ADMIN.articlesV2||ADMIN.articleMigration)){stageArticleItems(batch,f,now);return;}
       var value=jsonCopy(ADMIN.store[k]);
       if(new TextEncoder().encode(JSON.stringify(value)).length>750000)throw Error("Coleção excede o limite seguro: "+k);
       batch.set(f.doc(ADMIN.fb.db,"privateContent",k),{value,updatedAt:now});
@@ -1187,10 +1194,11 @@ async function commitContent(keys){
     batch.set(f.doc(ADMIN.fb.db,"contentVersions",uid()),{keys:selected,updatedAt:now,previous:JSON.stringify(keys.length===1?ADMIN.committed?.[keys[0]]??null:null).length<500000?JSON.stringify(keys.length===1?ADMIN.committed?.[keys[0]]??null:null):"snapshot demasiado grande; utilize backup JSON"});
     batch.set(f.doc(ADMIN.fb.db,"auditLogs",uid()),{keys:selected,updatedAt:now,action:"content-save"});
     await batch.commit();
+    if(ADMIN.articleMigration)ADMIN.articlesV2=true;
     ADMIN.initialized=true;ADMIN.committed=jsonCopy(ADMIN.store);ADMIN.notice="Alterações salvas e conteúdo público atualizado.";
     refreshPublicContent().catch(()=>{});
   }catch(e){if(ADMIN.committed)ADMIN.store=jsonCopy(ADMIN.committed);ADMIN.notice="Não foi possível salvar. Alterações revertidas: "+(e.message||e);}
-  finally{ADMIN.saving=false;renderAdmin();}
+  finally{ADMIN.articleMigration=false;ADMIN.saving=false;renderAdmin();}
 }
 async function uploadToStorage(file, item) {
   try {

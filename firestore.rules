@@ -5,6 +5,9 @@ service cloud.firestore {
   function known(k){return k in ['articles','projects','repos','profile','experiences','education','contacts','media','comparisons','indicators','settings'];}
   match /publicContent/{k} {allow get: if known(k); allow list: if false; allow create,update: if admin() && known(k); allow delete: if false;}
   match /privateContent/{k} {allow get,create,update: if admin() && known(k); allow list,delete: if false;}
+  // New article storage; preserves all existing access restrictions.
+  match /publicArticles/{id} {allow get: if true; allow list: if false; allow create,update,delete: if admin();}
+  match /privateArticles/{id} {allow get,create,update,delete: if admin(); allow list: if false;}
   match /contentVersions/{id} {allow read,create: if admin(); allow update,delete: if false;}
   match /auditLogs/{id} {allow read,create: if admin(); allow update,delete: if false;}
   match /{doc=**} {allow read,write: if false;}
