@@ -1,7 +1,7 @@
 
 var TITLES={inicio:"Jhonathan Ribeiro — Software & AI Architect",sobre:"Sobre mim — Jhonathan Ribeiro",projetos:"Projetos — Jhonathan Ribeiro",experiencia:"Experiência — Jhonathan Ribeiro",formacao:"Formação e conquistas — Jhonathan Ribeiro",pesquisa:"Pesquisa e IA — Jhonathan Ribeiro",stack:"Stack tecnológica — Jhonathan Ribeiro",solucoes:"Soluções — Jhonathan Ribeiro",artigos:"Artigos — Jhonathan Ribeiro",contato:"Contato — Jhonathan Ribeiro",impacto:"Impacto econômico — Jhonathan Ribeiro",admin:"Painel administrativo — Jhonathan Ribeiro",catalogo:"Projeto — Jhonathan Ribeiro","projeto-bi":"Business Intelligence — Jhonathan Ribeiro"};
 var ALIAS={perfil:"sobre",trajetoria:"experiencia"};
-var I18N={en:{role:"Software & AI Architect | Full Stack Engineer | Computer Vision<br>Software Engineering · Systems Architecture · Technical Leadership · Applied AI",n1:"Home",n2:"About",n3:"Projects",n4:"Experience",n5:"Education & achievements",n6:"Research & AI",n7:"Tech stack",n8:"Solutions",n9:"Articles",n10:"Contact",theme:"Theme",avail:"Pato Branco, PR · In tech since 2017",hero:"I turn complex problems into <em>software</em>, artificial intelligence and real results.",heroSub:"Software & AI Architect experienced in building corporate platforms, Full Stack solutions, technical leadership and computer vision applied to agribusiness.",heroSub2:"From architecture to production, I build solutions that connect software engineering, AI and real business needs.",bProj:"Explore my projects",bTalk:"Let's talk",bCv:"View résumé",mainProj:"Featured projects"}};
+var I18N={en:{role:"Software & AI Architect | Full Stack Engineer | Computer Vision<br>Software Engineering · Systems Architecture · Technical Leadership · Applied AI",n1:"Home",n2:"About",n3:"Projects",n4:"Experience",n5:"Education & achievements",n6:"Research & AI",n7:"Tech stack",n8:"Solutions",n9:"Articles",n10:"Contact",theme:"Theme",avail:"Pato Branco, PR · In tech since 2017",hero:"I turn complex problems into <em>software</em>, artificial intelligence and real results.",heroSub:"Software & AI Architect experienced in building corporate platforms, Full Stack solutions, technical leadership and computer vision applied to agribusiness.",heroSub2:"From architecture to production, I build solutions that connect software engineering, AI and real business needs.",bProj:"Explore my projects",bTalk:"Request a proposal",bCv:"View résumé",mainProj:"Featured projects"}};
 var lang="pt";
 function card(a){return '<a class="card article-row" href="#/artigo/'+encodeURIComponent(a.id)+'"><div style="flex:1"><span class="tag">'+esc(a.tag)+'</span><h3>'+esc(a.title)+'</h3><p>'+esc(a.dek)+'</p><p class="note">'+esc(a.cat)+' · '+esc(a.mins)+' min de leitura</p></div><span class="go">→</span></a>';}
 document.getElementById('articles-list').innerHTML=ARTICLES.map(card).join('');
@@ -55,18 +55,16 @@ fillSelect('f-sit',uniq(PROJETOS.map(function(x){return x.situacao;})),"Todas as
 fillSelect('f-tec',uniq(PROJETOS.reduce(function(a,x){return a.concat(x.tecnologias||[]);},[])),"Todas as tecnologias");
 fillSelect('f-area',uniq(PROJETOS.map(function(x){return x.area_aplicacao;})),"Todas as áreas");
 fillSelect('f-tipo',uniq(PROJETOS.map(function(x){return x.tipo_solucao;})),"Todos os tipos");
-function projCard(x){
-  var meta=[x.categoria];if(x.epic)meta.unshift("EPIC "+x.epic);if(x.area_aplicacao&&x.area_aplicacao!=="pendente")meta.push(x.area_aplicacao);
-  var qual="";
-  if(x.status_documentado&&(x.slug==="aplicativo-gemba"||x.slug==="app-inova"))qual='<p style="margin-top:8px;font-size:12.5px"><strong style="color:var(--ink)">Status documentado:</strong> '+esc(x.status_documentado)+' Registro único no roadmap — sem duplicação; o selo “'+esc(x.situacao)+'” é a classificação oficial do portfólio, qualificada por este status.</p>';
-  return '<article class="card mini"><span class="tag'+(x.situacao==="Em produção"||x.situacao==="Entregue"?' g':'')+'">'+esc(x.situacao)+'</span><h3 style="font-size:17px">'+esc(x.nome)+'</h3><p>'+esc(x.resumo==="pendente"?"Registro pendente de confirmação na fonte original.":x.resumo)+'</p>'+qual+'<p style="margin-top:8px;font-size:12.5px">'+esc(meta.join(" · "))+'</p><div class="cta" style="margin-top:12px"><a class="btn" href="#/catalogo/'+esc(x.slug)+'">Detalhes →</a></div></article>';
-}
+function projCard(x){var meta=jrCommercialCategories(x);if(x.area_aplicacao&&x.area_aplicacao!=="pendente")meta.push(x.area_aplicacao);var desc=jrCommercialText(x.resumo);return '<article class="card mini jr-solution-card"><span class="tag'+(x.situacao==="Em produção"||x.situacao==="Entregue"?' g':'')+'">'+esc(x.situacao)+'</span><h3>'+esc(x.nome)+'</h3>'+(desc?'<p>'+esc(desc)+'</p>':'')+'<p class="note">'+esc(meta.join(" · "))+'</p><div class="chips">'+(x.tecnologias||[]).slice(0,4).map(t=>'<span>'+esc(t)+'</span>').join("")+'</div><div class="cta"><a class="btn" href="#/catalogo/'+encodeURIComponent(x.slug)+'">Explorar solução →</a></div></article>';}
 function isPublicProject(x){return x.visivel!==false&&!/^A identificar/i.test(x.nome||"");}
+function jrShowcaseProject(x){return isPublicProject(x)&&["Em produção","Entregue","Incorporado a outra solução","Em desenvolvimento"].includes(x.situacao)&&x.resumo!=="pendente";}
+function jrCommercialCategories(x){return (x.categorias||[x.categoria]).filter(t=>t&&!/aguardando|roadmap|planejado|paralisad/i.test(t));}
+function jrCommercialText(s){return String(s||"").split(/(?<=[.!?])\s+/).filter(t=>!/(aguardando|paralisad|pendente de|status documentado|registro único|documento.fonte|conferência documental|epic|roadmap|sem número)/i.test(t)).join(" ").trim();}
 function renderCatalog(){
   var q=(document.getElementById('f-q').value||"").toLowerCase(),cat=document.getElementById('f-cat').value,sit=document.getElementById('f-sit').value,tec=document.getElementById('f-tec').value,area=document.getElementById('f-area').value,tipo=document.getElementById('f-tipo').value;
   var out=PROJETOS.filter(function(x){
-    if(!isPublicProject(x))return false;
-    if(cat&&(x.categorias||[]).indexOf(cat)<0)return false;
+    if(!jrShowcaseProject(x))return false;
+    if(cat&&jrCommercialCategories(x).indexOf(cat)<0)return false;
     if(sit&&x.situacao!==sit)return false;
     if(tec&&(x.tecnologias||[]).indexOf(tec)<0)return false;
     if(area&&x.area_aplicacao!==area)return false;
@@ -75,42 +73,22 @@ function renderCatalog(){
     return true;
   });
   document.getElementById('cat-grid').innerHTML=out.length?out.map(projCard).join(''):'<p class="sub">Nenhum projeto encontrado com esses filtros.</p>';
-  document.getElementById('cat-count').textContent=out.length+" de "+PROJETOS.filter(isPublicProject).length+" projetos identificados exibidos.";
+  document.getElementById('cat-count').textContent=out.length+" de "+PROJETOS.filter(jrShowcaseProject).length+" soluções selecionadas.";
 }
 ['f-q','f-cat','f-sit','f-tec','f-area','f-tipo'].forEach(function(id){var el=document.getElementById(id);if(el){el.addEventListener('input',renderCatalog);el.addEventListener('change',renderCatalog);}});
 renderCatalog();
 function renderProjeto(slug){
-  var box=document.getElementById('catalogo-detail');
-  var x=null;PROJETOS.forEach(function(p){if(p.slug===slug&&isPublicProject(p))x=p;});
-  if(!x){box.innerHTML='<h1 class="page-title">Projeto não encontrado</h1><p class="lead">Este registro não existe no catálogo.</p><div class="cta"><a class="btn primary" href="#/projetos">Voltar ao catálogo</a></div>';return;}
-  document.title=x.nome+" — Projetos — Jhonathan Ribeiro";
-  var epicTxt=x.epic?("EPIC "+x.epic):(x.slug==="soyvision"?"Múltiplos EPICs — ver nota abaixo":(x.slug==="calculadora-tributaria"?"Sem número de EPIC no documento-fonte — ferramenta do catálogo do módulo Automações (EPIC 029)":"—"));
-  var rows=[["Número de EPIC",epicTxt],["Categoria",x.categoria],["Categorias do catálogo",(x.categorias||[]).join("; ")],["Situação",x.situacao],["Origem",x.origem==="corporativa"?"Corporativa":(x.origem==="pendente"?"pendente":x.origem)],["Projeto principal",x.projeto_principal||"—"],["Área de aplicação",pend(x.area_aplicacao)],["Tipo de solução",pend(x.tipo_solucao)],["Estágio",x.estagio||"—"],["Registro histórico",x.registro_historico?"Sim":"Não"]];
-  if(x.status_documentado&&(x.slug==="aplicativo-gemba"||x.slug==="app-inova"))rows.push(["Status documentado",x.status_documentado]);
-  var h='<div class="crumbs"><a href="#/inicio">Início</a> / <a href="#/projetos">Projetos</a> / '+esc(x.nome)+'</div>';
-  h+='<span class="tag'+(x.situacao==="Em produção"||x.situacao==="Entregue"?' g':'')+'">'+esc(x.situacao)+'</span><h1 class="page-title">'+esc(x.nome)+'</h1>';
-  h+='<p class="lead">'+esc(x.resumo==="pendente"?"Registro pendente de confirmação na fonte original — nenhum nome ou descrição é inventado para este projeto.":x.resumo)+'</p>';
-  if(x.status_documentado&&(x.slug==="aplicativo-gemba"||x.slug==="app-inova"))h+='<div class="card" style="margin-top:16px"><span class="tag g">Status documentado</span><p style="margin-top:8px"><strong>'+esc(x.status_documentado)+'.</strong> Este é o registro único deste projeto no catálogo — ele também aparece como evolução planejada no roadmap, sem duplicação. A situação “'+esc(x.situacao)+'” acima é a classificação oficial do portfólio (grupo dos 52 planejados), qualificada por este status documentado.</p></div>';
-  var det=cleanDetalhes(x.slug,x.detalhes);
-  if(det&&det!=="pendente")h+='<h3>Detalhes</h3><p>'+esc(det)+'</p>';
-  if(x.escopo)h+='<h3>Escopo'+(x.epic?' (EPIC '+esc(x.epic)+')':'')+'</h3><p>'+esc(x.escopo)+'</p>';
-  if(x.resultado_esperado)h+='<h3>Resultado esperado</h3><p>'+esc(x.resultado_esperado)+'</p>';
-  if(x.slug==="backoffice")h+='<div class="card" style="margin-top:16px"><span class="tag g">Incorporado ao Projetos V2</span><p style="margin-top:8px">Legado cuja funcionalidade foi <strong>absorvida pelo módulo Projetos V2</strong>: a incorporação eliminou redundância e preservou, dentro da arquitetura atual, a funcionalidade que já existia.</p></div>';
-  if(x.slug==="aplicativo-gemba")h+='<p class="note" style="margin-top:12px">Status documentado: praticamente pronto, aguardando validação da área. Registro único no roadmap — sem duplicação.</p>';
-  if(x.slug==="app-inova")h+='<p class="note" style="margin-top:12px">Status documentado: aguardando retorno por solicitação da área. Registro único no roadmap — sem duplicação.</p>';
-  if(x.slug==="soyvision"&&x.observacao)h+='<h3>Números de EPIC</h3><p>'+esc(x.observacao)+'</p>';
-  if(x.slug==="calculadora-tributaria"&&x.observacao)h+='<p class="note" style="margin-top:12px">'+esc(x.observacao)+'</p>';
-  h+='<h3>Cadastro</h3><div class="card" style="padding:6px 20px"><div class="timeline">'+rows.map(function(r){return '<div class="tl" style="padding:11px 0"><time>'+esc(r[0])+'</time><div><p style="margin:0">'+esc(r[1])+'</p></div></div>';}).join('')+'</div></div>';
-  if(x.tecnologias&&x.tecnologias.length)h+='<h3>Tecnologias</h3><div class="chips">'+x.tecnologias.map(function(t){return '<span>'+esc(t)+'</span>';}).join('')+'</div>';
-  if(x.frentes_relacionadas&&x.frentes_relacionadas.length){var seenF={},fr=uniq(x.frentes_relacionadas.map(function(t){return t;}));var frD=fr.filter(function(t){var k=t.toLowerCase();if(seenF[k])return false;seenF[k]=1;return true;});h+='<h3>Frentes relacionadas</h3><div class="chips">'+frD.map(function(t){return '<span>'+esc(t)+'</span>';}).join('')+'</div><p class="note" style="margin-top:10px">Frentes vinculadas a este projeto — não somam novos projetos aos 86 do portfólio consolidado.</p>';}
-  var fc=frentesDo(x.slug);
-  if(fc.length)h+='<h3>Frentes complementares vinculadas</h3>'+fc.map(function(f){return '<div class="card" style="margin-top:12px"><span class="tag">EPIC '+esc(f.epic)+' · Frente complementar</span><h3 style="font-size:17px;margin:8px 0 6px">'+esc(f.nome)+'</h3><p>'+esc(f.escopo)+'</p><p style="margin-top:8px"><strong>Resultado esperado:</strong> '+esc(f.resultado_esperado)+'</p></div>';}).join('')+'<p class="note" style="margin-top:10px">Frentes complementares vinculadas a este projeto — não somam aos 86 projetos consolidados.</p>';
-  if(x.slug==="soyvision")h+='<div class="cta"><a class="btn primary" href="#/projeto/soyvision">Estudo de caso completo do SoyVision →</a></div>';
-  if(x.slug==="universidade-tradicao")h+='<div class="cta"><a class="btn primary" href="#/projeto/universidade">Estudo de caso completo →</a></div>';
-  if(x.slug==="business-intelligence-dashboards-relatorios-historicos"||x.slug==="business-intelligence-dashboards-relatorios")h+='<div class="cta"><a class="btn primary" href="#/projeto/bi">Estudo de caso de Business Intelligence →</a></div>';
-  if(x.projeto_principal==="CooperSoft")h+='<div class="cta"><a class="btn" href="#/projeto/coopersoft">Projeto principal: CooperSoft →</a></div>';
-  h+='<div class="cta" style="margin-top:22px"><a class="btn" href="#/projetos">← Voltar ao catálogo</a></div>';
-  box.innerHTML=h;
+var box=document.getElementById("catalogo-detail"),x=PROJETOS.find(p=>p.slug===slug&&jrShowcaseProject(p));if(!x){box.innerHTML='<h1 class="page-title">Explore o portfólio</h1><p class="lead">Este projeto não faz parte da seleção pública atual.</p><a class="btn primary" href="#/projetos">Ver soluções e estudos de caso</a>';return;}
+document.title=x.nome+" — Projetos — Jhonathan Ribeiro";var desc=jrCommercialText(x.resumo),detail=jrCommercialText(cleanDetalhes(x.slug,x.detalhes)),scope=jrCommercialText(x.escopo),result=jrCommercialText(x.resultado_esperado);
+var out='<div class="crumbs"><a href="#/inicio">Início</a> / <a href="#/projetos">Projetos</a></div><span class="tag">'+esc(x.situacao)+'</span><h1 class="page-title">'+esc(x.nome)+'</h1><p class="lead">'+esc(desc)+'</p>';
+if(detail&&detail!=="pendente"&&detail!==desc)out+='<section class="blk"><h2>Sobre a solução</h2><p>'+esc(detail)+'</p></section>';
+if(scope&&scope!==detail&&scope!==desc)out+='<section class="blk"><h2>Escopo técnico</h2><p>'+esc(scope)+'</p></section>';
+if(result&&result!=="pendente")out+='<section class="blk"><h2>Objetivo de negócio</h2><p>'+esc(result)+'</p></section>';
+var items=[["Categoria",jrCommercialCategories(x)[0]],["Área de aplicação",x.area_aplicacao],["Tipo de solução",x.tipo_solucao],["Ecossistema",x.projeto_principal]].filter(r=>r[1]&&r[1]!=="pendente");
+if(items.length)out+='<section class="blk"><div class="grid2">'+items.map(r=>'<div class="card mini"><span class="note">'+esc(r[0])+'</span><h3>'+esc(r[1])+'</h3></div>').join("")+'</div></section>';
+if(x.tecnologias?.length)out+='<h3>Tecnologias</h3><div class="chips">'+x.tecnologias.map(t=>'<span>'+esc(t)+'</span>').join("")+'</div>';
+var cases={"soyvision":"soyvision","universidade-tradicao":"universidade","business-intelligence-dashboards-relatorios":"bi","business-intelligence-dashboards-relatorios-historicos":"bi"},route=cases[x.slug]||(x.projeto_principal==="CooperSoft"?"coopersoft":"");
+out+='<div class="cta">'+(route?'<a class="btn" href="#/projeto/'+route+'">Estudo de caso completo →</a>':'')+'<a class="btn primary" href="#/contato">Conversar sobre uma solução</a><a class="btn" href="#/projetos">Voltar aos projetos</a></div>';box.innerHTML=out;
 }
 /* ===== GitHub ===== */
 var GTIPO={original:"Original",fork:"Fork",exercicio:"Exercício",estudo:"Estudo",sistema:"Sistema"};
