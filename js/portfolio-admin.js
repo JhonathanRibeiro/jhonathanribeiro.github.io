@@ -776,6 +776,7 @@ function adminAction(act, btn) {
     case "articles-migrate": prepareInitialGitPublication(); break;
     case "articles-export-drafts": exportEditorialDrafts(); break;
     case "articles-import-drafts": importEditorialDrafts(); break;
+    case "editorial-connect": saveEditorialEndpoint(); break;
     case "media-url-save": saveMediaUrl(); break;
     case "exp-new": ADMIN.editing = { collection: "experiences", id: null }; renderAdmin(); break;
     case "exp-save": saveSimple("experiences", id, { empresa: val("ex-empresa").trim(), cargo: val("ex-cargo").trim(), periodo: val("ex-periodo").trim(), descricao: val("ex-desc").trim() }, "Experiência"); break;
@@ -1139,6 +1140,7 @@ async function finishMfa(restoring=false){
  try{await loadFromFirestore();}catch(e){await doLogout("Não foi possível validar o acesso ao banco. Confira as regras do Firebase.");return;}
  if(ADMIN.user!==user||ADMIN.fb.auth.currentUser?.uid!==ADMIN_UID||!adminSessionIsCurrent()){await doLogout("Sessão inválida ou expirada. Entre novamente.");return;}
  ADMIN.mfaOk=true;ADMIN.mfaEnrolled=true;ADMIN.mode="ready";scheduleAdminExpiry();
+ if(ADMIN.gitEditorialReady&&editorialEndpoint(ADMIN.store.settings.editorial_endpoint)){try{await loadGitEditorial(ADMIN.store.articles);}catch(e){ADMIN.editorialError=e.message;}}
  if(!restoring)logAudit("login-mfa","Login Google + MFA TOTP verificados.");
  ADMIN.notice=restoring?"Sessão administrativa restaurada.":"Bem-vindo ao painel. Login Google e segundo fator verificados.";
  renderAdmin();

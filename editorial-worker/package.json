@@ -1,0 +1,15 @@
+{
+  "name": "jr-editorial-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "check": "node --check src/index.js"
+  },
+  "dependencies": {
+    "sanitize-html": "^2.17.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

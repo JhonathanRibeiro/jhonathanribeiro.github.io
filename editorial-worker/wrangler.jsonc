@@ -1,0 +1,13 @@
+{
+  "name": "jr-editorial",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    "FIREBASE_WEB_API_KEY": "AIzaSyCWZJg1h_zOidH9djcUV1W551JKhcjfFtA"
+  }
+}

@@ -36,3 +36,7 @@ O Firebase Auth usa browserLocalPersistence e restaura a sessão no carregamento
 
 ## Dashboards GA4
 A Visão geral administrativa possui abas Visão geral, Acessos, Audiência, Conteúdo, Aquisição, Tecnologia, Eventos e Tempo real. Configuração Analytics fica na seção Sistema; os identificadores existentes continuam em Firestore. Relatórios usam OAuth analytics.readonly em memória, com consultas sob demanda e filtros de período. A autorização expira independentemente da sessão Firebase. Eventos principais dependem da configuração do GA4; não há dados demográficos identificáveis nem garantia de cobertura de visitas sem consentimento. Resultados vazios e erros parciais são mostrados separadamente.
+
+
+## Publicação direta (instalação única)
+O fluxo de exportação de JSON foi substituído, para catálogos ativos, pelo Worker descrito em editorial-worker/README.md. A URL da API fica nas configurações privadas Firestore; a chave da GitHub App fica somente nos secrets do Worker. O editor utiliza o login Firebase existente. Sem conexão configurada, publicação é bloqueada, mas rascunhos locais continuam funcionando. A implantação da API e instalação da App exigem autorização do proprietário.
