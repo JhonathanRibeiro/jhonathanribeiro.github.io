@@ -23,13 +23,13 @@ var FIREBASE_CONFIG = {
 /* CONFIGURAR — UID da conta Google administradora (Authentication →
    Users, após o primeiro login com rjhonathanribeiro@gmail.com).
    Somente esse UID pode escrever. Nenhum outro UID é autorizado. */
-var ADMIN_UID = "";
+var ADMIN_UID = "ibQjk6fcWsN4aldowO01UaGYmGc2";
 /* CONFIGURAR — nome exato do claim de segundo fator no token do
    Identity Platform. CONFIRMAR COM TOKEN REAL durante a validação:
    o nome do claim NÃO foi verificado ainda — não presuma um valor.
    Enquanto estiver vazio, a escrita permanece BLOQUEADA mesmo após
    o login Google, até a confirmação do claim com um token real. */
-var MFA_CLAIM = "";
+var MFA_CLAIM = "firebase.sign_in_second_factor";
 /* Versão do SDK do Firebase carregado por CDN (Spark gratuito). */
 var FIREBASE_SDK_VERSION = "10.12.2";
 /* Limites de upload (também aplicados nas regras do Storage). */
@@ -107,11 +107,11 @@ function isFirstAccess() {
 /* Escrita só com: Firebase configurado + UID autorizado + MFA verificado.
    Em modo demonstração, a escrita vai só para a memória (não é produção). */
 function canWrite() {
-  if (ADMIN.demo) return true;
+  if (ADMIN.demo || ADMIN.saving) return false;
   return !!(ADMIN.fb && ADMIN.user && ADMIN.user.uid === ADMIN_UID && ADMIN.mfaOk);
 }
 function writeBlockedReason() {
-  if (ADMIN.demo) return "";
+  if (ADMIN.demo || ADMIN.saving) return "Aguarde a confirmação da operação.";
   if (!ADMIN.fb || !ADMIN.user) return "Faça login com a conta Google administradora.";
   if (ADMIN.user.uid !== ADMIN_UID) return "Esta conta Google não é a administradora autorizada.";
   if (!ADMIN.mfaOk) return "O segundo fator (TOTP) ainda não foi verificado nesta sessão.";
@@ -123,7 +123,7 @@ function writeBlockedReason() {
    (ARTICLES, PROJETOS_DATA, GITHUB_DATA). Nada aqui é fictício. */
 function seedStore() {
   var articles = ARTICLES.map(function (a) {
-    return { id: a.id, titulo: a.title, subtitulo: a.dek, slug: a.id, categoria: a.cat, tags: [a.tag], status: "publicado", resumo: a.dek, conteudo: a.html, autor: "Jhonathan Ribeiro", leitura_min: a.mins, atualizado_em: "2026-12-08", revisao: false };
+    return { id: a.id, titulo: a.title, subtitulo: a.dek, slug: a.id, categoria: a.cat, tags: [a.tag], status: "publicado", resumo: a.dek, conteudo: a.html.replace(/<\/?(?:p|h4|ul|li)>/g,"\n").replace(/<\/?strong>/g,"**").replace(/<\/?em>/g,"*").replace(/<[^>]*>/g,"").trim(), autor: "Jhonathan Ribeiro", leitura_min: a.mins, atualizado_em: "2026-12-08", revisao: false };
   });
   ARTIGOS_SUGERIDOS.forEach(function (t) {
     var s = slugify(t);
@@ -132,7 +132,7 @@ function seedStore() {
     }
   });
   var projects = PROJETOS.map(function (p) {
-    return { id: p.id || p.slug, nome: p.nome, slug: p.slug, categoria: p.categoria, situacao: p.situacao, origem: p.origem || "corporativa", resumo: p.resumo || "", detalhes: p.detalhes || "", tecnologias: (p.tecnologias || []).slice(), area: p.area_aplicacao || "", tipo: p.tipo_solucao || "", projeto_principal: p.projeto_principal || "", destaque: !!p.destaque, visivel: true, epic: p.epic || "", escopo: p.escopo || "", resultado: p.resultado_esperado || "", atualizado_em: "2026-12-08" };
+    return { id: p.id || p.slug, nome: p.nome, slug: p.slug, categoria: p.categoria, situacao: p.situacao, origem: p.origem || "corporativa", resumo: p.resumo || "", detalhes: p.detalhes || "", tecnologias: (p.tecnologias || []).slice(), area: p.area_aplicacao || "", tipo: p.tipo_solucao || "", projeto_principal: p.projeto_principal || "", destaque: !!p.destaque, visivel: !/^A identificar/i.test(p.nome||""), epic: p.epic || "", escopo: p.escopo || "", resultado: p.resultado_esperado || "", atualizado_em: "2026-12-08" };
   });
   return {
     articles: articles,
@@ -282,21 +282,7 @@ var CHECKLIST_STEPS = [
   "<strong>Testes de segurança (a demonstrar após a configuração):</strong> visitante anônimo não escreve; outra conta Google não acessa dados admin; sessão sem MFA não altera conteúdo protegido; requisição direta à API não contorna as regras; rascunhos não são consultáveis publicamente; conteúdo despublicado some das consultas públicas; arquivos privados não ficam expostos.",
   "<strong>Custos:</strong> acompanhar o uso no plano Spark (leituras/escritas/armazenamento do Firestore, MAUs do Identity Platform) e avisar antes de qualquer cobrança; se algum recurso exigir Blaze, aprovar antes."
 ];
-function pendingHtml() {
-  var missing = [];
-  if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.authDomain || !FIREBASE_CONFIG.projectId || !FIREBASE_CONFIG.appId) missing.push("firebaseConfig vazio");
-  if (!ADMIN_UID) missing.push("ADMIN_UID não preenchido");
-  if (!MFA_CLAIM) missing.push("MFA_CLAIM não confirmado (confirmar com token real)");
-  var items = CHECKLIST_STEPS.map(function (s) { return "<li>" + s + "</li>"; }).join("");
-  return '<div class="admin-wrap"><p class="crumbs"><a href="#/inicio">Início</a> / Painel administrativo</p>' +
-    '<h1 class="page-title">Configuração pendente</h1>' +
-    '<p class="lead">O painel administrativo ainda não foi configurado: <strong>nenhum projeto Firebase existe</strong>. Nada aqui foi criado, nenhuma conta foi vinculada e nenhum dado está sendo salvo.</p>' +
-    '<div class="admin-msg info">Pendente: ' + esc(missing.join(" · ")) + ". Preencha <code>firebaseConfig</code>, <code>ADMIN_UID</code> e <code>MFA_CLAIM</code> no topo do código do admin (constantes marcadas com “CONFIGURAR”).</div>" +
-    "<ol class=\"admin-check\">" + items + "</ol>" +
-    '<div class="cta"><button class="btn primary" type="button" data-act="enter-demo">Explorar o painel em modo demonstração</button>' +
-    '<a class="btn" href="#/inicio">Voltar ao site</a></div>' +
-    '<p class="note" style="margin-top:14px">O modo demonstração abre a interface com dados de exemplo, apenas em memória. Ele não simula login, sessão ou segurança — é só uma prévia visual, e nada do que for alterado lá afeta o site público.</p></div>';
-}
+function pendingHtml(){return '<div class="admin-wrap"><h1>Área administrativa</h1><p class="lead">Acesso temporariamente indisponível.</p><a class="btn" href="#/inicio">Voltar ao site</a></div>';}
 function bindPending() {
   var b = adminRoot().querySelector('[data-act="enter-demo"]');
   if (b) b.addEventListener("click", function () { enterDemo(); });
@@ -310,32 +296,12 @@ function enterDemo() {
 }
 
 /* ---------- 7. Telas de login e MFA (só existem com Firebase) ---------- */
-function authHtml() {
-  var h = '<div class="admin-wrap"><p class="crumbs"><a href="#/inicio">Início</a> / Painel administrativo</p>' +
-    '<h1 class="page-title">Área administrativa</h1>';
-  if (ADMIN.mode === "firstaccess") {
-    h += '<p class="lead">Primeiro acesso — o <code>firebaseConfig</code> já está preenchido, mas a constante <code>ADMIN_UID</code> ainda está vazia. Entre uma única vez com a conta Google administradora para revelar o UID dela. Nenhuma escrita é liberada neste modo.</p>';
-    if (ADMIN.fbError) h += '<div class="admin-msg err">' + esc(ADMIN.fbError) + "</div>";
-    if (ADMIN.capturedUid) {
-      h += '<div class="card" style="max-width:560px"><p><strong>UID da conta administradora</strong>' + (ADMIN.capturedEmail ? " (" + esc(ADMIN.capturedEmail) + ")" : "") + ':</p>' +
-        '<div class="admin-code">' + esc(ADMIN.capturedUid) + "</div>" +
-        '<p>Copie esse UID para a constante <code>ADMIN_UID</code> no topo do código do admin (constantes marcadas com “CONFIGURAR”) e recarregue a página. A sessão deste primeiro acesso já foi encerrada — nenhuma sessão ficou ativa e nenhuma escrita foi liberada.</p></div>';
-    } else {
-      h += '<div class="card" style="max-width:560px"><p>Use a conta Google administradora (<code>rjhonathanribeiro@gmail.com</code>). Após o login, o UID será exibido aqui e a sessão será encerrada em seguida.</p>' +
-        '<div class="cta"><button class="btn primary" type="button" data-act="google-login">Entrar com Google</button></div></div>';
-    }
-  } else if (ADMIN.mode === "login") {
-    h += '<p class="lead">Acesso restrito à conta Google administradora autorizada. Não existe cadastro público de administradores.</p>';
-    if (ADMIN.fbError) h += '<div class="admin-msg err">' + esc(ADMIN.fbError) + "</div>";
-    h += '<div class="card" style="max-width:560px"><p><strong>Conta autorizada:</strong> apenas o UID configurado em <code>ADMIN_UID</code> pode entrar. Qualquer outra conta Google é recusada.</p>' +
-      '<p>Após o login Google, o segundo fator (TOTP, Google Authenticator) é exigido antes de qualquer operação de escrita.</p>' +
-      '<div class="cta"><button class="btn primary" type="button" data-act="google-login">Entrar com Google</button></div></div>';
-  } else {
-    h += '<p class="lead">Segundo fator obrigatório. Conclua a verificação TOTP para liberar o painel.</p>';
-    if (ADMIN.fbError) h += '<div class="admin-msg err">' + esc(ADMIN.fbError) + "</div>";
-    h += '<div class="card" style="max-width:560px">' + mfaInnerHtml() + "</div>";
-  }
-  return h + "</div>";
+function authHtml(){
+var h='<div class="admin-wrap"><h1 class="page-title">Área administrativa</h1><p class="lead">Acesso exclusivo ao administrador.</p>';
+if(ADMIN.fbError)h+='<div class="admin-msg err" role="alert">'+esc(ADMIN.fbError)+'</div>';
+if(ADMIN.mode==="mfa")h+='<div class="card" style="max-width:560px">'+mfaInnerHtml()+'<div class="cta"><button class="btn" type="button" data-act="auth-cancel">Cancelar e sair</button></div></div>';
+else h+='<div class="card" style="max-width:560px"><p>Entre com Google e confirme o segundo fator para acessar o painel.</p><button class="btn primary" type="button" data-act="google-login">Entrar com Google</button></div>';
+return h+'<p><a class="back-link" href="#/inicio">Voltar ao portfólio</a></p></div>';
 }
 function mfaInnerHtml() {
   if (!ADMIN.mfaEnrolled) {
@@ -343,7 +309,7 @@ function mfaInnerHtml() {
       '<div id="mfa-enroll-box"><p class="note">Gerando a chave TOTP…</p></div>' +
       '<div class="fld"><label for="mfa-code">Código de 6 dígitos do Google Authenticator</label><input id="mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></div>' +
       '<div class="cta"><button class="btn primary" type="button" data-act="mfa-enroll-confirm">Confirmar cadastro do 2º fator</button></div>' +
-      '<p class="note">Guarde os códigos de recuperação em local seguro, fora do repositório. A chave secreta TOTP nunca é salva no código nem no navegador.</p>';
+      '<p class="note">Guarde os códigos de recuperação em local seguro, fora do repositório. A chave secreta TOTP é exibida apenas durante o cadastro; não a compartilhe.</p>';
   }
   return "<p><strong>Verificar o segundo fator:</strong> digite o código atual do Google Authenticator.</p>" +
     '<div class="fld"><label for="mfa-code">Código de 6 dígitos</label><input id="mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></div>' +
@@ -351,13 +317,14 @@ function mfaInnerHtml() {
 }
 function bindAuth() {
   var root = adminRoot();
+  var cancel=root.querySelector('[data-act="auth-cancel"]');if(cancel)cancel.addEventListener("click",doLogout);
   var gl = root.querySelector('[data-act="google-login"]');
   if (gl) gl.addEventListener("click", googleLogin);
   var en = root.querySelector('[data-act="mfa-enroll-confirm"]');
   if (en) en.addEventListener("click", confirmTotpEnroll);
   var ve = root.querySelector('[data-act="mfa-verify-confirm"]');
   if (ve) ve.addEventListener("click", confirmTotpVerify);
-  if (ADMIN.mode === "mfa" && !ADMIN.mfaEnrolled) startTotpEnroll();
+  if (ADMIN.mode === "mfa" && !ADMIN.mfaEnrolled && ADMIN.user) startTotpEnroll();
 }
 
 /* ---------- 8. Dashboard (números derivados dos dados reais) ---------- */
@@ -472,7 +439,7 @@ function saveArticle(id) {
   if (!reqWrite()) return;
   var titulo = val("af-titulo").trim();
   if (!titulo) { ADMIN.notice = "O título é obrigatório."; renderAdmin(); return; }
-  var slug = slugify(val("af-slug") || titulo);
+  var slug = slugify(val("af-slug") || titulo); if(ADMIN.store.articles.some(x=>x.slug===slug&&x.id!==id)){ADMIN.notice="Slug já utilizado.";renderAdmin();return;}
   var data = { titulo: titulo, subtitulo: val("af-sub").trim(), slug: slug, categoria: val("af-cat").trim() || "Engenharia de Software", tags: val("af-tags").split(",").map(function (t) { return t.trim(); }).filter(Boolean).slice(0, 12), status: val("af-status"), resumo: val("af-resumo").trim(), conteudo: val("af-conteudo"), leitura_min: Math.max(0, Math.min(120, valNum("af-mins", 0))), autor: "Jhonathan Ribeiro", atualizado_em: todayISO(), revisao: val("af-status") === "rascunho" };
   var s = ADMIN.store;
   if (id) {
@@ -482,7 +449,7 @@ function saveArticle(id) {
     data.id = slug; s.articles.unshift(data); logVersion("articles", slug, "Artigo criado: " + titulo); logAudit("artigo-criar", titulo);
   }
   ADMIN.editing = null; ADMIN.notice = "Artigo salvo" + (ADMIN.demo ? " (somente nesta demonstração — nada foi persistido)." : ".");
-  persist("articles", data.id, data); renderAdmin();
+  persist("articles", id || data.id, data); renderAdmin();
 }
 /* ----- Projetos ----- */
 function projectsHtml() {
@@ -532,7 +499,7 @@ function saveProject(id) {
   if (!reqWrite()) return;
   var nome = val("pf-nome").trim();
   if (!nome) { ADMIN.notice = "O nome do projeto é obrigatório."; renderAdmin(); return; }
-  var slug = slugify(val("pf-slug") || nome);
+  var slug = slugify(val("pf-slug") || nome); if(ADMIN.store.projects.some(x=>x.slug===slug&&x.id!==id)){ADMIN.notice="Slug já utilizado.";renderAdmin();return;}
   var data = { nome: nome, slug: slug, categoria: val("pf-cat").trim() || "Ecossistema CooperSoft", situacao: val("pf-sit"), origem: val("pf-origem"), resumo: val("pf-resumo").trim(), detalhes: val("pf-detalhes").trim(), tecnologias: val("pf-tec").split(",").map(function (t) { return t.trim(); }).filter(Boolean).slice(0, 20), area: val("pf-area").trim(), tipo: val("pf-tipo").trim(), projeto_principal: val("pf-principal").trim(), destaque: !!document.getElementById("pf-destaque").checked, visivel: !!document.getElementById("pf-visivel").checked, epic: val("pf-epic").trim(), escopo: val("pf-escopo").trim(), resultado: val("pf-resultado").trim(), atualizado_em: todayISO() };
   var s = ADMIN.store;
   if (id) {
@@ -745,7 +712,7 @@ function importJSONFile() {
       });
       logVersion("backup", "import-" + todayISO(), "Importação de backup JSON (" + imported + " coleções aplicadas).");
       logAudit("importar-json", file.name + " — " + imported + " coleções aplicadas.");
-      ADMIN.notice = "Importação concluída: " + imported + " coleções aplicadas" + (ADMIN.demo ? " (somente nesta demonstração)." : ".");
+      ADMIN.notice = "Importação preparada."; commitContent(CONTENT_KEYS);
     } catch (e) { ADMIN.notice = "Arquivo JSON inválido: " + e.message; }
     renderAdmin();
   };
@@ -773,7 +740,7 @@ function settingsHtml() {
     '<div class="fld"><label for="st-cv">Currículo (URL do PDF)</label><input id="st-cv" maxlength="200" value="' + esc(st.curriculo_url) + '"></div>' +
     '<div class="fld"><label for="st-analytics">Analytics (ID de medição, se houver)</label><input id="st-analytics" maxlength="60" value="' + esc(st.analytics) + '"></div>' +
     '<div class="cta"><button class="btn primary" type="button" data-act="settings-save">Salvar configurações</button></div></form>' +
-    '<div class="card" style="margin-top:16px"><h3 style="margin-top:0">Configuração do Firebase</h3><p>Estado atual: ' + (firebaseConfigured() ? "<strong>configurado</strong> (firebaseConfig + ADMIN_UID preenchidos)." : "<strong>pendente</strong> — preencha <code>firebaseConfig</code>, <code>ADMIN_UID</code> e <code>MFA_CLAIM</code> no topo do código do admin.") + "</p><p class=\"note\">Plano: Spark (gratuito). Nada aqui exige o plano Blaze. Claim de MFA: " + (MFA_CLAIM ? "<code>" + esc(MFA_CLAIM) + "</code>" : "<strong>não confirmado</strong> — confirmar com token real antes de liberar escrita.") + "</p></div>");
+    '<div class="card" style="margin-top:16px"><h3 style="margin-top:0">Configuração do Firebase</h3><p>Estado atual: ' + (firebaseConfigured() ? "<strong>configurado</strong> (firebaseConfig + ADMIN_UID preenchidos)." : "<strong>pendente</strong> — preencha <code>firebaseConfig</code>, <code>ADMIN_UID</code> e <code>MFA_CLAIM</code> no topo do código do admin.") + "</p><p class=\"note\">Verifique os requisitos de faturamento do Firebase, especialmente Cloud Storage. Claim de MFA: " + (MFA_CLAIM ? "<code>" + esc(MFA_CLAIM) + "</code>" : "<strong>não confirmado</strong> — confirmar com token real antes de liberar escrita.") + "</p></div>");
 }
 
 /* ---------- 10. Ligações de eventos do painel ---------- */
@@ -972,12 +939,13 @@ function editRepoDesc(nome) {
   logAudit("github-descricao", nome);
   persist("repos", nome, r); renderAdmin();
 }
-function deleteMedia(id) {
+async function deleteMedia(id) {
   if (!reqWrite()) return;
   var i = ADMIN.store.media.findIndex(function (x) { return x.id === id; });
   if (i < 0) return;
   if (!window.confirm("Excluir este arquivo da biblioteca de mídia?")) return;
-  var nome = ADMIN.store.media[i].nome;
+  var nome = ADMIN.store.media[i].nome;var path=ADMIN.store.media[i].path;
+  if(path){try{await ADMIN.fb.fns.deleteObject(ADMIN.fb.fns.ref(ADMIN.fb.storage,path));}catch(e){ADMIN.notice="Falha ao excluir arquivo: "+e.message;renderAdmin();return;}}
   ADMIN.store.media.splice(i, 1);
   logVersion("media", id, "Mídia excluída: " + nome);
   logAudit("midia-excluir", nome);
@@ -1051,8 +1019,9 @@ async function loadFirebase() {
     var authMod = await import(firebaseCdnUrl("auth"));
     var fsMod = await import(firebaseCdnUrl("firestore"));
     var stMod = await import(firebaseCdnUrl("storage"));
-    var app = appMod.initializeApp(FIREBASE_CONFIG);
+    var app = appMod.getApps().length?appMod.getApp():appMod.initializeApp(FIREBASE_CONFIG);
     var auth = authMod.getAuth(app);
+    await authMod.setPersistence(auth, authMod.browserSessionPersistence);
     ADMIN.fb = {
       app: app, auth: auth, db: fsMod.getFirestore(app), storage: stMod.getStorage(app),
       fns: {
@@ -1061,8 +1030,8 @@ async function loadFirebase() {
         multiFactor: authMod.multiFactor, getMultiFactorResolver: authMod.getMultiFactorResolver,
         TotpMultiFactorGenerator: authMod.TotpMultiFactorGenerator,
         doc: fsMod.doc, setDoc: fsMod.setDoc, deleteDoc: fsMod.deleteDoc,
-        collection: fsMod.collection, getDocs: fsMod.getDocs,
-        ref: stMod.ref, uploadBytes: stMod.uploadBytes
+        collection: fsMod.collection, getDocs: fsMod.getDocs, getDoc: fsMod.getDoc, writeBatch: fsMod.writeBatch, serverTimestamp: fsMod.serverTimestamp,
+        ref: stMod.ref, uploadBytes: stMod.uploadBytes, deleteObject: stMod.deleteObject
       }
     };
     return ADMIN.fb;
@@ -1116,7 +1085,7 @@ async function afterFirstAccessSignIn(user) {
 }
 async function afterGoogleSignIn(user) {
   ADMIN.user = user;
-  if (user.uid !== ADMIN_UID) {
+  if (user.uid !== ADMIN_UID || !user.emailVerified || !user.providerData.some(function(p){return p.providerId==="google.com";})) {
     try { await ADMIN.fb.fns.signOut(ADMIN.fb.auth); } catch (e) {}
     ADMIN.user = null;
     ADMIN.fbError = "Esta conta Google não é a administradora autorizada. Somente o UID configurado em ADMIN_UID pode acessar o painel.";
@@ -1128,7 +1097,7 @@ async function afterGoogleSignIn(user) {
   if (!ADMIN.mfaEnrolled) { ADMIN.mode = "mfa"; renderAdmin(); return; }
   /* Conta com TOTP cadastrado mas sessão sem comprovação de MFA:
      exigir a verificação antes de liberar qualquer escrita. */
-  ADMIN.mode = "mfa"; renderAdmin();
+  await finishMfa();
 }
 async function startTotpEnroll() {
   var box = document.getElementById("mfa-enroll-box");
@@ -1154,7 +1123,7 @@ async function confirmTotpEnroll() {
     var assertion = f.TotpMultiFactorGenerator.assertionForEnrollment(ADMIN._totpSecret, code);
     await f.multiFactor(ADMIN.user).enroll(assertion, "Google Authenticator");
     ADMIN.mfaEnrolled = true;
-    await finishMfa();
+    ADMIN._totpSecret=null; await doLogout(); ADMIN.fbError="Segundo fator cadastrado. Entre novamente com Google e informe o código."; renderAdmin();
   } catch (e) {
     ADMIN.fbError = "Falha ao cadastrar o segundo fator: " + (e && e.message ? e.message : e);
     renderAdmin();
@@ -1167,7 +1136,7 @@ async function confirmTotpVerify() {
     var f = ADMIN.fb.fns;
     if (ADMIN._mfaResolver) {
       var hints = ADMIN._mfaResolver.hints || [];
-      var hint = hints[0];
+      var hint = hints.find(function(x){return x.factorId==="totp";});
       if (!hint) throw new Error("Nenhum segundo fator encontrado para esta conta.");
       var assertion = f.TotpMultiFactorGenerator.assertionForSignIn(hint.uid, code);
       var cred = await ADMIN._mfaResolver.resolveSignIn(assertion);
@@ -1194,7 +1163,7 @@ async function finishMfa() {
     var tok = await ADMIN.user.getIdTokenResult(true);
     if (!MFA_CLAIM) {
       detail = "MFA_CLAIM não configurado: o nome exato do claim de segundo fator precisa ser confirmado com um token real antes de liberar a escrita.";
-    } else if (tok.claims && tok.claims[MFA_CLAIM]) {
+    } else if (tok.claims && tok.claims.firebase && tok.claims.firebase.sign_in_provider==="google.com" && tok.claims.firebase.sign_in_second_factor==="totp" && tok.claims.email_verified===true && ADMIN.user.uid===ADMIN_UID) {
       ok = true;
     } else {
       detail = "O token não comprova o segundo fator no claim configurado (“" + MFA_CLAIM + "”). Confira o claim exato com um token real.";
@@ -1205,65 +1174,79 @@ async function finishMfa() {
   ADMIN.mfaOk = ok;
   if (!ok) {
     ADMIN.fbError = detail + " Você está autenticado, mas as operações de escrita permanecem bloqueadas.";
-    ADMIN.mode = "mfa"; renderAdmin(); return;
+    await doLogout(); ADMIN.fbError=detail; renderAdmin(); return;
   }
   ADMIN.mode = "ready";
   ADMIN.store = seedStore();
-  await loadFromFirestore();
+  try{await loadFromFirestore();}catch(e){await doLogout();ADMIN.fbError="Não foi possível validar o acesso ao banco. Confira as regras do Firebase.";renderAdmin();return;}
   logAudit("login-mfa", "Login Google + MFA TOTP verificados.");
   ADMIN.notice = "Bem-vindo ao painel. Login Google e segundo fator verificados.";
   renderAdmin();
 }
 async function doLogout() {
   try { if (ADMIN.fb) await ADMIN.fb.fns.signOut(ADMIN.fb.auth); } catch (e) {}
-  ADMIN.user = null; ADMIN.mfaOk = false; ADMIN.mode = !firebaseConfigFilled() ? "pending" : (isFirstAccess() ? "firstaccess" : "login");
+  ADMIN._mfaResolver=null; ADMIN._totpSecret=null; ADMIN.user = null; ADMIN.mfaOk = false; ADMIN.mode = !firebaseConfigFilled() ? "pending" : (isFirstAccess() ? "firstaccess" : "login");
   ADMIN.store = null; ADMIN.notice = "Sessão encerrada.";
   renderAdmin();
 }
 /* ---------- Persistência no Firestore (só em modo real) ---------- */
-async function loadFromFirestore() {
-  if (!ADMIN.fb || ADMIN.demo) return;
-  var f = ADMIN.fb.fns;
-  var map = { articles: "articles", projects: "projects", profile: "profile", experiences: "experiences", education: "education", contacts: "contacts", media: "media", comparisons: "comparisons", indicators: "projectMetrics", settings: "siteSettings" };
-  for (var key in map) {
-    try {
-      var snap = await f.getDocs(f.collection(ADMIN.fb.db, map[key]));
-      if (snap.empty) continue;
-      if (key === "profile" || key === "indicators" || key === "settings") {
-        var first = null; snap.forEach(function (d) { if (!first) first = d.data(); });
-        if (first) ADMIN.store[key] = first;
-      } else {
-        var arr = []; snap.forEach(function (d) { var data = d.data(); data.id = data.id || d.id; arr.push(data); });
-        if (arr.length) ADMIN.store[key] = arr;
-      }
-    } catch (e) { /* coleção ausente ou sem permissão: mantém os dados do site */ }
-  }
+/* Single source of truth: private collection snapshots and sanitized public projections.
+   A batch commits both or neither; empty collections remain empty. */
+var CONTENT_KEYS=["articles","projects","repos","profile","experiences","education","contacts","media","comparisons","indicators","settings"];
+function publicProjection(key,value){
+  if(key==="articles")return value.filter(x=>x.status==="publicado").map(x=>({id:x.id,slug:x.slug,titulo:x.titulo,subtitulo:x.subtitulo,resumo:x.resumo,categoria:x.categoria,tags:x.tags,conteudo:x.conteudo,leitura_min:x.leitura_min,atualizado_em:x.atualizado_em}));
+  if(key==="projects")return value.filter(isPublicProject).map(x=>({id:x.id,slug:x.slug,nome:x.nome,categoria:x.categoria,situacao:x.situacao,origem:x.origem,resumo:x.resumo,detalhes:x.detalhes,tecnologias:x.tecnologias,area:x.area,tipo:x.tipo,projeto_principal:x.projeto_principal,destaque:x.destaque,visivel:true}));
+  if(key==="repos")return value.filter(x=>x.visivel!==false).map(x=>({nome:x.nome,url:x.url,categoria:x.categoria,tipo:x.tipo,linguagem:x.linguagem,stars:x.stars,forks:x.forks,descricao:x.descricao,descricao_personalizada:x.descricao_personalizada,finalidade:x.finalidade,destaque:x.destaque}));
+  if(key==="contacts")return value.filter(x=>x.visivel===true);
+  if(key==="media")return value.filter(x=>x.visibilidade==="publico").map(x=>({id:x.id,nome:x.nome,tipo:x.tipo,alt:x.alt,path:x.path||""}));
+  if(key==="settings")return {site_titulo:value.site_titulo,site_descricao:value.site_descricao,curriculo_url:value.curriculo_url,idioma_padrao:value.idioma_padrao,tema_padrao:value.tema_padrao};
+  return value;
 }
-async function persist(coll, id, data) {
-  if (ADMIN.demo || !ADMIN.fb || !canWrite()) return;
-  var map = { articles: "articles", projects: "projects", profile: "profile", experiences: "experiences", education: "education", contacts: "contacts", media: "media", comparisons: "comparisons", indicators: "projectMetrics", settings: "siteSettings", repos: "githubRepos" };
-  var target = map[coll] || coll;
-  try {
-    var safe = JSON.parse(JSON.stringify(data));
-    if (coll === "articles" && safe.status === "rascunho") target = "articleDrafts";
-    await ADMIN.fb.fns.setDoc(ADMIN.fb.fns.doc(ADMIN.fb.db, target, String(id)), safe, { merge: true });
-    await ADMIN.fb.fns.setDoc(ADMIN.fb.fns.doc(ADMIN.fb.db, "contentVersions", uid()), { colecao: target, doc: String(id), quando: new Date().toISOString(), por: ADMIN.user ? ADMIN.user.email : "admin" }, { merge: true });
-  } catch (e) { ADMIN.notice = "Falha ao salvar no Firestore: " + (e && e.message ? e.message : e); }
+function jsonCopy(v){return JSON.parse(JSON.stringify(v));}
+async function loadFromFirestore(){
+  var f=ADMIN.fb.fns;
+  var snaps=await Promise.all(CONTENT_KEYS.map(k=>f.getDoc(f.doc(ADMIN.fb.db,"privateContent",k))));
+  snaps.forEach((snap,i)=>{if(snap.exists())ADMIN.store[CONTENT_KEYS[i]]=snap.data().value;});
+  ADMIN.committed=jsonCopy(ADMIN.store);
 }
-async function persistDelete(coll, id) {
-  if (ADMIN.demo || !ADMIN.fb || !canWrite()) return;
-  var map = { articles: "articles", projects: "projects", experiences: "experiences", education: "education", contacts: "contacts", media: "media", comparisons: "comparisons" };
-  var target = map[coll] || coll;
-  try { await ADMIN.fb.fns.deleteDoc(ADMIN.fb.fns.doc(ADMIN.fb.db, target, String(id))); } catch (e) {}
+async function persist(coll,id,data){
+  if(!canWrite())return;
+  var key=coll==="projectMetrics"?"indicators":coll==="siteSettings"?"settings":coll;
+  if(!CONTENT_KEYS.includes(key))return;
+  await commitContent([key]);
+}
+async function persistDelete(coll,id){await persist(coll,id,null);}
+async function commitContent(keys){
+  if(!canWrite())return;
+  ADMIN.saving=true;ADMIN.notice="Salvando alterações…";renderAdmin();
+  try{
+    var f=ADMIN.fb.fns, tok=await ADMIN.user.getIdTokenResult(true);
+    if(tok.claims.firebase?.sign_in_second_factor!=="totp"||tok.claims.firebase?.sign_in_provider!=="google.com"||tok.claims.email_verified!==true)throw Error("Sessão sem autorização MFA.");
+    var batch=f.writeBatch(ADMIN.fb.db), now=f.serverTimestamp();
+    // On first save, materialize every collection to avoid fallback resurrecting deleted content.
+    var selected=ADMIN.initialized?keys:CONTENT_KEYS;
+    selected.forEach(k=>{
+      var value=jsonCopy(ADMIN.store[k]);
+      if(JSON.stringify(value).length>750000)throw Error("Coleção excede o limite seguro: "+k);
+      batch.set(f.doc(ADMIN.fb.db,"privateContent",k),{value,updatedAt:now});
+      batch.set(f.doc(ADMIN.fb.db,"publicContent",k),{value:jsonCopy(publicProjection(k,value)),updatedAt:now});
+    });
+    batch.set(f.doc(ADMIN.fb.db,"contentVersions",uid()),{keys:selected,updatedAt:now,previous:JSON.stringify(keys.length===1?ADMIN.committed?.[keys[0]]??null:null).length<500000?JSON.stringify(keys.length===1?ADMIN.committed?.[keys[0]]??null:null):"snapshot demasiado grande; utilize backup JSON"});
+    batch.set(f.doc(ADMIN.fb.db,"auditLogs",uid()),{keys:selected,updatedAt:now,action:"content-save"});
+    await batch.commit();
+    ADMIN.initialized=true;ADMIN.committed=jsonCopy(ADMIN.store);ADMIN.notice="Alterações salvas e conteúdo público atualizado.";
+    refreshPublicContent().catch(()=>{});
+  }catch(e){if(ADMIN.committed)ADMIN.store=jsonCopy(ADMIN.committed);ADMIN.notice="Não foi possível salvar. Alterações revertidas: "+(e.message||e);}
+  finally{ADMIN.saving=false;renderAdmin();}
 }
 async function uploadToStorage(file, item) {
   try {
     var path = "media/" + (item.visibilidade === "publico" ? "public/" : "private/") + Date.now() + "-" + file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
     await ADMIN.fb.fns.uploadBytes(ADMIN.fb.fns.ref(ADMIN.fb.storage, path), file, { contentType: file.type });
-    ADMIN.store.media.unshift(item);
+    item.path=path;ADMIN.store.media.unshift(item);
     logVersion("media", item.id, "Mídia enviada ao Storage: " + file.name);
     logAudit("midia-upload", file.name + " (" + item.visibilidade + ")");
-    ADMIN.notice = "Arquivo enviado ao Cloud Storage.";
+    await commitContent(["media"]);
   } catch (e) {
     ADMIN.notice = "Falha no upload: " + (e && e.message ? e.message : e) + " (verifique as regras do Storage: só o UID admin com MFA envia).";
   }
