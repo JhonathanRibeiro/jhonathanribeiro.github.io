@@ -8,7 +8,8 @@
   "workers_dev": true,
   "preview_urls": false,
   "vars": {
-    "FIREBASE_WEB_API_KEY": "AIzaSyCWZJg1h_zOidH9djcUV1W551JKhcjfFtA"
+    "FIREBASE_WEB_API_KEY": "AIzaSyCWZJg1h_zOidH9djcUV1W551JKhcjfFtA",
+    "GITHUB_APP_ID": "6136648"
   },
   "keep_vars": true
 }
