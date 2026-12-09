@@ -239,31 +239,19 @@ function adminBanner() {
   if (ADMIN.mode === "ready") return '<div class="admin-msg ok" style="margin-top:0">Sessão administrativa ativa — login Google + segundo fator (TOTP) verificados. UID autorizado.</div>';
   return "";
 }
-function adminTabsHtml() {
-  return '<div class="admin-tabs" role="tablist">' + ADMIN_TABS.map(function (t) {
-    return '<button type="button" role="tab" data-tab="' + t[0] + '" class="' + (ADMIN.tab === t[0] ? "on" : "") + '">' + esc(t[1]) + "</button>";
-  }).join("") + "</div>";
+function adminTabsHtml(){
+ var groups=[["VISÃO GERAL",[["dashboard","Visão geral","dashboard"]]],["CADASTROS",[["artigos","Artigos","article"],["projetos","Projetos","folder"],["github","GitHub","code"],["midia","Biblioteca de mídia","image"]]],["PERFIL PROFISSIONAL",[["perfil","Perfil","person"],["experiencia","Experiência","briefcase"],["formacao","Formação","school"],["contatos","Contatos","contact"]]],["GESTÃO",[["indicadores","Indicadores","chart"],["comparacoes","Comparações","chart"],["importar","Importar / Exportar","folder"],["versoes","Versões & Backup","history"]]],["SISTEMA",[["config","Configurações","settings"]]]];
+ return '<nav class="pa-nav" aria-label="Menu administrativo">'+groups.map(g=>'<div class="pa-nav-group"><div class="pa-nav-title">'+g[0]+'</div>'+g[1].map(t=>'<button type="button" data-tab="'+t[0]+'" class="pa-nav-item '+(ADMIN.tab===t[0]?"on":"")+'" '+(ADMIN.tab===t[0]?'aria-current="page"':'')+'>'+adminIcon(t[2])+'<span>'+t[1]+'</span></button>').join("")+'</div>').join("")+'</nav>';
 }
 function renderAdmin() {
-  var root = adminRoot();
-  if (!root) return;
-  var html = "";
-  if (ADMIN.mode === "pending") { root.innerHTML = pendingHtml(); bindPending(); return; }
-  if (ADMIN.mode === "firstaccess" || ADMIN.mode === "login" || ADMIN.mode === "mfa") { root.innerHTML = authHtml(); bindAuth(); return; }
-  /* ready ou demo */
-  var who = ADMIN.demo ? "Modo demonstração local" : (ADMIN.user ? esc(ADMIN.user.email || ADMIN.user.uid) : "");
-  html += '<div class="admin-wrap"><p class="crumbs"><a href="#/inicio">Início</a> / Painel administrativo</p>';
-  html += '<div class="admin-top"><div><h1 class="page-title" style="margin:0">Painel administrativo</h1><p class="lead">Gerencie o conteúdo do site. ' + (ADMIN.demo ? "Pré-visualização local, sem persistência." : "Alterações salvas no Firestore.") + "</p></div>";
-  html += '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="admin-user">' + who + "</span>";
-  if (!ADMIN.demo) html += '<button class="btn sm" type="button" data-act="logout">Sair</button>';
-  else html += '<button class="btn sm" type="button" data-act="exit-demo">Sair da demonstração</button>';
-  html += "</div></div>";
-  html += adminBanner();
-  if (ADMIN.notice) html += '<div class="admin-msg info">' + esc(ADMIN.notice) + "</div>";
-  html += adminTabsHtml();
-  html += '<div id="admin-body">' + moduleHtml(ADMIN.tab) + "</div></div>";
-  root.innerHTML = html;
-  bindAdmin();
+  var root=adminRoot();if(!root)return;
+  if(typeof disposeAdminWidgets==="function")disposeAdminWidgets();
+  if(ADMIN.mode==="pending"){root.innerHTML=pendingHtml();bindPending();return;}
+  if(["firstaccess","login","mfa"].includes(ADMIN.mode)){root.innerHTML=authHtml();bindAuth();return;}
+  var label=(ADMIN_TABS.find(t=>t[0]===ADMIN.tab)||["dashboard","Dashboard"])[1];
+  var who=ADMIN.user?esc(ADMIN.user.email||""):"";
+  root.innerHTML='<div class="pa-shell"><aside class="pa-sidebar" id="pa-sidebar"><a class="pa-brand" href="#/admin"><img src="/assets/jr-mark.svg" alt="" width="38" height="38"><span>Jhonathan<span class="pa-brand-sub">PORTFÓLIO · ADMIN</span></span></a><div class="pa-identity"><img src="/assets/profile.png" alt="" width="44" height="44"><div><strong>Jhonathan Ribeiro</strong><small>Administrador</small></div></div><div class="pa-search"><input id="pa-menu-search" placeholder="Pesquisar menu…" aria-label="Pesquisar menu"></div>'+adminTabsHtml()+'<div class="pa-side-footer"><span class="pa-online"></span> Sessão protegida · MFA</div></aside><button class="pa-overlay" id="pa-overlay" aria-label="Fechar menu"></button><div class="pa-work"><header class="pa-header"><button class="pa-icon-btn" id="pa-toggle" aria-label="Alternar menu" aria-expanded="true">☰</button><span class="pa-head-label">Gestão do portfólio</span><div class="pa-header-actions"><a class="pa-visit" href="#/inicio">Ver site ↗</a><button class="pa-icon-btn" id="pa-theme" title="Alternar tema" aria-label="Alternar tema">'+(adminTheme()==="dark"?"☀":"☾")+'</button><span class="pa-header-user" title="'+who+'"><img src="/assets/profile.png" alt="" width="30" height="30"><span>Jhonathan</span></span><button class="btn sm" data-act="logout" type="button">Sair</button></div></header><div class="pa-breadcrumb"><a href="#/admin" data-tab="dashboard">Administração</a><span>/</span>'+esc(label)+'</div><main class="pa-content"><div class="pa-page-head"><div><span class="pa-kicker">JHONATHAN RIBEIRO</span><h1>'+esc(label)+'</h1></div><span class="pa-secure"><span class="pa-online"></span> Google + TOTP</span></div>'+(ADMIN.notice?'<div class="admin-msg info" role="status">'+esc(ADMIN.notice)+'</div>':'')+'<div id="admin-body">'+moduleHtml(ADMIN.tab)+'</div></main><footer class="pa-footer">JR · Gestão de conteúdo <span>Firebase Authentication · Firestore</span></footer></div></div>';
+  applyAdminShell();bindAdmin();mountAdminWidgets();
 }
 
 /* ---------- 6. Tela "Configuração pendente" ---------- */
@@ -328,39 +316,10 @@ function bindAuth() {
 }
 
 /* ---------- 8. Dashboard (números derivados dos dados reais) ---------- */
-function dashboardHtml() {
-  var s = ADMIN.store;
-  var pub = s.articles.filter(function (a) { return a.status === "publicado"; }).length;
-  var drafts = s.articles.filter(function (a) { return a.status === "rascunho"; }).length;
-  var pendRev = s.articles.filter(function (a) { return a.revisao; }).length +
-    s.projects.filter(function (p) { return p.resumo === "pendente" || p.resumo === ""; }).length;
-  var cats = uniq(s.articles.map(function (a) { return a.categoria; }).concat(s.projects.map(function (p) { return p.categoria; })));
-  var pendProj = s.projects.filter(function (p) { return p.resumo === "pendente" || p.resumo === ""; });
-  var last = ADMIN.versions.slice(0, 5);
-  return '<section class="blk" style="padding-top:0"><div class="sec-head"><h2>Dashboard</h2><p>Todos os números abaixo são derivados dos dados reais carregados no site. Quando não há dado, o painel mostra zero ou “sem dados” — nunca números fictícios.</p></div>' +
-    '<div class="stats">' +
-    '<div class="stat"><strong>' + pub + '</strong><span>Artigos publicados</span></div>' +
-    '<div class="stat"><strong>' + drafts + '</strong><span>Rascunhos de artigos</span></div>' +
-    '<div class="stat"><strong>' + s.projects.length + '</strong><span>Projetos cadastrados (catálogo de 86)</span></div>' +
-    '<div class="stat"><strong>' + s.repos.length + '</strong><span>Repositórios GitHub</span></div>' +
-    '<div class="stat"><strong>' + cats.length + '</strong><span>Categorias</span></div>' +
-    '<div class="stat"><strong>' + pendRev + '</strong><span>Conteúdos pendentes de revisão</span></div>' +
-    '<div class="stat"><strong>' + (ADMIN.demo ? "demonstração" : "Firestore") + '</strong><span>Fonte dos dados</span></div>' +
-    '<div class="stat"><strong>' + ADMIN.versions.length + '</strong><span>Versões de conteúdo registradas</span></div>' +
-    "</div>" +
-    '<div class="grid2" style="margin-top:16px"><div class="card"><h3 style="margin-top:0">Portfólio por situação</h3><div class="admin-kv">' +
-    SITUACOES.map(function (sit) {
-      var n = s.projects.filter(function (p) { return p.situacao === sit; }).length;
-      return n ? "<div><span>" + esc(sit) + "</span><b>" + n + "</b></div>" : "";
-    }).join("") + "</div><p class=\"note\">Total: " + s.projects.length + " projetos · resumo oficial: " +
-    (PROJETOS_DATA.resumo ? PROJETOS_DATA.resumo.concluidos_legado + " concluídos/legado, " + PROJETOS_DATA.resumo.em_desenvolvimento + " em desenvolvimento, " + PROJETOS_DATA.resumo.aguardando_retorno + " aguardando retorno, " + PROJETOS_DATA.resumo.futuros_planejados + " planejados" : "sem dados") + ".</p></div>" +
-    '<div class="card"><h3 style="margin-top:0">Últimas alterações</h3>' +
-    (last.length ? '<div class="admin-kv">' + last.map(function (v) { return "<div><span>" + esc(v.resumo) + "</span><b>" + esc(v.quando.slice(0, 10)) + "</b></div>"; }).join("") + "</div>" : '<p class="note">Sem dados — nenhuma alteração registrada ainda nesta sessão.</p>') +
-    (pendProj.length ? '<p class="note" style="margin-top:10px"><strong>' + pendProj.length + ' projeto(s) com resumo pendente:</strong> ' + esc(pendProj.slice(0, 5).map(function (p) { return p.nome; }).join(", ")) + (pendProj.length > 5 ? "…" : "") + ". Registros a confirmar na fonte original — sem invenções.</p>" : "") +
-    "</div></div>" +
-    '<div class="card" style="margin-top:16px"><h3 style="margin-top:0">Pendentes de revisão</h3>' +
-    (pendRev ? "<p>" + pendRev + " item(ns): " + esc(s.articles.filter(function (a) { return a.revisao; }).slice(0, 5).map(function (a) { return a.titulo; }).join("; ")) + (s.articles.filter(function (a) { return a.revisao; }).length > 5 ? "…" : "") + "</p>" : '<p class="note">Nenhum conteúdo pendente de revisão.</p>') +
-    '<p class="note">Acessos ao site: sem dados — nenhuma integração de analytics está configurada.</p></div></section>';
+function dashboardHtml(){
+ var s=ADMIN.store,pub=s.articles.filter(a=>a.status==="publicado").length,drafts=s.articles.filter(a=>a.status==="rascunho").length,pending=s.projects.filter(p=>!p.resumo||p.resumo==="pendente").length;
+ var stats=[[pub,"Artigos publicados","article","#2563eb"],[drafts,"Rascunhos","article","#d97706"],[s.projects.length,"Projetos","folder","#0f766e"],[s.repos.length,"Repositórios GitHub","code","#6254c7"],[pending,"Projetos em revisão","history","#be5260"],[ADMIN.versions.length,"Versões da sessão","history","#64748b"]];
+ return '<div class="pa-dashboard-top"><p>Visão geral dos conteúdos e atividades administrativas.</p><button class="btn primary" data-act="article-new-dashboard" type="button">+ Novo artigo</button></div><div class="pa-kpis">'+stats.map(x=>'<div class="pa-kpi" style="--kpi:'+x[3]+'"><span>'+x[1]+'</span>'+adminIcon(x[2])+'<strong>'+x[0]+'</strong><small>Dados do catálogo carregado</small></div>').join("")+'</div><div class="pa-charts"><section class="card pa-panel"><div class="pa-panel-head"><h3>Distribuição do portfólio</h3><small>Projetos por situação</small></div><div class="pa-chart" id="pa-project-chart" aria-label="Projetos por situação"></div><div class="pa-chart-fallback">'+Object.entries(s.projects.reduce((r,x)=>(r[x.situacao]=(r[x.situacao]||0)+1,r),{})).map(x=>'<p>'+esc(x[0])+': '+x[1]+'</p>').join("")+'</div></section><section class="card pa-panel"><div class="pa-panel-head"><h3>Publicações</h3><small>Artigos por situação editorial</small></div><div class="pa-chart" id="pa-article-chart" aria-label="Artigos publicados e rascunhos"></div><div class="pa-chart-fallback"><p>Publicados: '+pub+' · Rascunhos: '+drafts+'</p></div></section></div><div class="pa-charts"><section class="card pa-panel"><div class="pa-panel-head"><h3>Ações rápidas</h3></div><div class="pa-quick"><button class="btn" data-tab="artigos">Gerenciar artigos</button><button class="btn" data-tab="projetos">Gerenciar projetos</button><button class="btn" data-tab="midia">Biblioteca de mídia</button><button class="btn" data-tab="indicadores">Atualizar indicadores</button></div></section><section class="card pa-panel"><div class="pa-panel-head"><h3>Últimas alterações</h3><small>Nesta sessão</small></div>'+(ADMIN.versions.length?ADMIN.versions.slice(0,5).map(x=>'<p>'+esc(x.resumo)+'</p>').join(""):'<p class="note">Nenhuma alteração registrada nesta sessão.</p>')+'</section></div><p class="note">Não há métricas de tráfego disponíveis sem integração de analytics.</p>';
 }
 
 /* ---------- 9. Módulos ---------- */
@@ -398,14 +357,14 @@ function articlesHtml() {
   if (ADMIN.editing && ADMIN.editing.collection === "articles") return articleFormHtml(ADMIN.editing.id);
   if (ADMIN.preview) {
     var a = s.articles.find(function (x) { return x.id === ADMIN.preview; });
-    if (a) return sectionHead("Pré-visualização — " + a.titulo, "Pré-visualização do artigo (conteúdo sanitizado antes de renderizar).", '<div class="admin-preview"><span class="tag">' + esc(a.categoria) + '</span><h3>' + esc(a.titulo) + "</h3><p class=\"lead\">" + esc(a.subtitulo || a.resumo) + "</p><p class=\"note\">" + esc(a.categoria) + " · " + (a.leitura_min || "—") + " min de leitura · Autor: " + esc(a.autor) + " · Status: " + esc(a.status) + "</p><hr>" + mdLite(a.conteudo || "(sem conteúdo ainda)") + '</div><div class="cta"><button class="btn" type="button" data-act="preview-close">Voltar à lista</button></div>');
+    if (a) return sectionHead("Pré-visualização — " + a.titulo, "Pré-visualização do artigo (conteúdo sanitizado antes de renderizar).", '<div class="admin-preview"><span class="tag">' + esc(a.categoria) + '</span><h3>' + esc(a.titulo) + "</h3><p class=\"lead\">" + esc(a.subtitulo || a.resumo) + "</p><p class=\"note\">" + esc(a.categoria) + " · " + (a.leitura_min || "—") + " min de leitura · Autor: " + esc(a.autor) + " · Status: " + esc(a.status) + "</p><hr>" + articleBody(a) + '</div><div class="cta"><button class="btn" type="button" data-act="preview-close">Voltar à lista</button></div>');
     ADMIN.preview = null;
   }
   var q = (ADMIN.articleQ || "").toLowerCase();
-  var rows = s.articles.filter(function (a) { return !q || (a.titulo + " " + a.categoria + " " + (a.tags || []).join(" ")).toLowerCase().indexOf(q) >= 0; });
+  var rows = s.articles.filter(function (a) { return (!ADMIN.articleStatus||a.status===ADMIN.articleStatus)&&(!q || (a.titulo + " " + a.categoria + " " + (a.tags || []).join(" ")).toLowerCase().indexOf(q) >= 0); });
   var h = sectionHead("Artigos", "Criar, editar, excluir, duplicar, salvar rascunho, pré-visualizar, publicar, despublicar, tags e categorias. Os 15 artigos sugeridos começam como rascunhos para revisão — nada é publicado sem aprovação.",
     '<div class="cta" style="margin-top:0"><button class="btn primary" type="button" data-act="article-new">+ Novo artigo</button></div>' +
-    '<div class="fld admin-search"><label for="aq">Buscar por título, categoria ou tag</label><input id="aq" value="' + esc(ADMIN.articleQ || "") + '" placeholder="Buscar…"></div>');
+    '<div class="pa-filter-row"><div class="fld admin-search"><label for="aq">Buscar por título, categoria ou tag</label><input id="aq" value="' + esc(ADMIN.articleQ || "") + '" placeholder="Buscar…"></div><div class="fld"><label for="pa-article-status">Status</label><select id="pa-article-status"><option value="">Todos</option><option value="publicado" '+(ADMIN.articleStatus==="publicado"?"selected":"")+'>Publicados</option><option value="rascunho" '+(ADMIN.articleStatus==="rascunho"?"selected":"")+'>Rascunhos</option></select></div></div>');
   h += '<div class="card" style="padding:0;overflow-x:auto"><table class="admin-table"><thead><tr><th>Título</th><th>Categoria</th><th>Tags</th><th>Status</th><th>Ações</th></tr></thead><tbody>' +
     rows.map(function (a) {
       return "<tr><td><strong>" + esc(a.titulo) + "</strong><br><span class=\"note\">/" + esc(a.slug) + "</span></td><td>" + esc(a.categoria) + "</td><td>" + esc((a.tags || []).join(", ")) + "</td><td><span class=\"pill " + (a.status === "publicado" ? "pub" : "draft") + "\">" + esc(a.status) + "</span>" + (a.revisao ? ' <span class="pill">revisão</span>' : "") + "</td><td>" +
@@ -417,39 +376,30 @@ function articlesHtml() {
     }).join("") + "</tbody></table></div><p class=\"note\">" + rows.length + " de " + s.articles.length + " artigos.</p>";
   return h;
 }
-function articleFormHtml(id) {
-  var a = id ? ADMIN.store.articles.find(function (x) { return x.id === id; }) : null;
-  var v = a || { titulo: "", subtitulo: "", slug: "", categoria: "Engenharia de Software", tags: [], status: "rascunho", resumo: "", conteudo: "", autor: "Jhonathan Ribeiro", leitura_min: 0 };
-  var cats = uniq(ADMIN.store.articles.map(function (x) { return x.categoria; }));
-  return sectionHead(a ? "Editar artigo" : "Novo artigo", "Título, subtítulo, slug, capa (URL da mídia), resumo, categoria, tags, conteúdo em Markdown e metadados de SEO.",
-    '<form class="admin-form" id="article-form" onsubmit="return false">' +
-    '<div class="fld"><label for="af-titulo">Título *</label><input id="af-titulo" maxlength="140" required value="' + esc(v.titulo) + '"></div>' +
-    '<div class="admin-grid2"><div class="fld"><label for="af-slug">Slug *</label><input id="af-slug" maxlength="100" value="' + esc(v.slug || slugify(v.titulo)) + '"></div>' +
-    '<div class="fld"><label for="af-cat">Categoria</label><input id="af-cat" list="af-cats" maxlength="60" value="' + esc(v.categoria) + '"><datalist id="af-cats">' + cats.map(function (c) { return '<option value="' + esc(c) + '">'; }).join("") + "</datalist></div></div>" +
-    '<div class="fld"><label for="af-sub">Subtítulo</label><input id="af-sub" maxlength="200" value="' + esc(v.subtitulo) + '"></div>' +
-    '<div class="fld"><label for="af-resumo">Resumo</label><textarea id="af-resumo" maxlength="500">' + esc(v.resumo) + "</textarea></div>" +
-    '<div class="admin-grid2"><div class="fld"><label for="af-tags">Tags (separadas por vírgula)</label><input id="af-tags" maxlength="200" value="' + esc((v.tags || []).join(", ")) + '"></div>' +
-    '<div class="fld"><label for="af-mins">Tempo de leitura (min)</label><input id="af-mins" type="number" min="0" max="120" value="' + esc(v.leitura_min || 0) + '"></div></div>' +
-    '<div class="fld"><label for="af-conteudo">Conteúdo (Markdown — texto formatado, imagens, tabelas, código, citações)</label><textarea id="af-conteudo" style="min-height:220px">' + esc(v.conteudo) + "</textarea></div>" +
-    '<div class="fld"><label for="af-status">Status</label><select id="af-status"><option value="rascunho"' + (v.status === "rascunho" ? " selected" : "") + '>Rascunho</option><option value="publicado"' + (v.status === "publicado" ? " selected" : "") + ">Publicado</option></select></div>" +
-    '<div class="cta"><button class="btn primary" type="button" data-act="article-save" data-id="' + esc(v.id || "") + '">Salvar' + (a ? "" : " rascunho") + '</button>' +
-    '<button class="btn" type="button" data-act="article-cancel">Cancelar</button></div></form>');
+function articleFormHtml(id){
+ var v=id?ADMIN.store.articles.find(x=>x.id===id):null;v=v||{titulo:"",subtitulo:"",slug:"",categoria:"Engenharia de Software",tags:[],status:"rascunho",resumo:"",conteudo:"",leitura_min:0};
+ return '<form id="article-form" class="pa-editor-form" onsubmit="return false"><div class="pa-editor-top"><div><h2>'+(id?"Editar artigo":"Novo artigo")+'</h2><p class="note">Escreva, revise e publique com controle editorial.</p></div><div class="rowbtns"><button class="btn" type="button" id="pa-preview-current">Prévia</button><button class="btn" type="button" data-act="article-cancel">Voltar</button><button class="btn primary" type="button" data-act="article-save" data-id="'+esc(v.id||"")+'">Salvar alterações</button></div></div><div class="pa-editor-grid"><section class="card pa-writing"><div class="fld"><label for="af-titulo">Título do artigo *</label><input id="af-titulo" class="pa-article-title" maxlength="140" placeholder="Título do seu artigo" value="'+esc(v.titulo)+'"></div><div class="fld"><label for="af-sub">Subtítulo</label><input id="af-sub" maxlength="200" placeholder="Uma breve introdução" value="'+esc(v.subtitulo)+'"></div><div class="fld"><label for="af-conteudo">Conteúdo</label><textarea id="af-conteudo" rows="16">'+esc(v.conteudo||"")+'</textarea><div id="pa-rich-editor" hidden></div><p class="note" id="pa-editor-info">Carregando editor de texto…</p><div class="rowbtns"><button class="btn sm" type="button" id="pa-insert-image" disabled>Inserir imagem por URL</button><button class="btn sm" type="button" id="pa-insert-divider" disabled>Inserir separador</button></div></div><div id="pa-live-preview" hidden></div></section><aside class="pa-editor-settings"><section class="card"><h3>Publicação</h3><div class="fld"><label for="af-status">Status</label><select id="af-status"><option value="rascunho"'+(v.status==="rascunho"?" selected":"")+'>Rascunho</option><option value="publicado"'+(v.status==="publicado"?" selected":"")+'>Publicado</option></select></div><div class="fld"><label for="af-slug">Slug / endereço</label><input id="af-slug" maxlength="100" value="'+esc(v.slug||"")+'"></div><div class="fld"><label for="af-date">Data de publicação</label><input type="date" id="af-date" value="'+esc(v.publicado_em||"")+'"></div><div class="fld"><label for="af-mins">Tempo de leitura (min, 0 = automático)</label><input id="af-mins" type="number" min="0" max="120" value="'+esc(v.leitura_min||0)+'"></div></section><section class="card"><h3>Organização</h3><div class="fld"><label for="af-cat">Categoria</label><input id="af-cat" list="af-cats" maxlength="60" value="'+esc(v.categoria)+'"><datalist id="af-cats">'+uniq(ADMIN.store.articles.map(x=>x.categoria)).map(x=>'<option value="'+esc(x)+'">').join("")+'</datalist></div><div class="fld"><label for="af-tags">Tags (vírgula)</label><input id="af-tags" maxlength="200" value="'+esc((v.tags||[]).join(", "))+'"></div><div class="fld"><label for="af-cover">Capa (URL HTTPS)</label><input id="af-cover" type="url" value="'+esc(v.capa||"")+'"></div><div class="fld"><label for="af-alt">Descrição acessível da capa</label><input id="af-alt" maxlength="200" value="'+esc(v.capa_alt||"")+'"></div></section><section class="card"><h3>SEO e resumo</h3><div class="fld"><label for="af-resumo">Resumo</label><textarea id="af-resumo" maxlength="500">'+esc(v.resumo||"")+'</textarea></div><div class="fld"><label for="af-seo-title">Título SEO</label><input id="af-seo-title" maxlength="70" value="'+esc(v.seo_titulo||"")+'"></div><div class="fld"><label for="af-seo-desc">Descrição SEO</label><textarea id="af-seo-desc" maxlength="160">'+esc(v.seo_descricao||"")+'</textarea></div></section></aside></div></form>';
 }
-function saveArticle(id) {
-  if (!reqWrite()) return;
-  var titulo = val("af-titulo").trim();
-  if (!titulo) { ADMIN.notice = "O título é obrigatório."; renderAdmin(); return; }
-  var slug = slugify(val("af-slug") || titulo); if(ADMIN.store.articles.some(x=>x.slug===slug&&x.id!==id)){ADMIN.notice="Slug já utilizado.";renderAdmin();return;}
-  var data = { titulo: titulo, subtitulo: val("af-sub").trim(), slug: slug, categoria: val("af-cat").trim() || "Engenharia de Software", tags: val("af-tags").split(",").map(function (t) { return t.trim(); }).filter(Boolean).slice(0, 12), status: val("af-status"), resumo: val("af-resumo").trim(), conteudo: val("af-conteudo"), leitura_min: Math.max(0, Math.min(120, valNum("af-mins", 0))), autor: "Jhonathan Ribeiro", atualizado_em: todayISO(), revisao: val("af-status") === "rascunho" };
-  var s = ADMIN.store;
-  if (id) {
-    var a = s.articles.find(function (x) { return x.id === id; });
-    if (a) { Object.keys(data).forEach(function (k) { a[k] = data[k]; }); logVersion("articles", id, "Artigo atualizado: " + titulo); logAudit("artigo-editar", titulo); }
-  } else {
-    data.id = slug; s.articles.unshift(data); logVersion("articles", slug, "Artigo criado: " + titulo); logAudit("artigo-criar", titulo);
-  }
-  ADMIN.editing = null; ADMIN.notice = "Artigo salvo" + (ADMIN.demo ? " (somente nesta demonstração — nada foi persistido)." : ".");
-  persist("articles", id || data.id, data); renderAdmin();
+async function saveArticle(id){
+ if(!reqWrite())return;
+ var title=val("af-titulo").trim(),slug=slugify(val("af-slug")||title),status=val("af-status");
+ function error(m){var f=document.getElementById("pa-editor-info");if(f)f.textContent=m;else alert(m);}
+ if(!title||!slug)return error("Informe um título válido.");
+ if(ADMIN.store.articles.some(x=>x.slug===slug&&x.id!==id))return error("Slug já utilizado.");
+ var rich=window.paQuill?sanitizeArticleHtml(window.paQuill.getSemanticHTML()):sanitizeArticleHtml(mdLite(val("af-conteudo")));
+ var plain=articlePlainText(rich),cover=val("af-cover").trim();
+ if(cover&&!articleImageUrl(cover))return error("Informe uma URL HTTPS válida para a capa.");
+ if(status==="publicado"&&!plain.trim())return error("Escreva o conteúdo antes de publicar.");
+ if(status==="publicado"&&!confirm("Publicar as alterações deste artigo no site público?"))return;
+ var old=ADMIN.store.articles.find(x=>x.id===id)||{};
+ var data={...old,id:id||slug,titulo:title,slug,subtitulo:val("af-sub").trim(),categoria:val("af-cat").trim()||"Engenharia de Software",tags:val("af-tags").split(",").map(x=>x.trim()).filter(Boolean).slice(0,12),status,resumo:val("af-resumo").trim(),conteudo:plain,conteudo_html:rich,formato:"html",capa:cover,capa_alt:val("af-alt").trim(),seo_titulo:val("af-seo-title").trim(),seo_descricao:val("af-seo-desc").trim(),publicado_em:val("af-date")||(status==="publicado"?(old.publicado_em||todayISO()):(old.publicado_em||"")),leitura_min:Math.max(1,Math.min(120,valNum("af-mins",0)||Math.ceil(plain.trim().split(/\s+/).length/220))),autor:"Jhonathan Ribeiro",atualizado_em:todayISO(),revisao:status==="rascunho"};
+ if(JSON.stringify(data).length>180000)return error("Artigo muito grande. Utilize URLs para imagens.");
+ var before=jsonCopy(ADMIN.store),idx=ADMIN.store.articles.findIndex(x=>x.id===id);
+ if(idx>=0)ADMIN.store.articles[idx]=data;else ADMIN.store.articles.unshift(data);
+ logVersion("articles",data.id,(id?"Artigo atualizado: ":"Artigo criado: ")+title);logAudit("artigo-salvar",title);
+ ADMIN.editorDirty=false;ADMIN.editing=null;
+ await persist("articles",data.id,data);
+ if(ADMIN.notice&&ADMIN.notice.startsWith("Não foi possível salvar")){ADMIN.store=before;ADMIN.editing={collection:"articles",id:id||null};ADMIN.recoverArticle=data;renderAdmin();}
 }
 /* ----- Projetos ----- */
 function projectsHtml() {
@@ -747,9 +697,10 @@ function settingsHtml() {
 function bindAdmin() {
   var root = adminRoot();
   root.querySelectorAll("[data-tab]").forEach(function (b) {
-    b.addEventListener("click", function () { ADMIN.tab = b.getAttribute("data-tab"); ADMIN.editing = null; ADMIN.preview = null; ADMIN.notice = ""; renderAdmin(); });
+    b.addEventListener("click", function () { if(ADMIN.saving||!confirmArticleLeave())return; ADMIN.tab = b.getAttribute("data-tab"); ADMIN.editing = null; ADMIN.preview = null; ADMIN.notice = ""; renderAdmin(); });
   });
   var q = function (sel) { return root.querySelector(sel); };
+  var statusFilter=q("#pa-article-status");if(statusFilter)statusFilter.addEventListener("change",()=>{ADMIN.articleStatus=statusFilter.value;renderAdmin();});
   var aq = q("#aq"); if (aq) aq.addEventListener("input", function () { ADMIN.articleQ = aq.value; renderAdminListOnly("artigos"); });
   var pq = q("#pq"); if (pq) pq.addEventListener("input", function () { ADMIN.projectQ = pq.value; renderAdminListOnly("projetos"); });
   var ps = q("#psit"); if (ps) ps.addEventListener("change", function () { ADMIN.projectSit = ps.value; renderAdmin(); });
@@ -820,9 +771,10 @@ function adminAction(act, btn) {
     case "logout": doLogout(); break;
     case "exit-demo":
       ADMIN.demo = false; ADMIN.mode = !firebaseConfigFilled() ? "pending" : (isFirstAccess() ? "firstaccess" : "login"); ADMIN.store = null; ADMIN.versions = []; ADMIN.audit = []; ADMIN.notice = ""; renderAdmin(); break;
+    case "article-new-dashboard": ADMIN.tab="artigos"; ADMIN.editing={collection:"articles",id:null};renderAdmin();break;
     case "article-new": ADMIN.editing = { collection: "articles", id: null }; renderAdmin(); break;
     case "article-save": saveArticle(id || null); break;
-    case "article-cancel": ADMIN.editing = null; renderAdmin(); break;
+    case "article-cancel": if(!confirmArticleLeave())break; ADMIN.editing = null; renderAdmin(); break;
     case "preview-close": ADMIN.preview = null; renderAdmin(); break;
     case "project-new": ADMIN.editing = { collection: "projects", id: null }; renderAdmin(); break;
     case "project-save": saveProject(id || null); break;
@@ -912,7 +864,7 @@ function setArticleStatus(id, status) {
   if (!reqWrite()) return;
   var a = ADMIN.store.articles.find(function (x) { return x.id === id; });
   if (!a) return;
-  a.status = status; a.revisao = status === "rascunho"; a.atualizado_em = todayISO();
+  if(status==="publicado"&&!articlePlainText(articleBody(a)).trim()){ADMIN.notice="Edite o artigo e preencha o conteúdo antes de publicar.";renderAdmin();return;} if(!confirm(status==="publicado"?"Publicar este artigo no site?":"Despublicar este artigo?"))return; if(status==="publicado"&&!a.publicado_em)a.publicado_em=todayISO(); a.status = status; a.revisao = status === "rascunho"; a.atualizado_em = todayISO();
   logVersion("articles", id, "Artigo " + (status === "publicado" ? "publicado" : "despublicado (virou rascunho)") + ": " + a.titulo);
   logAudit(status === "publicado" ? "artigo-publicar" : "artigo-despublicar", a.titulo);
   ADMIN.notice = status === "publicado" ? "Artigo publicado." : "Artigo despublicado — voltou para rascunho e deixa de aparecer nas consultas públicas.";
@@ -1200,7 +1152,7 @@ async function doLogout() {
    A batch commits both or neither; empty collections remain empty. */
 var CONTENT_KEYS=["articles","projects","repos","profile","experiences","education","contacts","media","comparisons","indicators","settings"];
 function publicProjection(key,value){
-  if(key==="articles")return value.filter(x=>x.status==="publicado").map(x=>({id:x.id,slug:x.slug,titulo:x.titulo,subtitulo:x.subtitulo,resumo:x.resumo,categoria:x.categoria,tags:x.tags,conteudo:x.conteudo,leitura_min:x.leitura_min,atualizado_em:x.atualizado_em}));
+  if(key==="articles")return value.filter(x=>x.status==="publicado").map(x=>({id:x.id,slug:x.slug,titulo:x.titulo,subtitulo:x.subtitulo,resumo:x.resumo,categoria:x.categoria,tags:x.tags,conteudo:x.conteudo,conteudo_html:x.conteudo_html?sanitizeArticleHtml(x.conteudo_html):"",formato:x.formato||"markdown",capa:articleImageUrl(x.capa)||"",capa_alt:x.capa_alt||"",seo_titulo:x.seo_titulo||"",seo_descricao:x.seo_descricao||"",publicado_em:x.publicado_em||"",leitura_min:x.leitura_min,atualizado_em:x.atualizado_em}));
   if(key==="projects")return value.filter(isPublicProject).map(x=>({id:x.id,slug:x.slug,nome:x.nome,categoria:x.categoria,situacao:x.situacao,origem:x.origem,resumo:x.resumo,detalhes:x.detalhes,tecnologias:x.tecnologias,area:x.area,tipo:x.tipo,projeto_principal:x.projeto_principal,destaque:x.destaque,visivel:true}));
   if(key==="repos")return value.filter(x=>x.visivel!==false).map(x=>({nome:x.nome,url:x.url,categoria:x.categoria,tipo:x.tipo,linguagem:x.linguagem,stars:x.stars,forks:x.forks,descricao:x.descricao,descricao_personalizada:x.descricao_personalizada,finalidade:x.finalidade,destaque:x.destaque}));
   if(key==="contacts")return value.filter(x=>x.visivel===true);
@@ -1213,7 +1165,7 @@ async function loadFromFirestore(){
   var f=ADMIN.fb.fns;
   var snaps=await Promise.all(CONTENT_KEYS.map(k=>f.getDoc(f.doc(ADMIN.fb.db,"privateContent",k))));
   snaps.forEach((snap,i)=>{if(snap.exists())ADMIN.store[CONTENT_KEYS[i]]=snap.data().value;});
-  ADMIN.committed=jsonCopy(ADMIN.store);
+  ADMIN.initialized=snaps.every(s=>s.exists());ADMIN.committed=jsonCopy(ADMIN.store);
 }
 async function persist(coll,id,data){
   if(!canWrite())return;

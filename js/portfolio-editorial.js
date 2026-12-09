@@ -1,0 +1,17 @@
+/* Shared editorial renderer. Strict HTML allowlist; no event attributes, embedded scripts, iframe or inline styles. */
+function articleImageUrl(value){try{if(!value||typeof value!=="string")return "";var u=new URL(value,location.origin);return u.protocol==="https:"?u.href:"";}catch{return "";}}
+function articleLinkUrl(value){try{var u=new URL(value,location.origin);return ["https:","mailto:"].includes(u.protocol)?u.href:"";}catch{return "";}}
+function sanitizeArticleHtml(input){
+ var doc=new DOMParser().parseFromString(String(input||""),"text/html"),out=document.createElement("div");
+ var allowed=new Set(["P","DIV","H1","H2","H3","H4","H5","H6","STRONG","B","EM","I","U","S","DEL","BLOCKQUOTE","PRE","CODE","UL","OL","LI","BR","HR","A","IMG","FIGURE","FIGCAPTION","TABLE","THEAD","TBODY","TR","TH","TD","SPAN","SUB","SUP"]);
+ var deny=new Set(["SCRIPT","STYLE","IFRAME","OBJECT","EMBED","SVG","MATH","TEMPLATE","NOSCRIPT","FORM","INPUT","BUTTON"]);
+ function walk(src,dst){for(var node of src.childNodes){if(node.nodeType===3){dst.appendChild(document.createTextNode(node.textContent));continue;}if(node.nodeType!==1||deny.has(node.tagName))continue;if(!allowed.has(node.tagName)){walk(node,dst);continue;}var el=document.createElement(node.tagName.toLowerCase());
+ if(node.tagName==="A"){var href=articleLinkUrl(node.getAttribute("href")||"");if(href){el.href=href;el.rel="noopener noreferrer";el.target="_blank";}}
+ if(node.tagName==="IMG"){var url=articleImageUrl(node.getAttribute("src"));if(!url)continue;el.src=url;el.alt=node.getAttribute("alt")||"";el.loading="lazy";el.referrerPolicy="no-referrer";}
+ if(node.tagName==="OL"&&node.getAttribute("start")&&/^\d{1,5}$/.test(node.getAttribute("start")))el.setAttribute("start",node.getAttribute("start"));
+ if(node.tagName==="LI"&&node.getAttribute("data-list")==="bullet"){var ul=document.createElement("ul");var li=document.createElement("li");walk(node,li);ul.appendChild(li);dst.appendChild(ul);continue;}
+ walk(node,el);dst.appendChild(el);}}
+ walk(doc.body,out);return out.innerHTML;
+}
+function articleBody(a){return sanitizeArticleHtml(a.conteudo_html||mdLite(a.conteudo||""));}
+function articlePlainText(html){return new DOMParser().parseFromString(String(html||""),"text/html").body.textContent||"";}
