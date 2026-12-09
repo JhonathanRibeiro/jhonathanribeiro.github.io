@@ -123,7 +123,7 @@ function writeBlockedReason() {
    (ARTICLES, PROJETOS_DATA, GITHUB_DATA). Nada aqui é fictício. */
 function seedStore() {
   var articles = ARTICLES.map(function (a) {
-    return { id: a.id, titulo: a.title, subtitulo: a.dek, slug: a.id, categoria: a.cat, tags: [a.tag], status: "publicado", resumo: a.dek, conteudo: a.html.replace(/<\/?(?:p|h4|ul|li)>/g,"\n").replace(/<\/?strong>/g,"**").replace(/<\/?em>/g,"*").replace(/<[^>]*>/g,"").trim(), autor: "Jhonathan Ribeiro", leitura_min: a.mins, atualizado_em: "2026-12-08", revisao: false };
+    return { id: a.id, titulo: a.title, subtitulo: a.dek, slug: a.id, categoria: a.cat, tags: [a.tag], status: "publicado", resumo: a.dek, conteudo: articlePlainText(a.html), conteudo_html: sanitizeArticleHtml(a.html), formato:"html", autor: "Jhonathan Ribeiro", leitura_min: a.mins, atualizado_em: "2026-12-08", revisao: false };
   });
   ARTIGOS_SUGERIDOS.forEach(function (t) {
     var s = slugify(t);
@@ -245,6 +245,7 @@ function adminTabsHtml(){
 }
 function renderAdmin() {
   var root=adminRoot();if(!root)return;
+  root.dataset.adminTheme=adminTheme();document.body.dataset.adminTheme=adminTheme();
   if(typeof disposeAdminWidgets==="function")disposeAdminWidgets();
   if(ADMIN.mode==="pending"){root.innerHTML=pendingHtml();bindPending();return;}
   if(["firstaccess","login","mfa"].includes(ADMIN.mode)){root.innerHTML=authHtml();bindAuth();return;}
@@ -365,9 +366,9 @@ function articlesHtml() {
   var h = sectionHead("Artigos", "Criar, editar, excluir, duplicar, salvar rascunho, pré-visualizar, publicar, despublicar, tags e categorias. Os 15 artigos sugeridos começam como rascunhos para revisão — nada é publicado sem aprovação.",
     '<div class="cta" style="margin-top:0"><button class="btn primary" type="button" data-act="article-new">+ Novo artigo</button></div>' +
     '<div class="pa-filter-row"><div class="fld admin-search"><label for="aq">Buscar por título, categoria ou tag</label><input id="aq" value="' + esc(ADMIN.articleQ || "") + '" placeholder="Buscar…"></div><div class="fld"><label for="pa-article-status">Status</label><select id="pa-article-status"><option value="">Todos</option><option value="publicado" '+(ADMIN.articleStatus==="publicado"?"selected":"")+'>Publicados</option><option value="rascunho" '+(ADMIN.articleStatus==="rascunho"?"selected":"")+'>Rascunhos</option></select></div></div>');
-  h += '<div class="card" style="padding:0;overflow-x:auto"><table class="admin-table"><thead><tr><th>Título</th><th>Categoria</th><th>Tags</th><th>Status</th><th>Ações</th></tr></thead><tbody>' +
+  h += '<div class="card" style="padding:0;overflow-x:auto"><table class="admin-table"><thead><tr><th>Título</th><th>Categoria</th><th>Tags</th><th>Status</th><th>Atualização</th><th>Ações</th></tr></thead><tbody>' +
     rows.map(function (a) {
-      return "<tr><td><strong>" + esc(a.titulo) + "</strong><br><span class=\"note\">/" + esc(a.slug) + "</span></td><td>" + esc(a.categoria) + "</td><td>" + esc((a.tags || []).join(", ")) + "</td><td><span class=\"pill " + (a.status === "publicado" ? "pub" : "draft") + "\">" + esc(a.status) + "</span>" + (a.revisao ? ' <span class="pill">revisão</span>' : "") + "</td><td>" +
+      return "<tr><td><strong>" + esc(a.titulo) + "</strong><br><span class=\"note\">/" + esc(a.slug) + "</span></td><td>" + esc(a.categoria) + "</td><td>" + esc((a.tags || []).join(", ")) + "</td><td><span class=\"pill " + (a.status === "publicado" ? "pub" : "draft") + "\">" + esc(a.status) + "</span>" + (a.revisao ? ' <span class="pill">revisão</span>' : "") + "</td><td>"+esc(a.atualizado_em||"—")+"</td><td>" +
         '<div class="rowbtns"><button class="btn sm" type="button" data-preview="' + esc(a.id) + '">Pré-visualizar</button>' +
         (a.status === "publicado"
           ? '<button class="btn sm" type="button" data-unpub="' + esc(a.id) + '">Despublicar</button>'
@@ -377,7 +378,7 @@ function articlesHtml() {
   return h;
 }
 function articleFormHtml(id){
- var v=id?ADMIN.store.articles.find(x=>x.id===id):null;v=v||{titulo:"",subtitulo:"",slug:"",categoria:"Engenharia de Software",tags:[],status:"rascunho",resumo:"",conteudo:"",leitura_min:0};
+ var v=ADMIN.recoverArticle||(id?ADMIN.store.articles.find(x=>x.id===id):null);v=v||{titulo:"",subtitulo:"",slug:"",categoria:"Engenharia de Software",tags:[],status:"rascunho",resumo:"",conteudo:"",leitura_min:0};
  return '<form id="article-form" class="pa-editor-form" onsubmit="return false"><div class="pa-editor-top"><div><h2>'+(id?"Editar artigo":"Novo artigo")+'</h2><p class="note">Escreva, revise e publique com controle editorial.</p></div><div class="rowbtns"><button class="btn" type="button" id="pa-preview-current">Prévia</button><button class="btn" type="button" data-act="article-cancel">Voltar</button><button class="btn primary" type="button" data-act="article-save" data-id="'+esc(v.id||"")+'">Salvar alterações</button></div></div><div class="pa-editor-grid"><section class="card pa-writing"><div class="fld"><label for="af-titulo">Título do artigo *</label><input id="af-titulo" class="pa-article-title" maxlength="140" placeholder="Título do seu artigo" value="'+esc(v.titulo)+'"></div><div class="fld"><label for="af-sub">Subtítulo</label><input id="af-sub" maxlength="200" placeholder="Uma breve introdução" value="'+esc(v.subtitulo)+'"></div><div class="fld"><label for="af-conteudo">Conteúdo</label><textarea id="af-conteudo" rows="16">'+esc(v.conteudo||"")+'</textarea><div id="pa-rich-editor" hidden></div><p class="note" id="pa-editor-info">Carregando editor de texto…</p><div class="rowbtns"><button class="btn sm" type="button" id="pa-insert-image" disabled>Inserir imagem por URL</button><button class="btn sm" type="button" id="pa-insert-divider" disabled>Inserir separador</button></div></div><div id="pa-live-preview" hidden></div></section><aside class="pa-editor-settings"><section class="card"><h3>Publicação</h3><div class="fld"><label for="af-status">Status</label><select id="af-status"><option value="rascunho"'+(v.status==="rascunho"?" selected":"")+'>Rascunho</option><option value="publicado"'+(v.status==="publicado"?" selected":"")+'>Publicado</option></select></div><div class="fld"><label for="af-slug">Slug / endereço</label><input id="af-slug" maxlength="100" value="'+esc(v.slug||"")+'"></div><div class="fld"><label for="af-date">Data de publicação</label><input type="date" id="af-date" value="'+esc(v.publicado_em||"")+'"></div><div class="fld"><label for="af-mins">Tempo de leitura (min, 0 = automático)</label><input id="af-mins" type="number" min="0" max="120" value="'+esc(v.leitura_min||0)+'"></div></section><section class="card"><h3>Organização</h3><div class="fld"><label for="af-cat">Categoria</label><input id="af-cat" list="af-cats" maxlength="60" value="'+esc(v.categoria)+'"><datalist id="af-cats">'+uniq(ADMIN.store.articles.map(x=>x.categoria)).map(x=>'<option value="'+esc(x)+'">').join("")+'</datalist></div><div class="fld"><label for="af-tags">Tags (vírgula)</label><input id="af-tags" maxlength="200" value="'+esc((v.tags||[]).join(", "))+'"></div><div class="fld"><label for="af-cover">Capa (URL HTTPS)</label><input id="af-cover" type="url" value="'+esc(v.capa||"")+'"></div><div class="fld"><label for="af-alt">Descrição acessível da capa</label><input id="af-alt" maxlength="200" value="'+esc(v.capa_alt||"")+'"></div></section><section class="card"><h3>SEO e resumo</h3><div class="fld"><label for="af-resumo">Resumo</label><textarea id="af-resumo" maxlength="500">'+esc(v.resumo||"")+'</textarea></div><div class="fld"><label for="af-seo-title">Título SEO</label><input id="af-seo-title" maxlength="70" value="'+esc(v.seo_titulo||"")+'"></div><div class="fld"><label for="af-seo-desc">Descrição SEO</label><textarea id="af-seo-desc" maxlength="160">'+esc(v.seo_descricao||"")+'</textarea></div></section></aside></div></form>';
 }
 async function saveArticle(id){
@@ -385,13 +386,12 @@ async function saveArticle(id){
  var title=val("af-titulo").trim(),slug=slugify(val("af-slug")||title),status=val("af-status");
  function error(m){var f=document.getElementById("pa-editor-info");if(f)f.textContent=m;else alert(m);}
  if(!title||!slug)return error("Informe um título válido.");
- if(ADMIN.store.articles.some(x=>x.slug===slug&&x.id!==id))return error("Slug já utilizado.");
- var rich=window.paQuill?sanitizeArticleHtml(window.paQuill.getSemanticHTML()):sanitizeArticleHtml(mdLite(val("af-conteudo")));
+ if(ADMIN.store.articles.some(x=>(x.slug===slug||(!id&&x.id===slug))&&x.id!==id))return error("Slug já utilizado.");
+ var raw=document.getElementById("af-conteudo");var old=ADMIN.store.articles.find(x=>x.id===id)||{};var rich=window.paQuill?sanitizeArticleHtml(window.paQuill.getSemanticHTML()):(raw.dataset.originalHtml?sanitizeArticleHtml(raw.dataset.originalHtml):sanitizeArticleHtml(mdLite(raw.value)));
  var plain=articlePlainText(rich),cover=val("af-cover").trim();
  if(cover&&!articleImageUrl(cover))return error("Informe uma URL HTTPS válida para a capa.");
  if(status==="publicado"&&!plain.trim())return error("Escreva o conteúdo antes de publicar.");
  if(status==="publicado"&&!confirm("Publicar as alterações deste artigo no site público?"))return;
- var old=ADMIN.store.articles.find(x=>x.id===id)||{};
  var data={...old,id:id||slug,titulo:title,slug,subtitulo:val("af-sub").trim(),categoria:val("af-cat").trim()||"Engenharia de Software",tags:val("af-tags").split(",").map(x=>x.trim()).filter(Boolean).slice(0,12),status,resumo:val("af-resumo").trim(),conteudo:plain,conteudo_html:rich,formato:"html",capa:cover,capa_alt:val("af-alt").trim(),seo_titulo:val("af-seo-title").trim(),seo_descricao:val("af-seo-desc").trim(),publicado_em:val("af-date")||(status==="publicado"?(old.publicado_em||todayISO()):(old.publicado_em||"")),leitura_min:Math.max(1,Math.min(120,valNum("af-mins",0)||Math.ceil(plain.trim().split(/\s+/).length/220))),autor:"Jhonathan Ribeiro",atualizado_em:todayISO(),revisao:status==="rascunho"};
  if(JSON.stringify(data).length>180000)return error("Artigo muito grande. Utilize URLs para imagens.");
  var before=jsonCopy(ADMIN.store),idx=ADMIN.store.articles.findIndex(x=>x.id===id);
@@ -697,7 +697,7 @@ function settingsHtml() {
 function bindAdmin() {
   var root = adminRoot();
   root.querySelectorAll("[data-tab]").forEach(function (b) {
-    b.addEventListener("click", function () { if(ADMIN.saving||!confirmArticleLeave())return; ADMIN.tab = b.getAttribute("data-tab"); ADMIN.editing = null; ADMIN.preview = null; ADMIN.notice = ""; renderAdmin(); });
+    b.addEventListener("click", function () { if(ADMIN.saving||!confirmArticleLeave())return; ADMIN.editorDirty=false; ADMIN.tab = b.getAttribute("data-tab"); ADMIN.editing = null; ADMIN.preview = null; ADMIN.notice = ""; renderAdmin(); });
   });
   var q = function (sel) { return root.querySelector(sel); };
   var statusFilter=q("#pa-article-status");if(statusFilter)statusFilter.addEventListener("change",()=>{ADMIN.articleStatus=statusFilter.value;renderAdmin();});
@@ -768,13 +768,13 @@ function renderAdminListOnly(tab) {
 function adminAction(act, btn) {
   var id = btn.getAttribute("data-id") || "";
   switch (act) {
-    case "logout": doLogout(); break;
+    case "logout": if(!ADMIN.saving&&confirmArticleLeave()){ADMIN.editorDirty=false;doLogout();} break;
     case "exit-demo":
       ADMIN.demo = false; ADMIN.mode = !firebaseConfigFilled() ? "pending" : (isFirstAccess() ? "firstaccess" : "login"); ADMIN.store = null; ADMIN.versions = []; ADMIN.audit = []; ADMIN.notice = ""; renderAdmin(); break;
     case "article-new-dashboard": ADMIN.tab="artigos"; ADMIN.editing={collection:"articles",id:null};renderAdmin();break;
     case "article-new": ADMIN.editing = { collection: "articles", id: null }; renderAdmin(); break;
     case "article-save": saveArticle(id || null); break;
-    case "article-cancel": if(!confirmArticleLeave())break; ADMIN.editing = null; renderAdmin(); break;
+    case "article-cancel": if(!confirmArticleLeave())break; ADMIN.editorDirty=false; ADMIN.editing = null; renderAdmin(); break;
     case "preview-close": ADMIN.preview = null; renderAdmin(); break;
     case "project-new": ADMIN.editing = { collection: "projects", id: null }; renderAdmin(); break;
     case "project-save": saveProject(id || null); break;
@@ -813,7 +813,7 @@ function duplicateItem(id) {
   var copy = JSON.parse(JSON.stringify(src));
   copy.id = slugify((copy.slug || copy.nome || copy.titulo) + "-copia") + "-" + Date.now().toString(36);
   copy.slug = copy.id;
-  if (coll === "articles") { copy.titulo = copy.titulo + " (cópia)"; copy.status = "rascunho"; copy.revisao = true; }
+  if (coll === "articles") { copy.titulo = copy.titulo + " (cópia)"; copy.status = "rascunho"; copy.revisao = true; copy.publicado_em=""; copy.atualizado_em=todayISO(); }
   if (coll === "projects") { copy.nome = copy.nome + " (cópia)"; copy.visivel = false; }
   list.unshift(copy);
   logVersion(coll, copy.id, (coll === "articles" ? "Artigo duplicado: " : "Projeto duplicado: ") + (copy.titulo || copy.nome));
