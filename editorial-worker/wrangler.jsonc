@@ -9,5 +9,6 @@
   "preview_urls": false,
   "vars": {
     "FIREBASE_WEB_API_KEY": "AIzaSyCWZJg1h_zOidH9djcUV1W551JKhcjfFtA"
-  }
+  },
+  "keep_vars": true
 }

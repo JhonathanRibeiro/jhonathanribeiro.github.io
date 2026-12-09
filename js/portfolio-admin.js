@@ -389,14 +389,14 @@ function articleFormHtml(id){
 async function saveArticle(id){
  if(!reqWrite())return;
  var title=val("af-titulo").trim(),slug=slugify(val("af-slug")||title),status=val("af-status");
- function error(m){var f=document.getElementById("pa-editor-info");if(f)f.textContent=m;else alert(m);}
+ function error(m){var f=document.getElementById("pa-editor-info");if(f)f.textContent=m;adminNotify(m,"error");}
  if(!title||!slug)return error("Informe um título válido.");
  if(ADMIN.store.articles.some(x=>(x.slug===slug||(!id&&x.id===slug))&&x.id!==id))return error("Slug já utilizado.");
  var raw=document.getElementById("af-conteudo");var old=ADMIN.store.articles.find(x=>x.id===id)||{};var rich=window.paQuill?sanitizeArticleHtml(window.paQuill.getSemanticHTML()):(raw.dataset.originalHtml?sanitizeArticleHtml(raw.dataset.originalHtml):sanitizeArticleHtml(mdLite(raw.value)));
  var plain=articlePlainText(rich),cover=val("af-cover").trim();
  if(cover&&!articleImageUrl(cover))return error("Informe uma URL HTTPS válida para a capa.");
  if(status==="publicado"&&!plain.trim())return error("Escreva o conteúdo antes de publicar.");
- if(status==="publicado"&&!confirm("Publicar as alterações deste artigo no site público?"))return;
+ if(status==="publicado"&&!await adminConfirm("Publicar as alterações deste artigo no site público?"))return;
  if(window.paQuill&&!ADMIN.editorBodyDirty&&old.conteudo_html)rich=sanitizeArticleHtml(old.conteudo_html);plain=articlePlainText(rich);
  var data={...old,id:id||slug,titulo:title,slug,subtitulo:val("af-sub").trim(),categoria:val("af-cat").trim()||"Engenharia de Software",tags:val("af-tags").split(",").map(x=>x.trim()).filter(Boolean).slice(0,12),status,resumo:val("af-resumo").trim(),conteudo:plain,conteudo_html:rich,formato:"html",capa:cover,capa_alt:val("af-alt").trim(),seo_titulo:val("af-seo-title").trim(),seo_descricao:val("af-seo-desc").trim(),publicado_em:val("af-date")||(status==="publicado"?(old.publicado_em||todayISO()):(old.publicado_em||"")),leitura_min:Math.max(1,Math.min(120,valNum("af-mins",0)||Math.ceil(plain.trim().split(/\s+/).length/220))),autor:"Jhonathan Ribeiro",atualizado_em:todayISO(),revisao:status==="rascunho"};
  if(window.paQuill&&!ADMIN.editorBodyDirty&&(old.conteudo_html||old.conteudo)){data.conteudo_html=articleBody(old);data.conteudo=articlePlainText(data.conteudo_html);}
@@ -547,9 +547,9 @@ function mediaHtml() {
       return '<div class="card"><h3 style="margin:0 0 4px;font-size:16px">' + esc(m.nome) + '</h3><p class="note">' + esc(m.tipo) + " · " + (m.tamanho_kb >= 1024 ? (m.tamanho_kb / 1024).toFixed(1) + " MB" : m.tamanho_kb + " KB") + " · " + esc(m.visibilidade) + "</p><p>" + esc(m.alt || "Sem texto alternativo.") + '</p>'+(m.url?'<p><a target="_blank" rel="noopener noreferrer" href="'+esc(articleImageUrl(m.url))+'">Abrir mídia ↗</a></p>':"")+'<div class="rowbtns"><button class="btn sm" type="button" data-media-del="' + esc(m.id) + '">Excluir</button></div></div>';
     }).join("") + "</div>" : '<p class="note" style="margin-top:14px">Nenhum arquivo enviado ainda.</p>');
 }
-function handleMediaUpload() {
+async function handleMediaUpload() {
   if (!reqWrite()) return;
-  if(!confirm("O envio direto exige Cloud Storage no plano Blaze. Se você continua no Spark, cancele e cadastre uma URL pública. Prosseguir com a tentativa de upload?"))return;
+  if(!await adminConfirm("O envio direto exige Cloud Storage no plano Blaze. Se você continua no Spark, cancele e cadastre uma URL pública. Prosseguir com a tentativa de upload?"))return;
   var input = document.getElementById("media-file");
   var file = input && input.files ? input.files[0] : null;
   if (!file) { ADMIN.notice = "Escolha um arquivo para enviar."; renderAdmin(); return; }
@@ -646,7 +646,7 @@ function importJSONFile() {
     try {
       var data = JSON.parse(reader.result);
       var content = data.conteudo || data;
-      var imported = 0, ignored = 0;if(content.articles!==undefined)alert("Artigos não são alterados pela importação geral. Use Importar rascunhos na tela Artigos.");
+      var imported = 0, ignored = 0;if(content.articles!==undefined)adminNotify("Artigos não são alterados pela importação geral. Use Importar rascunhos na tela Artigos.");
       ["projects", "profile", "experiences", "education", "contacts", "indicators", "comparisons", "settings"].forEach(function (k) {
         if (content[k] !== undefined) { ADMIN.store[k] = content[k]; imported++; } else { ignored++; }
       });
@@ -687,7 +687,7 @@ function settingsHtml() {
 function bindAdmin() {
   var root = adminRoot();
   root.querySelectorAll("[data-tab]").forEach(function (b) {
-    b.addEventListener("click", function () { if(ADMIN.saving||!confirmArticleLeave())return; ADMIN.editorDirty=false; ADMIN.tab = b.getAttribute("data-tab"); ADMIN.editing = null; ADMIN.preview = null; ADMIN.notice = ""; renderAdmin(); });
+    b.addEventListener("click", async function (e) { if(b.tagName==="A")e.preventDefault();if(ADMIN.saving||jrBusyCount||!await confirmArticleLeave())return; ADMIN.editorDirty=false; ADMIN.tab = b.getAttribute("data-tab"); ADMIN.editing = null; ADMIN.preview = null; ADMIN.notice = ""; renderAdmin(); });
   });
   var q = function (sel) { return root.querySelector(sel); };
   var statusFilter=q("#pa-article-status");if(statusFilter)statusFilter.addEventListener("change",()=>{ADMIN.articleStatus=statusFilter.value;renderAdmin();});
@@ -755,16 +755,16 @@ function renderAdminListOnly(tab) {
   bindAdmin();
   if (activeId) { var el = document.getElementById(activeId); if (el) { el.focus(); if (selStart != null && el.setSelectionRange) { try { el.setSelectionRange(selStart, selStart); } catch (e) {} } } }
 }
-function adminAction(act, btn) {
+async function adminAction(act, btn) {if(jrBusyCount||ADMIN.saving)return;
   var id = btn.getAttribute("data-id") || "";
   switch (act) {
-    case "logout": if(!ADMIN.saving&&confirmArticleLeave()){ADMIN.editorDirty=false;doLogout();} break;
+    case "logout": if(!ADMIN.saving&&await confirmArticleLeave()){ADMIN.editorDirty=false;doLogout();} break;
     case "exit-demo":
       ADMIN.demo = false; ADMIN.mode = !firebaseConfigFilled() ? "pending" : (isFirstAccess() ? "firstaccess" : "login"); ADMIN.store = null; ADMIN.versions = []; ADMIN.audit = []; ADMIN.notice = ""; renderAdmin(); break;
     case "article-new-dashboard": ADMIN.tab="artigos"; ADMIN.editing={collection:"articles",id:null};renderAdmin();break;
     case "article-new": ADMIN.editing = { collection: "articles", id: null }; renderAdmin(); break;
     case "article-save": saveArticle(id || null); break;
-    case "article-cancel": if(!confirmArticleLeave())break; ADMIN.editorDirty=false; ADMIN.editing = null; renderAdmin(); break;
+    case "article-cancel": if(!await confirmArticleLeave())break; ADMIN.editorDirty=false; ADMIN.editing = null; renderAdmin(); break;
     case "preview-close": ADMIN.preview = null; renderAdmin(); break;
     case "project-new": ADMIN.editing = { collection: "projects", id: null }; renderAdmin(); break;
     case "project-save": saveProject(id || null); break;
@@ -820,7 +820,7 @@ function duplicateItem(id) {
   ADMIN.notice = "Item duplicado como rascunho/oculto — revise antes de publicar.";
   persist(coll, copy.id, copy); renderAdmin();
 }
-function deleteItem(id) {
+async function deleteItem(id) {
   if (!reqWrite()) return;
   if(ADMIN.tab==="artigos"){deleteGitEditorial(id);return;}
   var coll = ADMIN.tab === "projetos" ? "projects" : "articles";
@@ -828,19 +828,19 @@ function deleteItem(id) {
   var i = list.findIndex(function (x) { return x.id === id; });
   if (i < 0) return;
   var nome = list[i].titulo || list[i].nome;
-  if (!window.confirm("Excluir definitivamente “" + nome + "”?")) return;
+  if (!await adminConfirm("Excluir definitivamente “" + nome + "”?")) return;
   list.splice(i, 1);
   logVersion(coll, id, "Excluído: " + nome);
   logAudit("excluir", nome);
   ADMIN.notice = "Item excluído" + (ADMIN.demo ? " (somente nesta demonstração)." : ".");
   persistDelete(coll, id); renderAdmin();
 }
-function deleteSimple(coll, id, label) {
+async function deleteSimple(coll, id, label) {
   if (!reqWrite()) return;
   var list = ADMIN.store[coll];
   var i = list.findIndex(function (x) { return x.id === id; });
   if (i < 0) return;
-  if (!window.confirm("Excluir este registro de " + label + "?")) return;
+  if (!await adminConfirm("Excluir este registro de " + label + "?")) return;
   var nome = list[i].cargo || list[i].curso || list[i].canal || list[i].produto || id;
   list.splice(i, 1);
   logVersion(coll, id, label + " excluído(a): " + nome);
@@ -886,7 +886,7 @@ async function deleteMedia(id) {
   if (!reqWrite()) return;
   var i = ADMIN.store.media.findIndex(function (x) { return x.id === id; });
   if (i < 0) return;
-  if (!window.confirm("Excluir este arquivo da biblioteca de mídia?")) return;
+  if (!await adminConfirm("Excluir este arquivo da biblioteca de mídia?")) return;
   var nome = ADMIN.store.media[i].nome;var path=ADMIN.store.media[i].path;
   if(path){try{await ADMIN.fb.fns.deleteObject(ADMIN.fb.fns.ref(ADMIN.fb.storage,path));}catch(e){ADMIN.notice="Falha ao excluir arquivo: "+e.message;renderAdmin();return;}}
   ADMIN.store.media.splice(i, 1);
@@ -896,7 +896,7 @@ async function deleteMedia(id) {
 }
 function saveProfile() {
   if (!reqWrite()) return;
-  var chosen=profilePhotoValue();if(chosen===null)return alert("Foto inválida ou ainda carregando. Confira a prévia.");
+  var chosen=profilePhotoValue();if(chosen===null)return adminNotify("Foto inválida ou ainda carregando. Confira a prévia.");
   var p = ADMIN.store.profile;
   p.nome = val("pr-nome").trim() || p.nome;
   p.titulo = val("pr-titulo").trim();
@@ -942,7 +942,7 @@ function saveSettings() {
   st.navegacao = val("st-nav").trim();
   st.seo_keywords = val("st-seo").trim();
   st.curriculo_url = val("st-cv").trim();
-  var ga=val("st-analytics").trim().toUpperCase();if(ga&&!/^G-[A-Z0-9]+$/.test(ga)){alert("ID de medição inválido (G-...).");return;} st.analytics=ga;
+  var ga=val("st-analytics").trim().toUpperCase();if(ga&&!/^G-[A-Z0-9]+$/.test(ga)){adminNotify("ID de medição inválido (G-...).");return;} st.analytics=ga;
   logVersion("siteSettings", "siteSettings", "Configurações do site atualizadas.");
   logAudit("config-salvar", st.site_titulo);
   ADMIN.notice = "Configurações salvas" + (ADMIN.demo ? " (somente nesta demonstração)." : ".");
@@ -1183,7 +1183,7 @@ async function persist(coll,id,data){
 async function persistDelete(coll,id){await persist(coll,id,null);}
 async function commitContent(keys){
   if(!canWrite())return;
-  ADMIN.saving=true;ADMIN.notice="Salvando alterações…";renderAdmin();
+  var endBusy=adminBusyStart("Salvando alterações","Gravando e validando os dados no Firestore.");ADMIN.saving=true;ADMIN.notice="Salvando alterações…";renderAdmin();
   try{
     var f=ADMIN.fb.fns, tok=await ADMIN.user.getIdTokenResult(true);
     if(!adminTokenAuthorized(tok,ADMIN.user)||!adminSessionIsCurrent())throw Error("Sessão expirada ou sem autorização MFA.");
@@ -1205,7 +1205,7 @@ async function commitContent(keys){
     if(!settingsOnly)ADMIN.initialized=true;ADMIN.committed=jsonCopy(ADMIN.store);ADMIN.notice="Alterações salvas e conteúdo público atualizado.";
     refreshPublicContent().catch(()=>{});return true;
   }catch(e){if(ADMIN.committed)ADMIN.store=jsonCopy(ADMIN.committed);ADMIN.notice="Não foi possível salvar. Alterações revertidas: "+(e.message||e);return false;}
-  finally{ADMIN.articleMigration=false;ADMIN.saving=false;renderAdmin();}
+  finally{ADMIN.articleMigration=false;ADMIN.saving=false;endBusy();renderAdmin();}
 }
 async function uploadToStorage(file, item) {
   try {
