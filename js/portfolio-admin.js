@@ -305,11 +305,11 @@ return h+'<p><a class="back-link" href="#/inicio">Voltar ao portfólio</a></p></
 }
 function mfaInnerHtml() {
   if (!ADMIN.mfaEnrolled) {
-    return "<p><strong>Cadastrar o segundo fator (primeiro acesso):</strong> abra o Google Authenticator e adicione manualmente a chave abaixo (ou escaneie o QR gerado pelo fluxo de enrolamento). Depois digite o código de 6 dígitos.</p>" +
+    return "<p><strong>Cadastrar o segundo fator (primeiro acesso):</strong> abra o Google Authenticator, escaneie o QR Code abaixo e digite o código de 6 dígitos.</p>" +
       '<div id="mfa-enroll-box"><p class="note">Gerando a chave TOTP…</p></div>' +
       '<div class="fld"><label for="mfa-code">Código de 6 dígitos do Google Authenticator</label><input id="mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></div>' +
       '<div class="cta"><button class="btn primary" type="button" data-act="mfa-enroll-confirm">Confirmar cadastro do 2º fator</button></div>' +
-      '<p class="note">Guarde os códigos de recuperação em local seguro, fora do repositório. A chave secreta TOTP é exibida apenas durante o cadastro; não a compartilhe.</p>';
+      '<p class="note">Se perder o autenticador, será necessário recuperar o acesso pelo console Firebase. A chave secreta TOTP é exibida apenas durante o cadastro; não a compartilhe.</p>';
   }
   return "<p><strong>Verificar o segundo fator:</strong> digite o código atual do Google Authenticator.</p>" +
     '<div class="fld"><label for="mfa-code">Código de 6 dígitos</label><input id="mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></div>' +
@@ -1101,18 +1101,24 @@ async function afterGoogleSignIn(user) {
 }
 async function startTotpEnroll() {
   var box = document.getElementById("mfa-enroll-box");
+  var user=ADMIN.user;
   try {
-    var f = ADMIN.fb.fns;
-    var session = await f.multiFactor(ADMIN.user).getSession();
-    var secret = await f.TotpMultiFactorGenerator.generateSecret(session);
-    ADMIN._totpSecret = secret;
-    if (box) {
-      box.innerHTML = '<p><strong>Chave do Google Authenticator</strong> (adicione manualmente no app; a chave não é salva em lugar nenhum):</p>' +
-        '<div class="admin-code">' + esc(secret.secretKey) + "</div>" +
-        '<p class="note">URL otpauth (para referência): <span style="word-break:break-all">' + esc(secret.generateQrCodeUrl()) + "</span></p>";
+    if(!user||!box)return;
+    var secret=ADMIN._totpSecret;
+    if(!secret){
+      var f=ADMIN.fb.fns;
+      var session=await f.multiFactor(user).getSession();
+      secret=await f.TotpMultiFactorGenerator.generateSecret(session);
+      if(ADMIN.user!==user||ADMIN.mode!=="mfa")return;
+      ADMIN._totpSecret=secret;
     }
-  } catch (e) {
-    if (box) box.innerHTML = '<p class="admin-msg err">Não foi possível gerar a chave TOTP: ' + esc(e && e.message ? e.message : e) + "</p>";
+    if(!box.isConnected)return;
+    var otpUri=secret.generateQrCodeUrl(user.email,"Jhonathan Ribeiro Portfolio");
+    var qr=qrcode(0,"M");qr.addData(otpUri);qr.make();
+    box.innerHTML='<p><strong>Escaneie com o Google Authenticator</strong></p><div style="display:inline-block;background:#fff;padding:12px;border-radius:12px;max-width:100%" role="img" aria-label="QR Code de cadastro do segundo fator">'+qr.createSvgTag(5,20)+'</div><p class="note">No celular: toque em + e selecione Ler código QR.</p><details><summary>Inserir chave manualmente</summary><div class="admin-code">'+esc(secret.secretKey)+'</div></details>';
+    var svg=box.querySelector("svg");if(svg){svg.style.maxWidth="100%";svg.style.height="auto";svg.style.display="block";}
+  } catch(e) {
+    if(box&&box.isConnected)box.textContent="Não foi possível gerar o QR Code: "+(e.message||e);
   }
 }
 async function confirmTotpEnroll() {
