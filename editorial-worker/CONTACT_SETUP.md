@@ -1,9 +1,16 @@
-# Contato e orçamento — ativação única
-O site usa o Worker jr-editorial já implantado. A API não retorna endereço de destino e não escreve contatos no GitHub. Para ativar o envio, configure em Settings > Runtime variables and secrets:
-- CONTACT_TO (Secret): e-mail privado de destino.
-- CONTACT_FROM (Secret ou Variable): remetente autorizado no Resend, por exemplo de um domínio verificado. Para teste, onboarding@resend.dev só entrega ao endereço da própria conta Resend.
-- RESEND_API_KEY (Secret): chave de envio.
-- TURNSTILE_SITE_KEY (Variable): site key de widget Turnstile para jhonathanribeiro.github.io.
-- TURNSTILE_SECRET_KEY (Secret): segredo do widget.
-Não copie segredos para wrangler.jsonc, GitHub, Firestore público ou frontend. O Worker continua verificando Google+TOTP para as rotas editoriais. Antes da ativação, o formulário informa indisponibilidade e mantém LinkedIn como alternativa.
-Modelo de orçamento: R$150/h provisórios; alterar os dois arquivos quote-model.js em conjunto (mesmo conteúdo); servidor recalcula a estimativa, não confia no preço informado pelo navegador. Valores não vinculantes.
+# Ativação única de contato e orçamento
+
+A API do Worker não expõe o destinatário e não escreve os contatos no repositório. Enquanto não configurado, o site informa a indisponibilidade e mantém o LinkedIn como alternativa.
+
+## Recomendado: Google Apps Script (sem comprar domínio)
+1. Acesse https://script.google.com/ com a conta Google pessoal associada ao portfólio.
+2. Crie um projeto; copie o código de google-mail-relay.gs. Em Configurações do projeto > Propriedades do script, adicione CONTACT_TO (seu e-mail privado) e CONTACT_SCRIPT_SECRET (segredo aleatório de pelo menos 32 caracteres).
+3. Implante como aplicativo da Web, execute como você, permita acesso a qualquer pessoa (o script só envia quando recebe o segredo). Autorize o MailApp e copie a URL /exec.
+4. No Worker jr-editorial, Settings > Runtime variables and secrets, crie CONTACT_SCRIPT_URL e CONTACT_SCRIPT_SECRET (ambos Secret). Use o mesmo segredo.
+5. Em Cloudflare Turnstile, crie um widget para jhonathanribeiro.github.io e adicione TURNSTILE_SITE_KEY (Variable) e TURNSTILE_SECRET_KEY (Secret) ao Worker.
+6. Teste o contato e uma proposta reais; o visitante não vê o endereço de destino nem as chaves. A entrega está sujeita à cota do MailApp.
+
+## Alternativa: Resend
+Em vez dos dois CONTACT_SCRIPT, configure CONTACT_TO, CONTACT_FROM, RESEND_API_KEY e os dois TURNSTILE. Use um remetente autorizado; onboarding@resend.dev é limitado a testes para o endereço da conta Resend.
+Nunca salve credenciais no GitHub, no frontend ou em Firestore público. O Worker mantém a validação Firebase Google+TOTP para /catalog e /publish. O endpoint /contact é público e exige Turnstile validado no servidor.
+Modelo de estimativa: R$150/h provisórios; alterar os dois quote-model.js juntos. Servidor recalcula esforço e preço. Estimativas não vinculantes.

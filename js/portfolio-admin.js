@@ -169,7 +169,7 @@ function seedStore() {
     indicators: {
       economia_estimada_anual: 2000000, economia_rotulo: "R$ 2 milhões/ano — estimativa de custos evitados com licenciamento de softwares de terceiros pelas soluções existentes no CooperSoft",
       potencial_portfolio: 10000000, potencial_rotulo: "R$ 10 milhões+/ano — potencial econômico estimado considerando a implementação do portfólio completo de inovação",
-      projetos_portfolio: 86, entregas_12m: 63, modulos: 8, dashboards: 34, relatorios: 21, usuarios_recorrentes: 576, residencia_posicao: "3º lugar entre 40 residentes",
+      projetos_portfolio: 86, entregas_12m: 63, modulos: 8, dashboards: 34, relatorios: 21, usuarios_recorrentes: 600, residencia_posicao: "3º lugar entre 40 residentes",
       fonte: "Consolidação de 04/12/2026 (roadmap de referência) e levantamento de entregas nov/2025–nov/2026. Valores econômicos são estimativas, não valores auditados."
     },
     comparisons: [

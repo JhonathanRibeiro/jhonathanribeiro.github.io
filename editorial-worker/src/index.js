@@ -75,7 +75,7 @@ async function publish(request,token){
  return {commit:co.sha,manifest:updated,entries,removed:p.remove};
 }
 
-const contactReady=e=>Boolean(e.RESEND_API_KEY&&e.CONTACT_TO&&e.CONTACT_FROM&&e.TURNSTILE_SITE_KEY&&e.TURNSTILE_SECRET_KEY);
+const contactReady=e=>Boolean(e.TURNSTILE_SITE_KEY&&e.TURNSTILE_SECRET_KEY&&((e.CONTACT_SCRIPT_URL&&e.CONTACT_SCRIPT_SECRET)||(e.RESEND_API_KEY&&e.CONTACT_TO&&e.CONTACT_FROM)));
 async function sendContact(request,env){
  if(!contactReady(env))fail(503,"Envio direto ainda indisponível. Use o LinkedIn.");
  if(!request.headers.get("content-type")?.startsWith("application/json"))fail(415,"Formato inválido.");
@@ -85,7 +85,9 @@ async function sendContact(request,env){
  let challenge=await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({secret:env.TURNSTILE_SECRET_KEY,response:p.token,remoteip:request.headers.get("CF-Connecting-IP")||undefined})});
  if(!challenge.ok)fail(503,"Verificação temporariamente indisponível.");let verified=await challenge.json();if(!verified.success||verified.hostname!=="jhonathanribeiro.github.io"||verified.action!=="portfolio_contact")fail(403,"Verificação inválida. Tente novamente.");
  let details="";if(p.kind==="quote"){let q=globalThis.JRQuote;if(p.version!==q.version)fail(409,"Atualize a página e simule novamente.");let estimate;try{estimate=q.estimate(p.type,p.level,p.features,q.rate);}catch{fail(400,"Escopo inválido.");}details="\nTipo: "+q.types[p.type].label+"\nComplexidade: "+q.levels[p.level].label+"\nRecursos: "+[...new Set(p.features)].map(k=>q.features[k].label).join(", ")+"\nEstimativa: "+(estimate?estimate.low+"–"+estimate.high+" h | R$ "+estimate.priceLow+"–"+estimate.priceHigh+" | R$ "+estimate.rate+"/h":"A combinar")+"\nEstimativa preliminar, não vinculante.\n";}
- const result=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from:env.CONTACT_FROM,to:[env.CONTACT_TO],reply_to:p.email,subject:p.kind==="quote"?"Portfólio JR — solicitação de proposta":"Portfólio JR — novo contato",text:"Nome/empresa: "+p.name.trim()+"\nE-mail: "+p.email+"\n"+details+"\nMensagem:\n"+p.message.trim()})});if(!result.ok)fail(502,"Não foi possível entregar a solicitação. Tente novamente ou use o LinkedIn.");return {ok:true};
+ const subject=p.kind==="quote"?"Portfólio JR — solicitação de proposta":"Portfólio JR — novo contato",body="Nome/empresa: "+p.name.trim()+"\nE-mail: "+p.email+"\n"+details+"\nMensagem:\n"+p.message.trim();
+ if(env.CONTACT_SCRIPT_URL&&env.CONTACT_SCRIPT_SECRET){if(!/^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec$/.test(env.CONTACT_SCRIPT_URL))fail(503,"Envio temporariamente indisponível.");const r=await fetch(env.CONTACT_SCRIPT_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({secret:env.CONTACT_SCRIPT_SECRET,subject,body,replyTo:p.email})});let sent;try{sent=await r.json();}catch{}if(!r.ok||sent?.ok!==true)fail(502,"Não foi possível entregar a solicitação. Use o LinkedIn ou tente novamente.");}
+ else {const result=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from:env.CONTACT_FROM,to:[env.CONTACT_TO],reply_to:p.email,subject,text:body})});if(!result.ok)fail(502,"Não foi possível entregar a solicitação. Tente novamente ou use o LinkedIn.");}return {ok:true};
 }
 
 export default {async fetch(request,env){try{
