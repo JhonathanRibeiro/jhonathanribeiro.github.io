@@ -32,3 +32,7 @@ Os três artigos estáticos iniciais foram extraídos para `articles/*.html` e `
 
 ## Sessão administrativa de 24 horas
 O Firebase Auth usa browserLocalPersistence e restaura a sessão no carregamento da rota administrativa. A expiração absoluta é calculada pelo auth_time do token Firebase; recarregar a página não estende a validade. O botão Sair e a expiração removem a sessão pelo SDK. A configuração GA4 é armazenada em privateContent/settings, com apenas o ID de medição projetado para publicContent/settings. O token OAuth de leitura do GA4 permanece em memória e expira separadamente. Para impor o mesmo limite no servidor, publique a versão atual de firestore.rules (e storage.rules apenas se usar Storage) no console e teste. A alteração do repositório não publica as regras Firebase automaticamente.
+
+
+## Dashboards GA4
+A Visão geral administrativa possui abas Visão geral, Acessos, Audiência, Conteúdo, Aquisição, Tecnologia, Eventos e Tempo real. Configuração Analytics fica na seção Sistema; os identificadores existentes continuam em Firestore. Relatórios usam OAuth analytics.readonly em memória, com consultas sob demanda e filtros de período. A autorização expira independentemente da sessão Firebase. Eventos principais dependem da configuração do GA4; não há dados demográficos identificáveis nem garantia de cobertura de visitas sem consentimento. Resultados vazios e erros parciais são mostrados separadamente.

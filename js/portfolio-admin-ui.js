@@ -11,7 +11,7 @@ function applyAdminShell(){
  if(ADMIN.menuCollapsed)shell.classList.add("pa-collapsed");
  function setMenu(){if(innerWidth<850){shell.classList.toggle("pa-open");toggle.setAttribute("aria-expanded",shell.classList.contains("pa-open"));}else{ADMIN.menuCollapsed=!shell.classList.contains("pa-collapsed");shell.classList.toggle("pa-collapsed",ADMIN.menuCollapsed);toggle.setAttribute("aria-expanded",!ADMIN.menuCollapsed);}setTimeout(()=>paCharts.forEach(x=>x.resize()),180);}
  toggle.addEventListener("click",setMenu);overlay.addEventListener("click",()=>{shell.classList.remove("pa-open");toggle.setAttribute("aria-expanded","false");});
- theme.addEventListener("click",()=>{var next=adminTheme()==="dark"?"light":"dark";try{localStorage.setItem("jr-admin-theme",next);}catch{}root.dataset.adminTheme=next;document.body.dataset.adminTheme=next;theme.textContent=next==="dark"?"☀":"☾";mountCharts();});
+ theme.addEventListener("click",()=>{var next=adminTheme()==="dark"?"light":"dark";try{localStorage.setItem("jr-admin-theme",next);}catch{}root.dataset.adminTheme=next;document.body.dataset.adminTheme=next;theme.textContent=next==="dark"?"☀":"☾";mountCharts();if(typeof refreshAnalyticsChartTheme==="function")refreshAnalyticsChartTheme();});
  search.addEventListener("input",()=>{var q=search.value.toLowerCase();root.querySelectorAll(".pa-nav-item").forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(q));});
 }
 function disposeAdminWidgets(){if(typeof disposeAnalyticsChart==="function")disposeAnalyticsChart();paCharts.forEach(x=>x.dispose());paCharts=[];if(paResize){window.removeEventListener("resize",paResize);paResize=null;}window.paQuill=null;}
