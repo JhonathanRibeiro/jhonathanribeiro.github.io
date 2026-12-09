@@ -9,7 +9,7 @@ function sanitizeArticleHtml(input){
  if(node.tagName==="A"){var href=articleLinkUrl(node.getAttribute("href")||"");if(href){el.href=href;el.rel="noopener noreferrer";el.target="_blank";}}
  if(node.tagName==="IMG"){var url=articleImageUrl(node.getAttribute("src"));if(!url)continue;el.src=url;el.alt=node.getAttribute("alt")||"";el.loading="lazy";el.referrerPolicy="no-referrer";}
  if(node.tagName==="OL"&&node.getAttribute("start")&&/^\d{1,5}$/.test(node.getAttribute("start")))el.setAttribute("start",node.getAttribute("start"));
- if(node.tagName==="LI"&&node.getAttribute("data-list")==="bullet"){var ul=document.createElement("ul");var li=document.createElement("li");walk(node,li);ul.appendChild(li);dst.appendChild(ul);continue;}
+ if(node.tagName==="LI"&&node.getAttribute("data-list")==="bullet"&&dst.tagName!=="UL"){var ul=document.createElement("ul");var li=document.createElement("li");walk(node,li);ul.appendChild(li);dst.appendChild(ul);continue;}
  walk(node,el);dst.appendChild(el);}}
  walk(doc.body,out);return out.innerHTML;
 }

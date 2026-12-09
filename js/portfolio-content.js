@@ -27,10 +27,11 @@ if(k==="indicators")updatePublicIndicators(v);
 if(k==="settings"){if(v.curriculo_url&&safeUrl(v.curriculo_url))document.querySelector('[data-i18n="bCv"]').href=safeUrl(v.curriculo_url);applyCmsSettings(v);applySiteSettings(v);configurePortfolioAnalytics(v.analytics);}
 }
 async function refreshPublicContent(){
+  var gm=await getGitManifest().catch(()=>null);if(gm?.active){useGitPublicManifest(gm);if(parse().view==="artigo")renderArticleRoute(parse().id);}
   var appMod=await import(firebaseCdnUrl("app")),fs=await import(firebaseCdnUrl("firestore"));
   var app=appMod.getApps().length?appMod.getApp():appMod.initializeApp(FIREBASE_CONFIG),db=fs.getFirestore(app);
-  PUBLIC_ARTICLES_DB=db;PUBLIC_ARTICLES_FS=fs;var result=await Promise.allSettled(CONTENT_KEYS.map(k=>fs.getDoc(fs.doc(db,"publicContent",k))));resetCmsOverrides();
-  var gm=await getGitManifest().catch(()=>null);var legacy=result[CONTENT_KEYS.indexOf("articles")];var useGit=gm&&(gm.active||!(legacy?.status==="fulfilled"&&legacy.value.exists()));if(useGit)useGitPublicManifest(gm);
-  result.forEach((r,i)=>{if(r.status==="fulfilled"&&r.value.exists()){if(CONTENT_KEYS[i]==="articles"&&useGit)return;try{applyPublicCollection(CONTENT_KEYS[i],r.value.data().value);}catch(e){console.warn("Conteúdo não aplicado:",CONTENT_KEYS[i]);}}});
+  PUBLIC_ARTICLES_DB=db;PUBLIC_ARTICLES_FS=fs;var result=await Promise.allSettled(CONTENT_KEYS.map(k=>gm?.active&&k==="articles"?Promise.resolve(null):fs.getDoc(fs.doc(db,"publicContent",k))));resetCmsOverrides();
+  var legacy=result[CONTENT_KEYS.indexOf("articles")];var useGit=gm&&(gm.active||!(legacy?.status==="fulfilled"&&legacy.value?.exists()));if(useGit&&!gm.active)useGitPublicManifest(gm);
+  result.forEach((r,i)=>{if(r.status==="fulfilled"&&r.value?.exists()){if(CONTENT_KEYS[i]==="articles"&&useGit)return;try{applyPublicCollection(CONTENT_KEYS[i],r.value.data().value);}catch(e){console.warn("Conteúdo não aplicado:",CONTENT_KEYS[i]);}}});
   var route=parse();if(route.view==="artigo")renderArticleRoute(route.id);if(route.view==="catalogo")renderProjeto(route.id);
 }

@@ -1153,12 +1153,13 @@ function publicProjection(key,value){
 function jsonCopy(v){return JSON.parse(JSON.stringify(v));}
 async function loadFromFirestore(){
   var f=ADMIN.fb.fns;
-  var snaps=await Promise.all(CONTENT_KEYS.map(k=>f.getDoc(f.doc(ADMIN.fb.db,"privateContent",k))));
-  snaps.forEach((snap,i)=>{if(snap.exists())ADMIN.store[CONTENT_KEYS[i]]=snap.data().value;});
+  var manifest=await getGitManifest().catch(()=>null);
+  var snaps=await Promise.all(CONTENT_KEYS.map(k=>manifest?.active&&k==="articles"?Promise.resolve(null):f.getDoc(f.doc(ADMIN.fb.db,"privateContent",k))));
+  snaps.forEach((snap,i)=>{if(snap?.exists())ADMIN.store[CONTENT_KEYS[i]]=snap.data().value;});
   ADMIN.articlesV2=isArticleIndex(ADMIN.store.articles);if(ADMIN.articlesV2){var manifest=ADMIN.store.articles;ADMIN.store.articles=await readPrivateArticleItems(manifest,f,ADMIN.fb.db);}
   ADMIN.articleMigration=false;
   ADMIN.initialized=snaps.every((s,i)=>CONTENT_KEYS[i]==="articles"||s.exists());
-  try{await loadGitEditorial(ADMIN.store.articles);}catch(e){ADMIN.gitEditorialReady=false;ADMIN.editorialError=e.message||String(e);}
+  try{if(manifest?.active&&!await localEditorialRead()){var legacySnap=await f.getDoc(f.doc(ADMIN.fb.db,"privateContent","articles"));if(legacySnap.exists()){var legacyArticles=legacySnap.data().value;ADMIN.store.articles=isArticleIndex(legacyArticles)?await readPrivateArticleItems(legacyArticles,f,ADMIN.fb.db):legacyArticles;}}await loadGitEditorial(ADMIN.store.articles);}catch(e){ADMIN.gitEditorialReady=false;ADMIN.editorialError=e.message||String(e);}
   ADMIN.committed=jsonCopy(ADMIN.store);
 }
 async function persist(coll,id,data){
