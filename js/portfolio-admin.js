@@ -122,7 +122,7 @@ function writeBlockedReason() {
 /* O admin trabalha sobre os MESMOS dados que o site público já carrega
    (ARTICLES, PROJETOS_DATA, GITHUB_DATA). Nada aqui é fictício. */
 function seedStore() {
-  var articles = ARTICLES.map(function (a) {
+  var articles = (window.JR_STATIC_ARTICLES||ARTICLES).map(function (a) {
     return { id: a.id, titulo: a.title, subtitulo: a.dek, slug: a.id, categoria: a.cat, tags: [a.tag], status: "publicado", resumo: a.dek, conteudo: articlePlainText(a.html), conteudo_html: sanitizeArticleHtml(a.html), formato:"html", autor: "Jhonathan Ribeiro", leitura_min: a.mins, atualizado_em: "2026-12-08", revisao: false };
   });
   ARTIGOS_SUGERIDOS.forEach(function (t) {
