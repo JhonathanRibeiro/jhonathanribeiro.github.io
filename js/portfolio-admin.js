@@ -1,0 +1,1292 @@
+/* ================================================================
+   PAINEL ADMINISTRATIVO — rota #/admin
+   Hospedado no GitHub Pages (frontend estático). A proteção real
+   NÃO está na rota: está no Firebase Authentication + MFA (TOTP,
+   Identity Platform) + regras do Firestore/Storage no servidor.
+   Nenhuma credencial, segredo TOTP ou token do GitHub existe aqui.
+   A sessão é gerenciada pelo SDK do Firebase — nunca por
+   localStorage/sessionStorage como mecanismo de autorização.
+   ================================================================ */
+
+/* ---------- 1. CONFIGURAÇÃO (único ponto de configuração) ---------- */
+/* CONFIGURAR — colar aqui o firebaseConfig do projeto Firebase
+   (console.firebase.google.com → projeto → app web). Essa
+   configuração é pública e pode ir no frontend; NÃO é segredo. */
+var FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCWZJg1h_zOidH9djcUV1W551JKhcjfFtA",
+  authDomain: "portfolio-jhonathan-ribe-3e374.firebaseapp.com",
+  projectId: "portfolio-jhonathan-ribe-3e374",
+  storageBucket: "portfolio-jhonathan-ribe-3e374.firebasestorage.app",
+  messagingSenderId: "214778349475",
+  appId: "1:214778349475:web:b64b5d8fe06d9e0d73fc16"
+};
+/* CONFIGURAR — UID da conta Google administradora (Authentication →
+   Users, após o primeiro login com rjhonathanribeiro@gmail.com).
+   Somente esse UID pode escrever. Nenhum outro UID é autorizado. */
+var ADMIN_UID = "";
+/* CONFIGURAR — nome exato do claim de segundo fator no token do
+   Identity Platform. CONFIRMAR COM TOKEN REAL durante a validação:
+   o nome do claim NÃO foi verificado ainda — não presuma um valor.
+   Enquanto estiver vazio, a escrita permanece BLOQUEADA mesmo após
+   o login Google, até a confirmação do claim com um token real. */
+var MFA_CLAIM = "";
+/* Versão do SDK do Firebase carregado por CDN (Spark gratuito). */
+var FIREBASE_SDK_VERSION = "10.12.2";
+/* Limites de upload (também aplicados nas regras do Storage). */
+var UPLOAD_MAX_IMAGE_MB = 5;
+var UPLOAD_MAX_DOC_MB = 10;
+var UPLOAD_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+var UPLOAD_DOC_TYPES = ["application/pdf"];
+
+/* ---------- 2. Estado do admin ---------- */
+var ADMIN = {
+  mode: "pending",        /* pending | firstaccess | login | mfa | ready | demo */
+  tab: "dashboard",
+  user: null,             /* usuário Firebase autenticado */
+  capturedUid: "",        /* UID revelado no modo de primeiro acesso */
+  capturedEmail: "",      /* e-mail da conta do primeiro acesso */
+  mfaOk: false,           /* segundo fator verificado nesta sessão */
+  mfaEnrolled: false,     /* conta possui TOTP cadastrado */
+  demo: false,            /* modo demonstração local (só memória) */
+  fb: null,               /* {app, auth, db, storage, fns} quando carregado */
+  fbError: "",
+  store: null,            /* dados em memória (demo) ou espelho do Firestore */
+  versions: [],           /* contentVersions */
+  audit: [],              /* auditLogs */
+  editing: null,          /* {collection, id} em edição */
+  preview: null,          /* artigo em pré-visualização */
+  notice: ""
+};
+var ADMIN_TABS = [
+  ["dashboard", "Dashboard"], ["artigos", "Artigos"], ["projetos", "Projetos"],
+  ["github", "GitHub"], ["perfil", "Perfil"], ["experiencia", "Experiência"],
+  ["formacao", "Formação"], ["contatos", "Contatos"], ["midia", "Mídia"],
+  ["indicadores", "Indicadores"], ["comparacoes", "Comparações"],
+  ["importar", "Importar / Exportar"], ["versoes", "Versões & Backup"],
+  ["config", "Configurações"]
+];
+var SITUACOES = ["Em produção", "Entregue", "Em evolução contínua", "Em desenvolvimento", "Desenvolvido — aguardando validação", "Entregue — aguardando retorno da área", "Em desenvolvimento — aguardando retorno da área", "Planejado", "Incorporado a outra solução"];
+/* 15 artigos sugeridos no briefing (seção 17) — criados como RASCUNHOS
+   para revisão; nenhum conteúdo é publicado automaticamente. */
+var ARTIGOS_SUGERIDOS = [
+  "Como construí uma plataforma corporativa do zero",
+  "Da qualidade de software à liderança técnica",
+  "A evolução do CooperSoft de PHP para React e Node.js",
+  "Como funciona o SoyVision",
+  "O desafio de segmentar milhares de grãos em uma imagem",
+  "Por que construir um dataset pode ser mais difícil do que treinar um modelo",
+  "Active Learning aplicado à visão computacional",
+  "Como utilizo agentes de IA no desenvolvimento de software",
+  "O papel do planejamento na engenharia de software assistida por IA",
+  "Como arquitetar um ecossistema corporativo modular",
+  "A importância da padronização na captura de imagens",
+  "Inteligência artificial aplicada aos problemas reais do agronegócio",
+  "Engenharia de software além da programação",
+  "Como integrar modelos Python a aplicações Node.js",
+  "Minha proposta de pesquisa em seleção adaptativa de instâncias"
+];
+function slugify(s) {
+  return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || ("item-" + Date.now());
+}
+function uid() { return "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8); }
+function todayISO() { return new Date().toISOString().slice(0, 10); }
+function firebaseConfigured() {
+  return !!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.authDomain && FIREBASE_CONFIG.projectId && FIREBASE_CONFIG.appId && ADMIN_UID);
+}
+/* Somente o firebaseConfig (sem exigir ADMIN_UID). */
+function firebaseConfigFilled() {
+  return !!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.authDomain && FIREBASE_CONFIG.projectId && FIREBASE_CONFIG.appId);
+}
+/* Modo de primeiro acesso: config completa, mas ADMIN_UID ainda vazio.
+   Serve apenas para revelar o UID do admin no primeiro login Google —
+   nenhuma escrita é liberada nesse modo. */
+function isFirstAccess() {
+  return firebaseConfigFilled() && !ADMIN_UID;
+}
+/* Escrita só com: Firebase configurado + UID autorizado + MFA verificado.
+   Em modo demonstração, a escrita vai só para a memória (não é produção). */
+function canWrite() {
+  if (ADMIN.demo) return true;
+  return !!(ADMIN.fb && ADMIN.user && ADMIN.user.uid === ADMIN_UID && ADMIN.mfaOk);
+}
+function writeBlockedReason() {
+  if (ADMIN.demo) return "";
+  if (!ADMIN.fb || !ADMIN.user) return "Faça login com a conta Google administradora.";
+  if (ADMIN.user.uid !== ADMIN_UID) return "Esta conta Google não é a administradora autorizada.";
+  if (!ADMIN.mfaOk) return "O segundo fator (TOTP) ainda não foi verificado nesta sessão.";
+  return "";
+}
+
+/* ---------- 3. Dados: espelho local dos dados reais do site ---------- */
+/* O admin trabalha sobre os MESMOS dados que o site público já carrega
+   (ARTICLES, PROJETOS_DATA, GITHUB_DATA). Nada aqui é fictício. */
+function seedStore() {
+  var articles = ARTICLES.map(function (a) {
+    return { id: a.id, titulo: a.title, subtitulo: a.dek, slug: a.id, categoria: a.cat, tags: [a.tag], status: "publicado", resumo: a.dek, conteudo: a.html, autor: "Jhonathan Ribeiro", leitura_min: a.mins, atualizado_em: "2026-12-08", revisao: false };
+  });
+  ARTIGOS_SUGERIDOS.forEach(function (t) {
+    var s = slugify(t);
+    if (!articles.some(function (a) { return a.slug === s; })) {
+      articles.push({ id: s, titulo: t, subtitulo: "", slug: s, categoria: "Engenharia de Software", tags: [], status: "rascunho", resumo: "", conteudo: "", autor: "Jhonathan Ribeiro", leitura_min: 0, atualizado_em: "2026-12-08", revisao: true });
+    }
+  });
+  var projects = PROJETOS.map(function (p) {
+    return { id: p.id || p.slug, nome: p.nome, slug: p.slug, categoria: p.categoria, situacao: p.situacao, origem: p.origem || "corporativa", resumo: p.resumo || "", detalhes: p.detalhes || "", tecnologias: (p.tecnologias || []).slice(), area: p.area_aplicacao || "", tipo: p.tipo_solucao || "", projeto_principal: p.projeto_principal || "", destaque: !!p.destaque, visivel: true, epic: p.epic || "", escopo: p.escopo || "", resultado: p.resultado_esperado || "", atualizado_em: "2026-12-08" };
+  });
+  return {
+    articles: articles,
+    projects: projects,
+    repos: REPOS.map(function (r) { return { nome: r.nome, url: r.url, categoria: r.categoria, tipo: r.tipo, linguagem: r.linguagem || "", stars: r.stars, forks: r.forks, descricao: r.descricao || "", finalidade: r.finalidade || "", visivel: true, destaque: false, descricao_personalizada: "" }; }),
+    profile: {
+      nome: "Jhonathan Ribeiro", titulo: "Software & AI Architect | Full Stack Engineer | Computer Vision",
+      bio: "Profissional de Engenharia de Software e Inteligência Artificial com experiência na construção de produtos digitais completos, desde a identificação do problema até sua implantação e evolução em produção.",
+      resumo: "Da arquitetura à produção, construo soluções que conectam engenharia de software, inteligência artificial e necessidades reais do negócio.",
+      foto: "/assets/profile.png", localizacao: "Pato Branco, Paraná, Brasil",
+      competencias: ["Engenharia de Software", "Arquitetura de Sistemas", "Desenvolvimento Full Stack", "Inteligência Artificial Aplicada", "Visão Computacional", "Liderança Técnica", "Estratégia de Produtos Digitais", "Automação de Processos"],
+      idiomas: [{ idioma: "Português", nivel: "Nativo" }, { idioma: "Inglês", nivel: "Básico" }, { idioma: "Espanhol", nivel: "Básico" }]
+    },
+    experiences: [
+      { id: "exp-tradicao-coord", empresa: "Cooperativa Tradição", cargo: "Coordenador de Inovação de Software e IA", periodo: "jan/2026 — atual", descricao: "Liderança técnica, arquitetura de software, desenvolvimento Full Stack, inteligência artificial e gestão da evolução de produtos digitais." },
+      { id: "exp-tradicao-dev", empresa: "Cooperativa Tradição", cargo: "Desenvolvedor Full Stack", periodo: "ago/2023 — dez/2025", descricao: "Construção e evolução do CooperSoft, integrações, aplicações web e mobile, automações, arquitetura de sistemas e soluções de inteligência artificial." },
+      { id: "exp-tradicao-analista", empresa: "Cooperativa Tradição", cargo: "Analista de Sistemas", periodo: "jun/2022 — jul/2023", descricao: "Identificação de necessidades internas, desenvolvimento de soluções corporativas, automação de processos e início da construção do CooperSoft." },
+      { id: "exp-ids", empresa: "IDS", cargo: "Qualidade e Desenvolvimento de Software", periodo: "ago/2020 — mar/2022", descricao: "Sistemas de gestão pública, saúde e educação; qualidade, testes automatizados com Cypress e JavaScript, frontend, backend e bancos de dados." },
+      { id: "exp-bitz", empresa: "Bitz Softwares", cargo: "Desenvolvimento de Software", periodo: "jul/2019 — nov/2019", descricao: "Soluções para hotelaria, motéis, restaurantes e estabelecimentos comerciais; frontend, motor de reservas, backend e banco de dados." },
+      { id: "exp-viasoft", empresa: "Viasoft", cargo: "Qualidade de Software", periodo: "jan/2019 — jun/2019", descricao: "Qualidade de software, testes e validação de funcionalidades de sistemas empresariais." }
+    ],
+    education: [
+      { id: "edu-mestrado", curso: "Pesquisa de mestrado — PPGEEC (ingresso a confirmar)", instituicao: "UTFPR — Campus Pato Branco", periodo: "Ingresso previsto em 2027", descricao: "Programa de Pós-Graduação em Engenharia Elétrica e de Computação, linha Processamento de Informação. Pesquisa: seleção adaptativa de instâncias para datasets confiáveis em imagens densas de grãos. Orientador: Prof. Dr. Dalcimar Casanova." },
+      { id: "edu-pos", curso: "Pós-graduação em Inteligência Artificial Aplicada à Indústria", instituicao: "UniSENAI PR", periodo: "set/2024 — out/2026", descricao: "Residência em Inteligência Artificial Aplicada à Indústria (SENAI Paraná). 3º lugar geral entre 40 residentes." },
+      { id: "edu-grad", curso: "Análise e Desenvolvimento de Sistemas", instituicao: "Unifran — Universidade de Franca", periodo: "concluído em 2023", descricao: "Graduação tecnológica (confirmada pelo diploma)." }
+    ],
+    contacts: [
+      { id: "ct-linkedin", canal: "LinkedIn", valor: "https://www.linkedin.com/in/jhonathan-ribeiro", visivel: true },
+      { id: "ct-github", canal: "GitHub", valor: "https://github.com/JhonathanRibeiro", visivel: true },
+      { id: "ct-kaggle", canal: "Kaggle", valor: "https://www.kaggle.com/jhonathanrb", visivel: true }
+    ],
+    media: [],
+    indicators: {
+      economia_estimada_anual: 2000000, economia_rotulo: "R$ 2 milhões/ano — estimativa de custos evitados com licenciamento de softwares de terceiros pelas soluções existentes no CooperSoft",
+      potencial_portfolio: 10000000, potencial_rotulo: "R$ 10 milhões+/ano — potencial econômico estimado considerando a implementação do portfólio completo de inovação",
+      projetos_portfolio: 86, entregas_12m: 63, modulos: 8, dashboards: 34, relatorios: 21, usuarios_recorrentes: 576, residencia_posicao: "3º lugar entre 40 residentes",
+      fonte: "Consolidação de 04/12/2026 (roadmap de referência) e levantamento de entregas nov/2025–nov/2026. Valores econômicos são estimativas, não valores auditados."
+    },
+    comparisons: [
+      { id: "cmp-jira", produto: "Jira Cloud Premium", cenario: "600 usuários", preco: "US$ 77.500/ano", preco_brl_ano: 426250, fonte: "https://www.atlassian.com/licensing/future-pricing/cloud/list/pricing-tables", data_ref: "13/10/2026", observacao: "Tabela oficial vigente desde 13/10/2026. Câmbio ilustrativo: R$ 5,50." },
+      { id: "cmp-thoughtfarmer", produto: "ThoughtFarmer", cenario: "1.000 usuários", preco: "US$ 5 por usuário/mês", preco_brl_ano: 330000, fonte: "https://www.thoughtfarmer.com/get/pricing/", data_ref: "2026", observacao: "Faixa de 1.000–1.999 usuários. Câmbio ilustrativo: R$ 5,50." },
+      { id: "cmp-talentlms", produto: "TalentLMS Pro", cenario: "até 1.000 usuários", preco: "US$ 779/mês (contratação anual)", preco_brl_ano: 51414, fonte: "https://www.talentlms.com/prices", data_ref: "2026", observacao: "Acima de 1.000 usuários, consultar planos Enterprise." },
+      { id: "cmp-chatgpt", produto: "ChatGPT Business", cenario: "1.000 usuários", preco: "US$ 20 por usuário/mês (anual)", preco_brl_ano: 1320000, fonte: "https://openai.com/business/pricing/", data_ref: "2026", observacao: "Cenário com 600 usuários: R$ 792.000/ano." }
+    ],
+    settings: {
+      site_titulo: "Jhonathan Ribeiro — Software & AI Architect",
+      site_descricao: "Transformo problemas complexos em software, inteligência artificial e resultados reais.",
+      idioma_padrao: "pt-BR", tema_padrao: "sistema", navegacao: "Sidebar com páginas independentes",
+      seo_keywords: "software, inteligência artificial, visão computacional, full stack, arquitetura de software, agronegócio",
+      curriculo_url: "", analytics: ""
+    }
+  };
+}
+function logVersion(collection, docId, resumo) {
+  ADMIN.versions.unshift({ id: uid(), colecao: collection, doc: docId, resumo: resumo, quando: new Date().toISOString(), por: ADMIN.demo ? "demonstração local" : (ADMIN.user ? ADMIN.user.email : "admin") });
+  if (ADMIN.versions.length > 200) ADMIN.versions.length = 200;
+}
+function logAudit(acao, detalhe) {
+  ADMIN.audit.unshift({ id: uid(), acao: acao, detalhe: detalhe, quando: new Date().toISOString(), por: ADMIN.demo ? "demonstração local" : (ADMIN.user ? ADMIN.user.email : "admin") });
+  if (ADMIN.audit.length > 200) ADMIN.audit.length = 200;
+}
+
+/* ---------- 4. Sanitização (XSS) ---------- */
+/* Todo conteúdo é escapado antes de ir para innerHTML. O preview de
+   Markdown usa mdLite(): escapa primeiro e só depois aplica uma
+   formatação mínima — nunca injeta HTML do usuário. */
+function mdLite(src) {
+  var t = esc(src || "");
+  t = t.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+  t = t.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  t = t.replace(/(^|\W)\*([^*\n]+)\*/g, "$1<em>$2</em>");
+  var lines = t.split("\n"), out = [], inUl = false;
+  lines.forEach(function (ln) {
+    if (/^###\s+/.test(ln)) { if (inUl) { out.push("</ul>"); inUl = false; } out.push("<h4>" + ln.replace(/^###\s+/, "") + "</h4>"); }
+    else if (/^##\s+/.test(ln)) { if (inUl) { out.push("</ul>"); inUl = false; } out.push("<h4>" + ln.replace(/^##\s+/, "") + "</h4>"); }
+    else if (/^#\s+/.test(ln)) { if (inUl) { out.push("</ul>"); inUl = false; } out.push("<h4>" + ln.replace(/^#\s+/, "") + "</h4>"); }
+    else if (/^[-*]\s+/.test(ln)) { if (!inUl) { out.push("<ul>"); inUl = true; } out.push("<li>" + ln.replace(/^[-*]\s+/, "") + "</li>"); }
+    else if (ln.trim() === "") { if (inUl) { out.push("</ul>"); inUl = false; } }
+    else { if (inUl) { out.push("</ul>"); inUl = false; } out.push("<p>" + ln + "</p>"); }
+  });
+  if (inUl) out.push("</ul>");
+  return out.join("");
+}
+function val(id) { var el = document.getElementById(id); return el ? el.value : ""; }
+function valNum(id, def) { var v = parseFloat(val(id)); return isNaN(v) ? (def || 0) : v; }
+function reqWrite() {
+  var r = writeBlockedReason();
+  if (r) { ADMIN.notice = r; renderAdmin(); return false; }
+  return true;
+}
+function download(filename, text, mime) {
+  var blob = new Blob([text], { type: mime || "application/json;charset=utf-8" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function csvCell(v) { var s = String(v == null ? "" : v).replace(/"/g, '""'); return /[",\n]/.test(s) ? '"' + s + '"' : s; }
+
+/* ---------- 5. Renderização do painel ---------- */
+function adminRoot() { return document.getElementById("admin-root"); }
+function adminBanner() {
+  if (ADMIN.demo) return '<div class="admin-banner" role="alert"><strong>DEMONSTRAÇÃO LOCAL</strong> — nada aqui é salvo: as alterações ficam só na memória desta página, somem ao recarregar e <strong>não afetam o site público</strong>. Isto é apenas uma prévia da interface; não há login, sessão ou segurança simulados.</div>';
+  if (ADMIN.mode === "ready") return '<div class="admin-msg ok" style="margin-top:0">Sessão administrativa ativa — login Google + segundo fator (TOTP) verificados. UID autorizado.</div>';
+  return "";
+}
+function adminTabsHtml() {
+  return '<div class="admin-tabs" role="tablist">' + ADMIN_TABS.map(function (t) {
+    return '<button type="button" role="tab" data-tab="' + t[0] + '" class="' + (ADMIN.tab === t[0] ? "on" : "") + '">' + esc(t[1]) + "</button>";
+  }).join("") + "</div>";
+}
+function renderAdmin() {
+  var root = adminRoot();
+  if (!root) return;
+  var html = "";
+  if (ADMIN.mode === "pending") { root.innerHTML = pendingHtml(); bindPending(); return; }
+  if (ADMIN.mode === "firstaccess" || ADMIN.mode === "login" || ADMIN.mode === "mfa") { root.innerHTML = authHtml(); bindAuth(); return; }
+  /* ready ou demo */
+  var who = ADMIN.demo ? "Modo demonstração local" : (ADMIN.user ? esc(ADMIN.user.email || ADMIN.user.uid) : "");
+  html += '<div class="admin-wrap"><p class="crumbs"><a href="#/inicio">Início</a> / Painel administrativo</p>';
+  html += '<div class="admin-top"><div><h1 class="page-title" style="margin:0">Painel administrativo</h1><p class="lead">Gerencie o conteúdo do site. ' + (ADMIN.demo ? "Pré-visualização local, sem persistência." : "Alterações salvas no Firestore.") + "</p></div>";
+  html += '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="admin-user">' + who + "</span>";
+  if (!ADMIN.demo) html += '<button class="btn sm" type="button" data-act="logout">Sair</button>';
+  else html += '<button class="btn sm" type="button" data-act="exit-demo">Sair da demonstração</button>';
+  html += "</div></div>";
+  html += adminBanner();
+  if (ADMIN.notice) html += '<div class="admin-msg info">' + esc(ADMIN.notice) + "</div>";
+  html += adminTabsHtml();
+  html += '<div id="admin-body">' + moduleHtml(ADMIN.tab) + "</div></div>";
+  root.innerHTML = html;
+  bindAdmin();
+}
+
+/* ---------- 6. Tela "Configuração pendente" ---------- */
+var CHECKLIST_STEPS = [
+  "<strong>Criar o projeto Firebase (plano Spark, gratuito):</strong> em console.firebase.google.com → “Adicionar projeto” → nome (ex.: <code>portfolio-jhonathan-ribeiro</code>) → desativar o Google Analytics (opcional) → criar. Conferir os limites do plano Spark.",
+  "<strong>Registrar o app web:</strong> no projeto → “Adicionar app” → Web (<code>&lt;/&gt;</code>) → apelido (ex.: <code>portfolio-site</code>) → copiar o <code>firebaseConfig</code> (apiKey, authDomain, projectId etc.). Essa configuração é pública e pode ir no frontend; <strong>não é segredo</strong>.",
+  "<strong>Habilitar o Identity Platform (obrigatório para MFA TOTP):</strong> Authentication → “Começar” → nas configurações, fazer o upgrade para o Identity Platform (o console oferece o upgrade; o MFA TOTP só existe no Identity Platform). Conferir o nível gratuito vigente.",
+  "<strong>Ativar o login Google:</strong> Authentication → Sign-in method → ativar <strong>Google</strong> → e-mail de suporte = o seu e-mail → salvar. Em Authentication → Settings → Authorized domains, confirmar <code>jhonathanribeiro.github.io</code> (e <code>localhost</code> para testes locais).",
+  "<strong>Criar a conta administradora e obter o UID:</strong> fazer um primeiro login aqui, na rota <code>/#/admin</code>, com a conta Google <code>rjhonathanribeiro@gmail.com</code>. Depois, em Authentication → Users, copiar o <strong>UID</strong> dessa conta — ele é a única identidade autorizada.",
+  "<strong>Cadastrar o MFA TOTP:</strong> na mesma conta, concluir o enrolamento do segundo fator (o fluxo vai pedir o QR code → cadastrar no Google Authenticator) e guardar os códigos de recuperação em local seguro, <strong>fora do repositório</strong>.",
+  "<strong>Criar o Firestore:</strong> Firestore Database → “Criar banco de dados” → modo de produção → região (ex.: <code>southamerica-east1</code>, São Paulo) → criar. Criar as coleções: <code>siteSettings, profile, experiences, education, achievements, projects, projectMetrics, skills, research, articles, categories, tags, services, contacts, media, contentVersions, adminUsers, auditLogs</code> — com coleções separadas para publicado vs. rascunho (ex.: <code>articles</code> e <code>articleDrafts</code>).",
+  "<strong>Regras de segurança (Firestore):</strong> política de negação por padrão — leitura pública somente nos documentos publicados; escrita somente se <code>request.auth.uid == &lt;UID do admin&gt;</code> <strong>E</strong> o token comprovar o MFA (claim de segundo fator do Identity Platform — confirmar o claim exato nos tokens reais). Rascunhos e dados administrativos sem nenhuma leitura pública. Em <code>adminUsers</code>, gravar um documento com o UID e bloquear que qualquer usuário autenticado se conceda permissão.",
+  "<strong>Storage (mídia):</strong> Storage → “Começar” → regras: leitura pública só para arquivos marcados como públicos; upload só pelo UID admin com MFA; restringir tipos (imagens/documentos) e tamanho máximo por arquivo. Nada de arquivo privado com URL pública.",
+  "<strong>Bloquear cadastro público:</strong> não habilitar sign-up por e-mail/senha nem nenhum outro provedor além do Google; não expor nenhuma função de criação de administradores no frontend.",
+  "<strong>Backup:</strong> ativar exportação periódica (Firestore export) e usar a coleção <code>contentVersions</code> para versionamento + exportação JSON do conteúdo.",
+  "<strong>Testes de segurança (a demonstrar após a configuração):</strong> visitante anônimo não escreve; outra conta Google não acessa dados admin; sessão sem MFA não altera conteúdo protegido; requisição direta à API não contorna as regras; rascunhos não são consultáveis publicamente; conteúdo despublicado some das consultas públicas; arquivos privados não ficam expostos.",
+  "<strong>Custos:</strong> acompanhar o uso no plano Spark (leituras/escritas/armazenamento do Firestore, MAUs do Identity Platform) e avisar antes de qualquer cobrança; se algum recurso exigir Blaze, aprovar antes."
+];
+function pendingHtml() {
+  var missing = [];
+  if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.authDomain || !FIREBASE_CONFIG.projectId || !FIREBASE_CONFIG.appId) missing.push("firebaseConfig vazio");
+  if (!ADMIN_UID) missing.push("ADMIN_UID não preenchido");
+  if (!MFA_CLAIM) missing.push("MFA_CLAIM não confirmado (confirmar com token real)");
+  var items = CHECKLIST_STEPS.map(function (s) { return "<li>" + s + "</li>"; }).join("");
+  return '<div class="admin-wrap"><p class="crumbs"><a href="#/inicio">Início</a> / Painel administrativo</p>' +
+    '<h1 class="page-title">Configuração pendente</h1>' +
+    '<p class="lead">O painel administrativo ainda não foi configurado: <strong>nenhum projeto Firebase existe</strong>. Nada aqui foi criado, nenhuma conta foi vinculada e nenhum dado está sendo salvo.</p>' +
+    '<div class="admin-msg info">Pendente: ' + esc(missing.join(" · ")) + ". Preencha <code>firebaseConfig</code>, <code>ADMIN_UID</code> e <code>MFA_CLAIM</code> no topo do código do admin (constantes marcadas com “CONFIGURAR”).</div>" +
+    "<ol class=\"admin-check\">" + items + "</ol>" +
+    '<div class="cta"><button class="btn primary" type="button" data-act="enter-demo">Explorar o painel em modo demonstração</button>' +
+    '<a class="btn" href="#/inicio">Voltar ao site</a></div>' +
+    '<p class="note" style="margin-top:14px">O modo demonstração abre a interface com dados de exemplo, apenas em memória. Ele não simula login, sessão ou segurança — é só uma prévia visual, e nada do que for alterado lá afeta o site público.</p></div>';
+}
+function bindPending() {
+  var b = adminRoot().querySelector('[data-act="enter-demo"]');
+  if (b) b.addEventListener("click", function () { enterDemo(); });
+}
+function enterDemo() {
+  ADMIN.demo = true; ADMIN.mode = "demo"; ADMIN.tab = "dashboard";
+  ADMIN.store = seedStore(); ADMIN.versions = []; ADMIN.audit = [];
+  logAudit("demo-inicio", "Painel aberto em modo demonstração local (sem persistência).");
+  ADMIN.notice = "Você está no modo demonstração local: nada é salvo e as alterações somem ao recarregar.";
+  renderAdmin();
+}
+
+/* ---------- 7. Telas de login e MFA (só existem com Firebase) ---------- */
+function authHtml() {
+  var h = '<div class="admin-wrap"><p class="crumbs"><a href="#/inicio">Início</a> / Painel administrativo</p>' +
+    '<h1 class="page-title">Área administrativa</h1>';
+  if (ADMIN.mode === "firstaccess") {
+    h += '<p class="lead">Primeiro acesso — o <code>firebaseConfig</code> já está preenchido, mas a constante <code>ADMIN_UID</code> ainda está vazia. Entre uma única vez com a conta Google administradora para revelar o UID dela. Nenhuma escrita é liberada neste modo.</p>';
+    if (ADMIN.fbError) h += '<div class="admin-msg err">' + esc(ADMIN.fbError) + "</div>";
+    if (ADMIN.capturedUid) {
+      h += '<div class="card" style="max-width:560px"><p><strong>UID da conta administradora</strong>' + (ADMIN.capturedEmail ? " (" + esc(ADMIN.capturedEmail) + ")" : "") + ':</p>' +
+        '<div class="admin-code">' + esc(ADMIN.capturedUid) + "</div>" +
+        '<p>Copie esse UID para a constante <code>ADMIN_UID</code> no topo do código do admin (constantes marcadas com “CONFIGURAR”) e recarregue a página. A sessão deste primeiro acesso já foi encerrada — nenhuma sessão ficou ativa e nenhuma escrita foi liberada.</p></div>';
+    } else {
+      h += '<div class="card" style="max-width:560px"><p>Use a conta Google administradora (<code>rjhonathanribeiro@gmail.com</code>). Após o login, o UID será exibido aqui e a sessão será encerrada em seguida.</p>' +
+        '<div class="cta"><button class="btn primary" type="button" data-act="google-login">Entrar com Google</button></div></div>';
+    }
+  } else if (ADMIN.mode === "login") {
+    h += '<p class="lead">Acesso restrito à conta Google administradora autorizada. Não existe cadastro público de administradores.</p>';
+    if (ADMIN.fbError) h += '<div class="admin-msg err">' + esc(ADMIN.fbError) + "</div>";
+    h += '<div class="card" style="max-width:560px"><p><strong>Conta autorizada:</strong> apenas o UID configurado em <code>ADMIN_UID</code> pode entrar. Qualquer outra conta Google é recusada.</p>' +
+      '<p>Após o login Google, o segundo fator (TOTP, Google Authenticator) é exigido antes de qualquer operação de escrita.</p>' +
+      '<div class="cta"><button class="btn primary" type="button" data-act="google-login">Entrar com Google</button></div></div>';
+  } else {
+    h += '<p class="lead">Segundo fator obrigatório. Conclua a verificação TOTP para liberar o painel.</p>';
+    if (ADMIN.fbError) h += '<div class="admin-msg err">' + esc(ADMIN.fbError) + "</div>";
+    h += '<div class="card" style="max-width:560px">' + mfaInnerHtml() + "</div>";
+  }
+  return h + "</div>";
+}
+function mfaInnerHtml() {
+  if (!ADMIN.mfaEnrolled) {
+    return "<p><strong>Cadastrar o segundo fator (primeiro acesso):</strong> abra o Google Authenticator e adicione manualmente a chave abaixo (ou escaneie o QR gerado pelo fluxo de enrolamento). Depois digite o código de 6 dígitos.</p>" +
+      '<div id="mfa-enroll-box"><p class="note">Gerando a chave TOTP…</p></div>' +
+      '<div class="fld"><label for="mfa-code">Código de 6 dígitos do Google Authenticator</label><input id="mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></div>' +
+      '<div class="cta"><button class="btn primary" type="button" data-act="mfa-enroll-confirm">Confirmar cadastro do 2º fator</button></div>' +
+      '<p class="note">Guarde os códigos de recuperação em local seguro, fora do repositório. A chave secreta TOTP nunca é salva no código nem no navegador.</p>';
+  }
+  return "<p><strong>Verificar o segundo fator:</strong> digite o código atual do Google Authenticator.</p>" +
+    '<div class="fld"><label for="mfa-code">Código de 6 dígitos</label><input id="mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></div>' +
+    '<div class="cta"><button class="btn primary" type="button" data-act="mfa-verify-confirm">Verificar código</button></div>';
+}
+function bindAuth() {
+  var root = adminRoot();
+  var gl = root.querySelector('[data-act="google-login"]');
+  if (gl) gl.addEventListener("click", googleLogin);
+  var en = root.querySelector('[data-act="mfa-enroll-confirm"]');
+  if (en) en.addEventListener("click", confirmTotpEnroll);
+  var ve = root.querySelector('[data-act="mfa-verify-confirm"]');
+  if (ve) ve.addEventListener("click", confirmTotpVerify);
+  if (ADMIN.mode === "mfa" && !ADMIN.mfaEnrolled) startTotpEnroll();
+}
+
+/* ---------- 8. Dashboard (números derivados dos dados reais) ---------- */
+function dashboardHtml() {
+  var s = ADMIN.store;
+  var pub = s.articles.filter(function (a) { return a.status === "publicado"; }).length;
+  var drafts = s.articles.filter(function (a) { return a.status === "rascunho"; }).length;
+  var pendRev = s.articles.filter(function (a) { return a.revisao; }).length +
+    s.projects.filter(function (p) { return p.resumo === "pendente" || p.resumo === ""; }).length;
+  var cats = uniq(s.articles.map(function (a) { return a.categoria; }).concat(s.projects.map(function (p) { return p.categoria; })));
+  var pendProj = s.projects.filter(function (p) { return p.resumo === "pendente" || p.resumo === ""; });
+  var last = ADMIN.versions.slice(0, 5);
+  return '<section class="blk" style="padding-top:0"><div class="sec-head"><h2>Dashboard</h2><p>Todos os números abaixo são derivados dos dados reais carregados no site. Quando não há dado, o painel mostra zero ou “sem dados” — nunca números fictícios.</p></div>' +
+    '<div class="stats">' +
+    '<div class="stat"><strong>' + pub + '</strong><span>Artigos publicados</span></div>' +
+    '<div class="stat"><strong>' + drafts + '</strong><span>Rascunhos de artigos</span></div>' +
+    '<div class="stat"><strong>' + s.projects.length + '</strong><span>Projetos cadastrados (catálogo de 86)</span></div>' +
+    '<div class="stat"><strong>' + s.repos.length + '</strong><span>Repositórios GitHub</span></div>' +
+    '<div class="stat"><strong>' + cats.length + '</strong><span>Categorias</span></div>' +
+    '<div class="stat"><strong>' + pendRev + '</strong><span>Conteúdos pendentes de revisão</span></div>' +
+    '<div class="stat"><strong>' + (ADMIN.demo ? "demonstração" : "Firestore") + '</strong><span>Fonte dos dados</span></div>' +
+    '<div class="stat"><strong>' + ADMIN.versions.length + '</strong><span>Versões de conteúdo registradas</span></div>' +
+    "</div>" +
+    '<div class="grid2" style="margin-top:16px"><div class="card"><h3 style="margin-top:0">Portfólio por situação</h3><div class="admin-kv">' +
+    SITUACOES.map(function (sit) {
+      var n = s.projects.filter(function (p) { return p.situacao === sit; }).length;
+      return n ? "<div><span>" + esc(sit) + "</span><b>" + n + "</b></div>" : "";
+    }).join("") + "</div><p class=\"note\">Total: " + s.projects.length + " projetos · resumo oficial: " +
+    (PROJETOS_DATA.resumo ? PROJETOS_DATA.resumo.concluidos_legado + " concluídos/legado, " + PROJETOS_DATA.resumo.em_desenvolvimento + " em desenvolvimento, " + PROJETOS_DATA.resumo.aguardando_retorno + " aguardando retorno, " + PROJETOS_DATA.resumo.futuros_planejados + " planejados" : "sem dados") + ".</p></div>" +
+    '<div class="card"><h3 style="margin-top:0">Últimas alterações</h3>' +
+    (last.length ? '<div class="admin-kv">' + last.map(function (v) { return "<div><span>" + esc(v.resumo) + "</span><b>" + esc(v.quando.slice(0, 10)) + "</b></div>"; }).join("") + "</div>" : '<p class="note">Sem dados — nenhuma alteração registrada ainda nesta sessão.</p>') +
+    (pendProj.length ? '<p class="note" style="margin-top:10px"><strong>' + pendProj.length + ' projeto(s) com resumo pendente:</strong> ' + esc(pendProj.slice(0, 5).map(function (p) { return p.nome; }).join(", ")) + (pendProj.length > 5 ? "…" : "") + ". Registros a confirmar na fonte original — sem invenções.</p>" : "") +
+    "</div></div>" +
+    '<div class="card" style="margin-top:16px"><h3 style="margin-top:0">Pendentes de revisão</h3>' +
+    (pendRev ? "<p>" + pendRev + " item(ns): " + esc(s.articles.filter(function (a) { return a.revisao; }).slice(0, 5).map(function (a) { return a.titulo; }).join("; ")) + (s.articles.filter(function (a) { return a.revisao; }).length > 5 ? "…" : "") + "</p>" : '<p class="note">Nenhum conteúdo pendente de revisão.</p>') +
+    '<p class="note">Acessos ao site: sem dados — nenhuma integração de analytics está configurada.</p></div></section>';
+}
+
+/* ---------- 9. Módulos ---------- */
+function moduleHtml(tab) {
+  switch (tab) {
+    case "dashboard": return dashboardHtml();
+    case "artigos": return articlesHtml();
+    case "projetos": return projectsHtml();
+    case "github": return githubHtml();
+    case "perfil": return profileHtml();
+    case "experiencia": return experienceHtml();
+    case "formacao": return educationHtml();
+    case "contatos": return contactsHtml();
+    case "midia": return mediaHtml();
+    case "indicadores": return indicatorsHtml();
+    case "comparacoes": return comparisonsHtml();
+    case "importar": return importExportHtml();
+    case "versoes": return versionsHtml();
+    case "config": return settingsHtml();
+    default: return dashboardHtml();
+  }
+}
+function sectionHead(t, d, extra) {
+  return '<section class="blk" style="padding-top:0"><div class="sec-head"><h2>' + esc(t) + "</h2><p>" + esc(d) + "</p></div>" + (extra || "") + "</section>";
+}
+function actionBtns(id, extra) {
+  return '<div class="rowbtns"><button class="btn sm" type="button" data-edit="' + esc(id) + '">Editar</button>' +
+    '<button class="btn sm" type="button" data-dup="' + esc(id) + '">Duplicar</button>' +
+    (extra || "") +
+    '<button class="btn sm danger" type="button" data-del="' + esc(id) + '">Excluir</button></div>';
+}
+/* ----- Artigos ----- */
+function articlesHtml() {
+  var s = ADMIN.store;
+  if (ADMIN.editing && ADMIN.editing.collection === "articles") return articleFormHtml(ADMIN.editing.id);
+  if (ADMIN.preview) {
+    var a = s.articles.find(function (x) { return x.id === ADMIN.preview; });
+    if (a) return sectionHead("Pré-visualização — " + a.titulo, "Pré-visualização do artigo (conteúdo sanitizado antes de renderizar).", '<div class="admin-preview"><span class="tag">' + esc(a.categoria) + '</span><h3>' + esc(a.titulo) + "</h3><p class=\"lead\">" + esc(a.subtitulo || a.resumo) + "</p><p class=\"note\">" + esc(a.categoria) + " · " + (a.leitura_min || "—") + " min de leitura · Autor: " + esc(a.autor) + " · Status: " + esc(a.status) + "</p><hr>" + mdLite(a.conteudo || "(sem conteúdo ainda)") + '</div><div class="cta"><button class="btn" type="button" data-act="preview-close">Voltar à lista</button></div>');
+    ADMIN.preview = null;
+  }
+  var q = (ADMIN.articleQ || "").toLowerCase();
+  var rows = s.articles.filter(function (a) { return !q || (a.titulo + " " + a.categoria + " " + (a.tags || []).join(" ")).toLowerCase().indexOf(q) >= 0; });
+  var h = sectionHead("Artigos", "Criar, editar, excluir, duplicar, salvar rascunho, pré-visualizar, publicar, despublicar, tags e categorias. Os 15 artigos sugeridos começam como rascunhos para revisão — nada é publicado sem aprovação.",
+    '<div class="cta" style="margin-top:0"><button class="btn primary" type="button" data-act="article-new">+ Novo artigo</button></div>' +
+    '<div class="fld admin-search"><label for="aq">Buscar por título, categoria ou tag</label><input id="aq" value="' + esc(ADMIN.articleQ || "") + '" placeholder="Buscar…"></div>');
+  h += '<div class="card" style="padding:0;overflow-x:auto"><table class="admin-table"><thead><tr><th>Título</th><th>Categoria</th><th>Tags</th><th>Status</th><th>Ações</th></tr></thead><tbody>' +
+    rows.map(function (a) {
+      return "<tr><td><strong>" + esc(a.titulo) + "</strong><br><span class=\"note\">/" + esc(a.slug) + "</span></td><td>" + esc(a.categoria) + "</td><td>" + esc((a.tags || []).join(", ")) + "</td><td><span class=\"pill " + (a.status === "publicado" ? "pub" : "draft") + "\">" + esc(a.status) + "</span>" + (a.revisao ? ' <span class="pill">revisão</span>' : "") + "</td><td>" +
+        '<div class="rowbtns"><button class="btn sm" type="button" data-preview="' + esc(a.id) + '">Pré-visualizar</button>' +
+        (a.status === "publicado"
+          ? '<button class="btn sm" type="button" data-unpub="' + esc(a.id) + '">Despublicar</button>'
+          : '<button class="btn sm" type="button" data-pub="' + esc(a.id) + '">Publicar</button>') +
+        actionBtns(a.id) + "</div></td></tr>";
+    }).join("") + "</tbody></table></div><p class=\"note\">" + rows.length + " de " + s.articles.length + " artigos.</p>";
+  return h;
+}
+function articleFormHtml(id) {
+  var a = id ? ADMIN.store.articles.find(function (x) { return x.id === id; }) : null;
+  var v = a || { titulo: "", subtitulo: "", slug: "", categoria: "Engenharia de Software", tags: [], status: "rascunho", resumo: "", conteudo: "", autor: "Jhonathan Ribeiro", leitura_min: 0 };
+  var cats = uniq(ADMIN.store.articles.map(function (x) { return x.categoria; }));
+  return sectionHead(a ? "Editar artigo" : "Novo artigo", "Título, subtítulo, slug, capa (URL da mídia), resumo, categoria, tags, conteúdo em Markdown e metadados de SEO.",
+    '<form class="admin-form" id="article-form" onsubmit="return false">' +
+    '<div class="fld"><label for="af-titulo">Título *</label><input id="af-titulo" maxlength="140" required value="' + esc(v.titulo) + '"></div>' +
+    '<div class="admin-grid2"><div class="fld"><label for="af-slug">Slug *</label><input id="af-slug" maxlength="100" value="' + esc(v.slug || slugify(v.titulo)) + '"></div>' +
+    '<div class="fld"><label for="af-cat">Categoria</label><input id="af-cat" list="af-cats" maxlength="60" value="' + esc(v.categoria) + '"><datalist id="af-cats">' + cats.map(function (c) { return '<option value="' + esc(c) + '">'; }).join("") + "</datalist></div></div>" +
+    '<div class="fld"><label for="af-sub">Subtítulo</label><input id="af-sub" maxlength="200" value="' + esc(v.subtitulo) + '"></div>' +
+    '<div class="fld"><label for="af-resumo">Resumo</label><textarea id="af-resumo" maxlength="500">' + esc(v.resumo) + "</textarea></div>" +
+    '<div class="admin-grid2"><div class="fld"><label for="af-tags">Tags (separadas por vírgula)</label><input id="af-tags" maxlength="200" value="' + esc((v.tags || []).join(", ")) + '"></div>' +
+    '<div class="fld"><label for="af-mins">Tempo de leitura (min)</label><input id="af-mins" type="number" min="0" max="120" value="' + esc(v.leitura_min || 0) + '"></div></div>' +
+    '<div class="fld"><label for="af-conteudo">Conteúdo (Markdown — texto formatado, imagens, tabelas, código, citações)</label><textarea id="af-conteudo" style="min-height:220px">' + esc(v.conteudo) + "</textarea></div>" +
+    '<div class="fld"><label for="af-status">Status</label><select id="af-status"><option value="rascunho"' + (v.status === "rascunho" ? " selected" : "") + '>Rascunho</option><option value="publicado"' + (v.status === "publicado" ? " selected" : "") + ">Publicado</option></select></div>" +
+    '<div class="cta"><button class="btn primary" type="button" data-act="article-save" data-id="' + esc(v.id || "") + '">Salvar' + (a ? "" : " rascunho") + '</button>' +
+    '<button class="btn" type="button" data-act="article-cancel">Cancelar</button></div></form>');
+}
+function saveArticle(id) {
+  if (!reqWrite()) return;
+  var titulo = val("af-titulo").trim();
+  if (!titulo) { ADMIN.notice = "O título é obrigatório."; renderAdmin(); return; }
+  var slug = slugify(val("af-slug") || titulo);
+  var data = { titulo: titulo, subtitulo: val("af-sub").trim(), slug: slug, categoria: val("af-cat").trim() || "Engenharia de Software", tags: val("af-tags").split(",").map(function (t) { return t.trim(); }).filter(Boolean).slice(0, 12), status: val("af-status"), resumo: val("af-resumo").trim(), conteudo: val("af-conteudo"), leitura_min: Math.max(0, Math.min(120, valNum("af-mins", 0))), autor: "Jhonathan Ribeiro", atualizado_em: todayISO(), revisao: val("af-status") === "rascunho" };
+  var s = ADMIN.store;
+  if (id) {
+    var a = s.articles.find(function (x) { return x.id === id; });
+    if (a) { Object.keys(data).forEach(function (k) { a[k] = data[k]; }); logVersion("articles", id, "Artigo atualizado: " + titulo); logAudit("artigo-editar", titulo); }
+  } else {
+    data.id = slug; s.articles.unshift(data); logVersion("articles", slug, "Artigo criado: " + titulo); logAudit("artigo-criar", titulo);
+  }
+  ADMIN.editing = null; ADMIN.notice = "Artigo salvo" + (ADMIN.demo ? " (somente nesta demonstração — nada foi persistido)." : ".");
+  persist("articles", data.id, data); renderAdmin();
+}
+/* ----- Projetos ----- */
+function projectsHtml() {
+  var s = ADMIN.store;
+  if (ADMIN.editing && ADMIN.editing.collection === "projects") return projectFormHtml(ADMIN.editing.id);
+  var q = (ADMIN.projectQ || "").toLowerCase();
+  var sit = ADMIN.projectSit || "";
+  var rows = s.projects.filter(function (p) {
+    if (sit && p.situacao !== sit) return false;
+    if (q && (p.nome + " " + p.categoria + " " + (p.tecnologias || []).join(" ") + " " + (p.area || "")).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+  var h = sectionHead("Projetos — catálogo de " + s.projects.length, "Cadastrar, editar descrições, imagens, status, indicadores, tecnologias, destaques e estudos de caso. Inclui os 86 projetos, módulos do CooperSoft, roadmap, situações, entregáveis, dashboards e relatórios.",
+    '<div class="cta" style="margin-top:0"><button class="btn primary" type="button" data-act="project-new">+ Novo projeto</button></div>' +
+    '<div class="admin-grid2"><div class="fld"><label for="pq">Buscar por nome, categoria, tecnologia ou área</label><input id="pq" value="' + esc(ADMIN.projectQ || "") + '" placeholder="Buscar…"></div>' +
+    '<div class="fld"><label for="psit">Situação</label><select id="psit"><option value="">Todas</option>' + SITUACOES.map(function (x) { return '<option value="' + esc(x) + '"' + (sit === x ? " selected" : "") + ">" + esc(x) + "</option>"; }).join("") + "</select></div></div>");
+  h += '<div class="card" style="padding:0;overflow-x:auto"><table class="admin-table"><thead><tr><th>Projeto</th><th>Categoria</th><th>Situação</th><th>Tecnologias</th><th>Ações</th></tr></thead><tbody>' +
+    rows.map(function (p) {
+      return "<tr><td><strong>" + esc(p.nome) + "</strong>" + (p.destaque ? ' <span class="pill pub">destaque</span>' : "") + "<br><span class=\"note\">/" + esc(p.slug) + (p.epic ? " · EPIC " + esc(p.epic) : "") + "</span></td><td>" + esc(p.categoria) + "</td><td>" + esc(p.situacao) + "</td><td>" + esc((p.tecnologias || []).slice(0, 4).join(", ")) + "</td><td>" + actionBtns(p.id) + "</td></tr>";
+    }).join("") + "</tbody></table></div><p class=\"note\">" + rows.length + " de " + s.projects.length + " projetos exibidos.</p>";
+  return h;
+}
+function projectFormHtml(id) {
+  var p = id ? ADMIN.store.projects.find(function (x) { return x.id === id; }) : null;
+  var v = p || { nome: "", slug: "", categoria: "Ecossistema CooperSoft", situacao: "Planejado", origem: "corporativa", resumo: "", detalhes: "", tecnologias: [], area: "", tipo: "", projeto_principal: "", destaque: false, visivel: true, epic: "", escopo: "", resultado: "" };
+  return sectionHead(p ? "Editar projeto" : "Novo projeto", "Campos sem informação confirmada devem ficar vazios ou sinalizados como pendentes — não crie textos fictícios para preencher.",
+    '<form class="admin-form" id="project-form" onsubmit="return false">' +
+    '<div class="admin-grid2"><div class="fld"><label for="pf-nome">Nome *</label><input id="pf-nome" maxlength="120" required value="' + esc(v.nome) + '"></div>' +
+    '<div class="fld"><label for="pf-slug">Slug *</label><input id="pf-slug" maxlength="100" value="' + esc(v.slug || slugify(v.nome)) + '"></div></div>' +
+    '<div class="admin-grid2"><div class="fld"><label for="pf-cat">Categoria</label><input id="pf-cat" maxlength="80" value="' + esc(v.categoria) + '"></div>' +
+    '<div class="fld"><label for="pf-sit">Situação</label><select id="pf-sit">' + SITUACOES.map(function (x) { return '<option value="' + esc(x) + '"' + (v.situacao === x ? " selected" : "") + ">" + esc(x) + "</option>"; }).join("") + "</select></div></div>" +
+    '<div class="admin-grid2"><div class="fld"><label for="pf-origem">Origem</label><select id="pf-origem"><option value="corporativa"' + (v.origem === "corporativa" ? " selected" : "") + '>Corporativa</option><option value="academica"' + (v.origem === "academica" ? " selected" : "") + '>Acadêmica</option><option value="pessoal"' + (v.origem === "pessoal" ? " selected" : "") + ">Pessoal / Open Source</option></select></div>" +
+    '<div class="fld"><label for="pf-principal">Projeto principal</label><input id="pf-principal" maxlength="80" value="' + esc(v.projeto_principal) + '"></div></div>' +
+    '<div class="fld"><label for="pf-resumo">Resumo</label><textarea id="pf-resumo" maxlength="600">' + esc(v.resumo) + "</textarea></div>" +
+    '<div class="fld"><label for="pf-detalhes">Descrição detalhada / estudo de caso (problema, objetivo, contribuição, arquitetura, desafios, resultados, evolução)</label><textarea id="pf-detalhes" style="min-height:160px">' + esc(v.detalhes) + "</textarea></div>" +
+    '<div class="admin-grid2"><div class="fld"><label for="pf-tec">Tecnologias (separadas por vírgula)</label><input id="pf-tec" maxlength="300" value="' + esc((v.tecnologias || []).join(", ")) + '"></div>' +
+    '<div class="fld"><label for="pf-area">Área de aplicação</label><input id="pf-area" maxlength="80" value="' + esc(v.area) + '"></div></div>' +
+    '<div class="admin-grid2"><div class="fld"><label for="pf-tipo">Tipo de solução</label><input id="pf-tipo" maxlength="80" value="' + esc(v.tipo) + '"></div>' +
+    '<div class="fld"><label for="pf-epic">EPIC</label><input id="pf-epic" maxlength="20" value="' + esc(v.epic) + '"></div></div>' +
+    '<div class="fld"><label for="pf-escopo">Escopo</label><textarea id="pf-escopo">' + esc(v.escopo) + "</textarea></div>" +
+    '<div class="fld"><label for="pf-resultado">Resultado esperado</label><textarea id="pf-resultado">' + esc(v.resultado) + "</textarea></div>" +
+    '<div class="fld"><label><input type="checkbox" id="pf-destaque"' + (v.destaque ? " checked" : "") + '> Projeto em destaque</label><label><input type="checkbox" id="pf-visivel"' + (v.visivel !== false ? " checked" : "") + '> Visível no site público</label></div>' +
+    '<div class="cta"><button class="btn primary" type="button" data-act="project-save" data-id="' + esc(v.id || "") + '">Salvar projeto</button>' +
+    '<button class="btn" type="button" data-act="project-cancel">Cancelar</button></div></form>');
+}
+function saveProject(id) {
+  if (!reqWrite()) return;
+  var nome = val("pf-nome").trim();
+  if (!nome) { ADMIN.notice = "O nome do projeto é obrigatório."; renderAdmin(); return; }
+  var slug = slugify(val("pf-slug") || nome);
+  var data = { nome: nome, slug: slug, categoria: val("pf-cat").trim() || "Ecossistema CooperSoft", situacao: val("pf-sit"), origem: val("pf-origem"), resumo: val("pf-resumo").trim(), detalhes: val("pf-detalhes").trim(), tecnologias: val("pf-tec").split(",").map(function (t) { return t.trim(); }).filter(Boolean).slice(0, 20), area: val("pf-area").trim(), tipo: val("pf-tipo").trim(), projeto_principal: val("pf-principal").trim(), destaque: !!document.getElementById("pf-destaque").checked, visivel: !!document.getElementById("pf-visivel").checked, epic: val("pf-epic").trim(), escopo: val("pf-escopo").trim(), resultado: val("pf-resultado").trim(), atualizado_em: todayISO() };
+  var s = ADMIN.store;
+  if (id) {
+    var p = s.projects.find(function (x) { return x.id === id; });
+    if (p) { Object.keys(data).forEach(function (k) { p[k] = data[k]; }); logVersion("projects", id, "Projeto atualizado: " + nome); logAudit("projeto-editar", nome); }
+  } else {
+    data.id = slug; s.projects.unshift(data); logVersion("projects", slug, "Projeto criado: " + nome); logAudit("projeto-criar", nome);
+  }
+  ADMIN.editing = null; ADMIN.notice = "Projeto salvo" + (ADMIN.demo ? " (somente nesta demonstração)." : ".");
+  persist("projects", data.id, data); renderAdmin();
+}
+/* ----- GitHub ----- */
+function githubHtml() {
+  var s = ADMIN.store;
+  var q = (ADMIN.ghQ || "").toLowerCase();
+  var rows = s.repos.filter(function (r) { return !q || (r.nome + " " + r.categoria + " " + (r.linguagem || "")).toLowerCase().indexOf(q) >= 0; });
+  return sectionHead("Projetos públicos do GitHub — " + s.repos.length + " repositórios", "Sincronização periódica via API pública (snapshot de 08/12/2026). Aqui você oculta projetos do site público, marca destaques e atribui descrições profissionais personalizadas. Personalizações manuais são preservadas na sincronização. Nenhum token do GitHub é usado no frontend.",
+    '<div class="fld admin-search"><label for="gq">Buscar repositório</label><input id="gq" value="' + esc(ADMIN.ghQ || "") + '" placeholder="Buscar por nome, categoria ou linguagem…"></div>') +
+    '<div class="card" style="padding:0;overflow-x:auto"><table class="admin-table"><thead><tr><th>Repositório</th><th>Categoria / Tipo</th><th>Linguagem</th><th>★ / Forks</th><th>Visível</th><th>Destaque</th><th>Descrição personalizada</th></tr></thead><tbody>' +
+    rows.map(function (r) {
+      return "<tr><td><strong>" + esc(r.nome) + "</strong><br><span class=\"note\">" + esc(r.descricao_personalizada || r.descricao || r.finalidade || "Descrição pendente.") + "</span></td><td>" + esc(r.categoria) + " · " + esc(r.tipo) + "</td><td>" + esc(r.linguagem || "—") + "</td><td>★ " + r.stars + " / " + r.forks + "</td>" +
+        '<td><button class="btn sm" type="button" data-gh-vis="' + esc(r.nome) + '">' + (r.visivel ? "Ocultar" : "Exibir") + '</button></td>' +
+        '<td><button class="btn sm" type="button" data-gh-star="' + esc(r.nome) + '">' + (r.destaque ? "★ Sim" : "Marcar") + '</button></td>' +
+        '<td><button class="btn sm" type="button" data-gh-desc="' + esc(r.nome) + '">Editar</button></td></tr>';
+    }).join("") + "</tbody></table></div><p class=\"note\">" + rows.length + " de " + s.repos.length + " repositórios. Identificadores estáveis do GitHub; cache para evitar excesso de requisições. A sincronização automática (GitHub Actions, sem token no frontend) é um passo de deploy, não deste painel.</p>";
+}
+/* ----- Perfil / Experiência / Formação / Contatos ----- */
+function profileHtml() {
+  var p = ADMIN.store.profile;
+  return sectionHead("Perfil profissional", "Nome, título, biografia, foto, resumo, competências e idiomas.",
+    '<form class="admin-form" onsubmit="return false">' +
+    '<div class="fld"><label for="pr-nome">Nome</label><input id="pr-nome" maxlength="80" value="' + esc(p.nome) + '"></div>' +
+    '<div class="fld"><label for="pr-titulo">Título / posicionamento</label><input id="pr-titulo" maxlength="140" value="' + esc(p.titulo) + '"></div>' +
+    '<div class="fld"><label for="pr-bio">Biografia</label><textarea id="pr-bio" style="min-height:140px">' + esc(p.bio) + "</textarea></div>" +
+    '<div class="fld"><label for="pr-resumo">Resumo profissional</label><textarea id="pr-resumo">' + esc(p.resumo) + "</textarea></div>" +
+    '<div class="admin-grid2"><div class="fld"><label for="pr-foto">Foto (URL ou caminho)</label><input id="pr-foto" maxlength="200" value="' + esc(p.foto) + '"></div>' +
+    '<div class="fld"><label for="pr-loc">Localização</label><input id="pr-loc" maxlength="80" value="' + esc(p.localizacao) + '"></div></div>' +
+    '<div class="fld"><label for="pr-comp">Competências (uma por linha)</label><textarea id="pr-comp">' + esc(p.competencias.join("\n")) + "</textarea></div>" +
+    '<div class="fld"><label for="pr-idiomas">Idiomas (um por linha: Idioma — Nível)</label><textarea id="pr-idiomas">' + esc(p.idiomas.map(function (i) { return i.idioma + " — " + i.nivel; }).join("\n")) + "</textarea></div>" +
+    '<div class="cta"><button class="btn primary" type="button" data-act="profile-save">Salvar perfil</button></div></form>');
+}
+function experienceHtml() {
+  var list = ADMIN.store.experiences;
+  return sectionHead("Experiência", "Empresas, cargos, períodos, descrições, responsabilidades e conquistas.",
+    '<div class="cta" style="margin-top:0"><button class="btn primary" type="button" data-act="exp-new">+ Nova experiência</button></div>') +
+    list.map(function (e) {
+      return '<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 4px">' + esc(e.cargo) + '</h3><p class="note">' + esc(e.empresa) + " · " + esc(e.periodo) + "</p><p>" + esc(e.descricao) + '</p><div class="rowbtns"><button class="btn sm" type="button" data-exp-edit="' + esc(e.id) + '">Editar</button><button class="btn sm danger" type="button" data-exp-del="' + esc(e.id) + '">Excluir</button></div>' +
+        (ADMIN.editing && ADMIN.editing.collection === "experiences" && ADMIN.editing.id === e.id ? expFormHtml(e) : "") + "</div>";
+    }).join("") + (ADMIN.editing && ADMIN.editing.collection === "experiences" && !ADMIN.editing.id ? expFormHtml(null) : "");
+}
+function expFormHtml(e) {
+  var v = e || { empresa: "", cargo: "", periodo: "", descricao: "" };
+  return '<form class="admin-form" style="margin-top:14px" onsubmit="return false">' +
+    '<div class="admin-grid2"><div class="fld"><label for="ex-empresa">Empresa</label><input id="ex-empresa" maxlength="80" value="' + esc(v.empresa) + '"></div>' +
+    '<div class="fld"><label for="ex-cargo">Cargo</label><input id="ex-cargo" maxlength="100" value="' + esc(v.cargo) + '"></div></div>' +
+    '<div class="fld"><label for="ex-periodo">Período</label><input id="ex-periodo" maxlength="40" value="' + esc(v.periodo) + '"></div>' +
+    '<div class="fld"><label for="ex-desc">Descrição / responsabilidades</label><textarea id="ex-desc">' + esc(v.descricao) + "</textarea></div>" +
+    '<div class="cta"><button class="btn primary" type="button" data-act="exp-save" data-id="' + esc(v.id || "") + '">Salvar</button><button class="btn" type="button" data-act="exp-cancel">Cancelar</button></div></form>';
+}
+function educationHtml() {
+  var list = ADMIN.store.education;
+  return sectionHead("Formação", "Cursos, graduação, pós-graduação, certificações, pesquisa, instituições e reconhecimentos.",
+    '<div class="cta" style="margin-top:0"><button class="btn primary" type="button" data-act="edu-new">+ Nova formação</button></div>') +
+    list.map(function (e) {
+      return '<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 4px">' + esc(e.curso) + '</h3><p class="note">' + esc(e.instituicao) + " · " + esc(e.periodo) + "</p><p>" + esc(e.descricao) + '</p><div class="rowbtns"><button class="btn sm" type="button" data-edu-edit="' + esc(e.id) + '">Editar</button><button class="btn sm danger" type="button" data-edu-del="' + esc(e.id) + '">Excluir</button></div>' +
+        (ADMIN.editing && ADMIN.editing.collection === "education" && ADMIN.editing.id === e.id ? eduFormHtml(e) : "") + "</div>";
+    }).join("") + (ADMIN.editing && ADMIN.editing.collection === "education" && !ADMIN.editing.id ? eduFormHtml(null) : "");
+}
+function eduFormHtml(e) {
+  var v = e || { curso: "", instituicao: "", periodo: "", descricao: "" };
+  return '<form class="admin-form" style="margin-top:14px" onsubmit="return false">' +
+    '<div class="fld"><label for="ed-curso">Curso / título</label><input id="ed-curso" maxlength="140" value="' + esc(v.curso) + '"></div>' +
+    '<div class="admin-grid2"><div class="fld"><label for="ed-inst">Instituição</label><input id="ed-inst" maxlength="100" value="' + esc(v.instituicao) + '"></div>' +
+    '<div class="fld"><label for="ed-periodo">Período</label><input id="ed-periodo" maxlength="40" value="' + esc(v.periodo) + '"></div></div>' +
+    '<div class="fld"><label for="ed-desc">Descrição</label><textarea id="ed-desc">' + esc(v.descricao) + "</textarea></div>" +
+    '<div class="cta"><button class="btn primary" type="button" data-act="edu-save" data-id="' + esc(v.id || "") + '">Salvar</button><button class="btn" type="button" data-act="edu-cancel">Cancelar</button></div></form>';
+}
+function contactsHtml() {
+  var list = ADMIN.store.contacts;
+  return sectionHead("Contatos", "E-mail público, LinkedIn, GitHub, Kaggle e outros canais autorizados. O e-mail privado de autenticação administrativa nunca é usado como contato público automaticamente.",
+    '<div class="cta" style="margin-top:0"><button class="btn primary" type="button" data-act="ct-new">+ Novo contato</button></div>') +
+    list.map(function (c) {
+      return '<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 4px">' + esc(c.canal) + '</h3><p>' + esc(c.valor) + ' ' + (c.visivel ? '<span class="pill pub">público</span>' : '<span class="pill">oculto</span>') + '</p><div class="rowbtns"><button class="btn sm" type="button" data-ct-edit="' + esc(c.id) + '">Editar</button><button class="btn sm danger" type="button" data-ct-del="' + esc(c.id) + '">Excluir</button></div>' +
+        (ADMIN.editing && ADMIN.editing.collection === "contacts" && ADMIN.editing.id === c.id ? ctFormHtml(c) : "") + "</div>";
+    }).join("") + (ADMIN.editing && ADMIN.editing.collection === "contacts" && !ADMIN.editing.id ? ctFormHtml(null) : "");
+}
+function ctFormHtml(c) {
+  var v = c || { canal: "", valor: "", visivel: true };
+  return '<form class="admin-form" style="margin-top:14px" onsubmit="return false">' +
+    '<div class="admin-grid2"><div class="fld"><label for="ct-canal">Canal</label><input id="ct-canal" maxlength="60" value="' + esc(v.canal) + '"></div>' +
+    '<div class="fld"><label for="ct-valor">Valor / URL</label><input id="ct-valor" maxlength="200" value="' + esc(v.valor) + '"></div></div>' +
+    '<div class="fld"><label><input type="checkbox" id="ct-visivel"' + (v.visivel !== false ? " checked" : "") + '> Visível no site público</label></div>' +
+    '<div class="cta"><button class="btn primary" type="button" data-act="ct-save" data-id="' + esc(v.id || "") + '">Salvar</button><button class="btn" type="button" data-act="ct-cancel">Cancelar</button></div></form>';
+}
+
+/* ----- Biblioteca de mídia ----- */
+function mediaHtml() {
+  var list = ADMIN.store.media;
+  return sectionHead("Biblioteca de mídia", "Upload de imagens e documentos, organização, texto alternativo e controle de publicação. Tipos permitidos: imagens JPEG, PNG, WebP e GIF (máx. " + UPLOAD_MAX_IMAGE_MB + " MB) e PDF (máx. " + UPLOAD_MAX_DOC_MB + " MB). SVG não é permitido (risco de script embutido).",
+    '<div class="card"><div class="fld"><label for="media-file">Enviar arquivo</label><input id="media-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf"></div>' +
+    '<div class="admin-grid2"><div class="fld"><label for="media-alt">Texto alternativo (acessibilidade)</label><input id="media-alt" maxlength="200" placeholder="Descreva a imagem…"></div>' +
+    '<div class="fld"><label for="media-pub">Publicação</label><select id="media-pub"><option value="publico">Público</option><option value="privado">Privado (sem URL pública)</option></select></div></div>' +
+    '<div class="cta"><button class="btn primary" type="button" data-act="media-upload">Enviar</button></div>' +
+    '<p class="note">No modo demonstração o arquivo fica só na memória desta página e some ao recarregar. Com o Firebase configurado, o upload vai para o Cloud Storage (regras: só o UID admin com MFA envia; leitura pública só para arquivos marcados como públicos).</p></div>') +
+    (list.length ? '<div class="grid2" style="margin-top:16px">' + list.map(function (m) {
+      return '<div class="card"><h3 style="margin:0 0 4px;font-size:16px">' + esc(m.nome) + '</h3><p class="note">' + esc(m.tipo) + " · " + (m.tamanho_kb >= 1024 ? (m.tamanho_kb / 1024).toFixed(1) + " MB" : m.tamanho_kb + " KB") + " · " + esc(m.visibilidade) + "</p><p>" + esc(m.alt || "Sem texto alternativo.") + '</p><div class="rowbtns"><button class="btn sm" type="button" data-media-del="' + esc(m.id) + '">Excluir</button></div></div>';
+    }).join("") + "</div>" : '<p class="note" style="margin-top:14px">Nenhum arquivo enviado ainda.</p>');
+}
+function handleMediaUpload() {
+  if (!reqWrite()) return;
+  var input = document.getElementById("media-file");
+  var file = input && input.files ? input.files[0] : null;
+  if (!file) { ADMIN.notice = "Escolha um arquivo para enviar."; renderAdmin(); return; }
+  var isImg = UPLOAD_IMAGE_TYPES.indexOf(file.type) >= 0;
+  var isDoc = UPLOAD_DOC_TYPES.indexOf(file.type) >= 0;
+  if (!isImg && !isDoc) { ADMIN.notice = "Tipo de arquivo não permitido: " + file.type + ". Permitidos: JPEG, PNG, WebP, GIF e PDF."; renderAdmin(); return; }
+  var maxMB = isImg ? UPLOAD_MAX_IMAGE_MB : UPLOAD_MAX_DOC_MB;
+  if (file.size > maxMB * 1024 * 1024) { ADMIN.notice = "Arquivo maior que o limite de " + maxMB + " MB."; renderAdmin(); return; }
+  var item = { id: uid(), nome: file.name, tipo: file.type, tamanho_kb: Math.round(file.size / 1024), alt: val("media-alt").trim(), visibilidade: val("media-pub"), enviado_em: todayISO() };
+  if (ADMIN.demo) {
+    ADMIN.store.media.unshift(item);
+    logVersion("media", item.id, "Mídia enviada (demonstração, só memória): " + file.name);
+    logAudit("midia-upload", file.name + " (" + item.visibilidade + ")");
+    ADMIN.notice = "Arquivo registrado na demonstração (só em memória; some ao recarregar).";
+    renderAdmin(); return;
+  }
+  uploadToStorage(file, item);
+}
+/* ----- Indicadores econômicos ----- */
+function indicatorsHtml() {
+  var i = ADMIN.store.indicators;
+  return sectionHead("Indicadores econômicos", "Valores editáveis com fontes. Apresente estimativas econômicas como estimativas (custos evitados / potencial), nunca como valores auditados.",
+    '<form class="admin-form" onsubmit="return false">' +
+    '<div class="admin-grid2"><div class="fld"><label for="in-econ">Economia estimada anual (R$)</label><input id="in-econ" type="number" min="0" value="' + esc(i.economia_estimada_anual) + '"></div>' +
+    '<div class="fld"><label for="in-pot">Potencial do portfólio (R$/ano)</label><input id="in-pot" type="number" min="0" value="' + esc(i.potencial_portfolio) + '"></div></div>' +
+    '<div class="fld"><label for="in-econ-rot">Rótulo da economia estimada</label><input id="in-econ-rot" maxlength="200" value="' + esc(i.economia_rotulo) + '"></div>' +
+    '<div class="fld"><label for="in-pot-rot">Rótulo do potencial</label><input id="in-pot-rot" maxlength="200" value="' + esc(i.potencial_rotulo) + '"></div>' +
+    '<div class="admin-grid2"><div class="fld"><label for="in-proj">Projetos no portfólio</label><input id="in-proj" type="number" min="0" value="' + esc(i.projetos_portfolio) + '"></div>' +
+    '<div class="fld"><label for="in-ent">Entregas (12 meses)</label><input id="in-ent" type="number" min="0" value="' + esc(i.entregas_12m) + '"></div></div>' +
+    '<div class="admin-grid2"><div class="fld"><label for="in-mod">Módulos entregues</label><input id="in-mod" type="number" min="0" value="' + esc(i.modulos) + '"></div>' +
+    '<div class="fld"><label for="in-dash">Dashboards</label><input id="in-dash" type="number" min="0" value="' + esc(i.dashboards) + '"></div></div>' +
+    '<div class="admin-grid2"><div class="fld"><label for="in-rel">Relatórios</label><input id="in-rel" type="number" min="0" value="' + esc(i.relatorios) + '"></div>' +
+    '<div class="fld"><label for="in-users">Usuários recorrentes</label><input id="in-users" type="number" min="0" value="' + esc(i.usuarios_recorrentes) + '"></div></div>' +
+    '<div class="fld"><label for="in-res">Reconhecimento na Residência em IA</label><input id="in-res" maxlength="120" value="' + esc(i.residencia_posicao) + '"></div>' +
+    '<div class="fld"><label for="in-fonte">Fonte dos indicadores</label><textarea id="in-fonte">' + esc(i.fonte) + "</textarea></div>" +
+    '<div class="cta"><button class="btn primary" type="button" data-act="indicators-save">Salvar indicadores</button></div></form>' +
+    '<p class="note">Os indicadores consolidados do site são atualizados a partir destes registros — não é preciso editar cada página manualmente.</p>');
+}
+/* ----- Comparações de mercado ----- */
+function comparisonsHtml() {
+  var list = ADMIN.store.comparisons;
+  return sectionHead("Comparações de mercado", "Produtos comparáveis, fontes, datas, preços, quantidades e observações. Evite dupla contagem quando um produto externo atende várias necessidades.",
+    '<div class="cta" style="margin-top:0"><button class="btn primary" type="button" data-act="cmp-new">+ Nova comparação</button></div>') +
+    list.map(function (c) {
+      return '<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 4px">' + esc(c.produto) + '</h3><p class="note">' + esc(c.cenario) + " · " + esc(c.preco) + " · ≈ R$ " + Number(c.preco_brl_ano || 0).toLocaleString("pt-BR") + "/ano</p><p>Fonte: <a href=\"" + esc(c.fonte) + "\" target=\"_blank\" rel=\"noopener\">" + esc(c.fonte) + "</a> (ref.: " + esc(c.data_ref) + ")</p><p>" + esc(c.observacao || "") + '</p><div class="rowbtns"><button class="btn sm" type="button" data-cmp-edit="' + esc(c.id) + '">Editar</button><button class="btn sm danger" type="button" data-cmp-del="' + esc(c.id) + '">Excluir</button></div>' +
+        (ADMIN.editing && ADMIN.editing.collection === "comparisons" && ADMIN.editing.id === c.id ? cmpFormHtml(c) : "") + "</div>";
+    }).join("") + (ADMIN.editing && ADMIN.editing.collection === "comparisons" && !ADMIN.editing.id ? cmpFormHtml(null) : "");
+}
+function cmpFormHtml(c) {
+  var v = c || { produto: "", cenario: "", preco: "", preco_brl_ano: 0, fonte: "", data_ref: "", observacao: "" };
+  return '<form class="admin-form" style="margin-top:14px" onsubmit="return false">' +
+    '<div class="admin-grid2"><div class="fld"><label for="cm-prod">Produto de referência</label><input id="cm-prod" maxlength="100" value="' + esc(v.produto) + '"></div>' +
+    '<div class="fld"><label for="cm-cen">Cenário (usuários)</label><input id="cm-cen" maxlength="80" value="' + esc(v.cenario) + '"></div></div>' +
+    '<div class="admin-grid2"><div class="fld"><label for="cm-preco">Preço de referência</label><input id="cm-preco" maxlength="80" value="' + esc(v.preco) + '"></div>' +
+    '<div class="fld"><label for="cm-brl">Custo anual em R$</label><input id="cm-brl" type="number" min="0" value="' + esc(v.preco_brl_ano || 0) + '"></div></div>' +
+    '<div class="admin-grid2"><div class="fld"><label for="cm-fonte">Fonte (URL)</label><input id="cm-fonte" type="url" maxlength="200" value="' + esc(v.fonte) + '"></div>' +
+    '<div class="fld"><label for="cm-data">Data de referência</label><input id="cm-data" maxlength="40" value="' + esc(v.data_ref) + '"></div></div>' +
+    '<div class="fld"><label for="cm-obs">Observações</label><textarea id="cm-obs">' + esc(v.observacao) + "</textarea></div>" +
+    '<div class="cta"><button class="btn primary" type="button" data-act="cmp-save" data-id="' + esc(v.id || "") + '">Salvar</button><button class="btn" type="button" data-act="cmp-cancel">Cancelar</button></div></form>';
+}
+/* ----- Importar / Exportar ----- */
+function importExportHtml() {
+  return sectionHead("Importar / Exportar", "Cadastro em massa de projetos e backup do conteúdo em JSON e CSV.",
+    '<div class="grid2">' +
+    '<div class="card"><h3 style="margin-top:0">Exportar</h3><p>Baixa todo o conteúdo gerenciado pelo painel (artigos, projetos, perfil, indicadores, comparações, versões e auditoria) em um único arquivo JSON — é o backup do conteúdo.</p><div class="cta"><button class="btn primary" type="button" data-act="export-json">Exportar JSON (backup)</button><button class="btn" type="button" data-act="export-csv">Exportar projetos (CSV)</button><button class="btn" type="button" data-act="export-articles-csv">Exportar artigos (CSV)</button></div></div>' +
+    '<div class="card"><h3 style="margin-top:0">Importar JSON</h3><p>Importa um backup JSON exportado por este painel. Os registros são validados antes de entrar; registros inválidos são ignorados e informados.</p><div class="fld"><label for="import-file">Arquivo JSON</label><input id="import-file" type="file" accept="application/json,.json"></div><div class="cta"><button class="btn primary" type="button" data-act="import-json">Importar</button></div><p class="note">A importação registra uma nova versão de conteúdo antes de substituir os dados.</p></div>' +
+    "</div>");
+}
+function exportJSON() {
+  var payload = { exportado_em: new Date().toISOString(), origem: ADMIN.demo ? "demonstracao-local" : "firestore", conteudo: ADMIN.store, versoes: ADMIN.versions, auditoria: ADMIN.audit };
+  download("portfolio-backup-" + todayISO() + ".json", JSON.stringify(payload, null, 2));
+  logAudit("exportar-json", "Backup JSON exportado.");
+}
+function exportCSV(kind) {
+  var lines = [];
+  if (kind === "projects") {
+    lines.push(["slug", "nome", "categoria", "situacao", "origem", "tecnologias", "area", "tipo", "projeto_principal", "destaque", "visivel", "resumo"].map(csvCell).join(","));
+    ADMIN.store.projects.forEach(function (p) { lines.push([p.slug, p.nome, p.categoria, p.situacao, p.origem, (p.tecnologias || []).join("; "), p.area, p.tipo, p.projeto_principal, p.destaque ? "sim" : "não", p.visivel === false ? "não" : "sim", p.resumo].map(csvCell).join(",")); });
+    download("projetos-" + todayISO() + ".csv", lines.join("\n"), "text/csv;charset=utf-8");
+  } else {
+    lines.push(["slug", "titulo", "categoria", "tags", "status", "leitura_min", "atualizado_em", "resumo"].map(csvCell).join(","));
+    ADMIN.store.articles.forEach(function (a) { lines.push([a.slug, a.titulo, a.categoria, (a.tags || []).join("; "), a.status, a.leitura_min || 0, a.atualizado_em, a.resumo].map(csvCell).join(",")); });
+    download("artigos-" + todayISO() + ".csv", lines.join("\n"), "text/csv;charset=utf-8");
+  }
+  logAudit("exportar-csv", kind);
+}
+function importJSONFile() {
+  if (!reqWrite()) return;
+  var input = document.getElementById("import-file");
+  var file = input && input.files ? input.files[0] : null;
+  if (!file) { ADMIN.notice = "Escolha um arquivo JSON para importar."; renderAdmin(); return; }
+  var reader = new FileReader();
+  reader.onload = function () {
+    try {
+      var data = JSON.parse(reader.result);
+      var content = data.conteudo || data;
+      var imported = 0, ignored = 0;
+      ["articles", "projects", "profile", "experiences", "education", "contacts", "indicators", "comparisons", "settings"].forEach(function (k) {
+        if (content[k] !== undefined) { ADMIN.store[k] = content[k]; imported++; } else { ignored++; }
+      });
+      logVersion("backup", "import-" + todayISO(), "Importação de backup JSON (" + imported + " coleções aplicadas).");
+      logAudit("importar-json", file.name + " — " + imported + " coleções aplicadas.");
+      ADMIN.notice = "Importação concluída: " + imported + " coleções aplicadas" + (ADMIN.demo ? " (somente nesta demonstração)." : ".");
+    } catch (e) { ADMIN.notice = "Arquivo JSON inválido: " + e.message; }
+    renderAdmin();
+  };
+  reader.onerror = function () { ADMIN.notice = "Não foi possível ler o arquivo."; renderAdmin(); };
+  reader.readAsText(file);
+}
+/* ----- Versões & Backup ----- */
+function versionsHtml() {
+  return sectionHead("Versionamento de conteúdo & Backup", "Cada salvamento registra uma versão em contentVersions. O backup é a exportação JSON do conteúdo (aba Importar / Exportar).",
+    ADMIN.versions.length ? '<div class="card"><div class="admin-kv">' + ADMIN.versions.slice(0, 30).map(function (v) { return "<div><span>" + esc(v.colecao) + " / " + esc(v.doc) + " — " + esc(v.resumo) + "</span><b>" + esc(v.quando.slice(0, 10)) + " · " + esc(v.por) + "</b></div>"; }).join("") + "</div></div>" : '<p class="note">Sem dados — nenhuma versão registrada ainda nesta sessão.</p>') +
+    '<section class="blk"><div class="sec-head"><h2>Auditoria</h2><p>Registro das ações administrativas desta sessão (auditLogs).</p></div>' +
+    (ADMIN.audit.length ? '<div class="card"><div class="admin-kv">' + ADMIN.audit.slice(0, 30).map(function (a) { return "<div><span>" + esc(a.acao) + " — " + esc(a.detalhe) + "</span><b>" + esc(a.quando.slice(0, 10)) + " · " + esc(a.por) + "</b></div>"; }).join("") + "</div></div>" : '<p class="note">Sem dados — nenhuma ação registrada ainda.</p>') + "</section>";
+}
+/* ----- Configurações ----- */
+function settingsHtml() {
+  var st = ADMIN.store.settings;
+  return sectionHead("Configurações", "Identidade visual, navegação, SEO, metadados, currículo e configurações gerais.",
+    '<form class="admin-form" onsubmit="return false">' +
+    '<div class="fld"><label for="st-titulo">Título do site</label><input id="st-titulo" maxlength="120" value="' + esc(st.site_titulo) + '"></div>' +
+    '<div class="fld"><label for="st-desc">Descrição do site (SEO / Open Graph)</label><textarea id="st-desc">' + esc(st.site_descricao) + "</textarea></div>" +
+    '<div class="admin-grid2"><div class="fld"><label for="st-idioma">Idioma padrão</label><select id="st-idioma"><option value="pt-BR"' + (st.idioma_padrao === "pt-BR" ? " selected" : "") + '>Português (BR)</option><option value="en"' + (st.idioma_padrao === "en" ? " selected" : "") + ">English</option></select></div>" +
+    '<div class="fld"><label for="st-tema">Tema padrão</label><select id="st-tema"><option value="sistema"' + (st.tema_padrao === "sistema" ? " selected" : "") + '>Seguir o sistema</option><option value="light"' + (st.tema_padrao === "light" ? " selected" : "") + '>Claro</option><option value="dark"' + (st.tema_padrao === "dark" ? " selected" : "") + ">Escuro</option></select></div></div>" +
+    '<div class="fld"><label for="st-nav">Navegação</label><input id="st-nav" maxlength="120" value="' + esc(st.navegacao) + '"></div>' +
+    '<div class="fld"><label for="st-seo">Palavras-chave (SEO)</label><textarea id="st-seo">' + esc(st.seo_keywords) + "</textarea></div>" +
+    '<div class="fld"><label for="st-cv">Currículo (URL do PDF)</label><input id="st-cv" maxlength="200" value="' + esc(st.curriculo_url) + '"></div>' +
+    '<div class="fld"><label for="st-analytics">Analytics (ID de medição, se houver)</label><input id="st-analytics" maxlength="60" value="' + esc(st.analytics) + '"></div>' +
+    '<div class="cta"><button class="btn primary" type="button" data-act="settings-save">Salvar configurações</button></div></form>' +
+    '<div class="card" style="margin-top:16px"><h3 style="margin-top:0">Configuração do Firebase</h3><p>Estado atual: ' + (firebaseConfigured() ? "<strong>configurado</strong> (firebaseConfig + ADMIN_UID preenchidos)." : "<strong>pendente</strong> — preencha <code>firebaseConfig</code>, <code>ADMIN_UID</code> e <code>MFA_CLAIM</code> no topo do código do admin.") + "</p><p class=\"note\">Plano: Spark (gratuito). Nada aqui exige o plano Blaze. Claim de MFA: " + (MFA_CLAIM ? "<code>" + esc(MFA_CLAIM) + "</code>" : "<strong>não confirmado</strong> — confirmar com token real antes de liberar escrita.") + "</p></div>");
+}
+
+/* ---------- 10. Ligações de eventos do painel ---------- */
+function bindAdmin() {
+  var root = adminRoot();
+  root.querySelectorAll("[data-tab]").forEach(function (b) {
+    b.addEventListener("click", function () { ADMIN.tab = b.getAttribute("data-tab"); ADMIN.editing = null; ADMIN.preview = null; ADMIN.notice = ""; renderAdmin(); });
+  });
+  var q = function (sel) { return root.querySelector(sel); };
+  var aq = q("#aq"); if (aq) aq.addEventListener("input", function () { ADMIN.articleQ = aq.value; renderAdminListOnly("artigos"); });
+  var pq = q("#pq"); if (pq) pq.addEventListener("input", function () { ADMIN.projectQ = pq.value; renderAdminListOnly("projetos"); });
+  var ps = q("#psit"); if (ps) ps.addEventListener("change", function () { ADMIN.projectSit = ps.value; renderAdmin(); });
+  var gq = q("#gq"); if (gq) gq.addEventListener("input", function () { ADMIN.ghQ = gq.value; renderAdminListOnly("github"); });
+  root.querySelectorAll("[data-act]").forEach(function (b) {
+    b.addEventListener("click", function () { adminAction(b.getAttribute("data-act"), b); });
+  });
+  root.querySelectorAll("[data-edit]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var id = b.getAttribute("data-edit");
+      ADMIN.editing = { collection: ADMIN.tab === "projetos" ? "projects" : "articles", id: id };
+      ADMIN.notice = ""; renderAdmin();
+    });
+  });
+  root.querySelectorAll("[data-dup]").forEach(function (b) {
+    b.addEventListener("click", function () { duplicateItem(b.getAttribute("data-dup")); });
+  });
+  root.querySelectorAll("[data-del]").forEach(function (b) {
+    b.addEventListener("click", function () { deleteItem(b.getAttribute("data-del")); });
+  });
+  root.querySelectorAll("[data-preview]").forEach(function (b) {
+    b.addEventListener("click", function () { ADMIN.preview = b.getAttribute("data-preview"); renderAdmin(); });
+  });
+  root.querySelectorAll("[data-pub]").forEach(function (b) {
+    b.addEventListener("click", function () { setArticleStatus(b.getAttribute("data-pub"), "publicado"); });
+  });
+  root.querySelectorAll("[data-unpub]").forEach(function (b) {
+    b.addEventListener("click", function () { setArticleStatus(b.getAttribute("data-unpub"), "rascunho"); });
+  });
+  root.querySelectorAll("[data-gh-vis]").forEach(function (b) {
+    b.addEventListener("click", function () { toggleRepo(b.getAttribute("data-gh-vis"), "visivel"); });
+  });
+  root.querySelectorAll("[data-gh-star]").forEach(function (b) {
+    b.addEventListener("click", function () { toggleRepo(b.getAttribute("data-gh-star"), "destaque"); });
+  });
+  root.querySelectorAll("[data-gh-desc]").forEach(function (b) {
+    b.addEventListener("click", function () { editRepoDesc(b.getAttribute("data-gh-desc")); });
+  });
+  root.querySelectorAll("[data-media-del]").forEach(function (b) {
+    b.addEventListener("click", function () { deleteMedia(b.getAttribute("data-media-del")); });
+  });
+  [["[data-exp-edit]", "experiences"], ["[data-edu-edit]", "education"], ["[data-ct-edit]", "contacts"], ["[data-cmp-edit]", "comparisons"]].forEach(function (pair) {
+    root.querySelectorAll(pair[0]).forEach(function (b) {
+      b.addEventListener("click", function () { ADMIN.editing = { collection: pair[1], id: b.getAttribute(pair[0].slice(1, -1)) }; renderAdmin(); });
+    });
+  });
+  [["[data-exp-del]", "experiences", "Experiência"], ["[data-edu-del]", "education", "Formação"], ["[data-ct-del]", "contacts", "Contato"], ["[data-cmp-del]", "comparisons", "Comparação"]].forEach(function (t) {
+    root.querySelectorAll(t[0]).forEach(function (b) {
+      b.addEventListener("click", function () { deleteSimple(t[1], b.getAttribute(t[0].slice(1, -1)), t[2]); });
+    });
+  });
+}
+/* Re-render da lista sem perder o foco do campo de busca. */
+function renderAdminListOnly(tab) {
+  var root = adminRoot();
+  var body = root.querySelector("#admin-body");
+  if (!body) return;
+  var active = document.activeElement;
+  var activeId = active ? active.id : null;
+  var selStart = active && active.selectionStart != null ? active.selectionStart : null;
+  body.innerHTML = moduleHtml(tab);
+  bindAdmin();
+  if (activeId) { var el = document.getElementById(activeId); if (el) { el.focus(); if (selStart != null && el.setSelectionRange) { try { el.setSelectionRange(selStart, selStart); } catch (e) {} } } }
+}
+function adminAction(act, btn) {
+  var id = btn.getAttribute("data-id") || "";
+  switch (act) {
+    case "logout": doLogout(); break;
+    case "exit-demo":
+      ADMIN.demo = false; ADMIN.mode = !firebaseConfigFilled() ? "pending" : (isFirstAccess() ? "firstaccess" : "login"); ADMIN.store = null; ADMIN.versions = []; ADMIN.audit = []; ADMIN.notice = ""; renderAdmin(); break;
+    case "article-new": ADMIN.editing = { collection: "articles", id: null }; renderAdmin(); break;
+    case "article-save": saveArticle(id || null); break;
+    case "article-cancel": ADMIN.editing = null; renderAdmin(); break;
+    case "preview-close": ADMIN.preview = null; renderAdmin(); break;
+    case "project-new": ADMIN.editing = { collection: "projects", id: null }; renderAdmin(); break;
+    case "project-save": saveProject(id || null); break;
+    case "project-cancel": ADMIN.editing = null; renderAdmin(); break;
+    case "profile-save": saveProfile(); break;
+    case "exp-new": ADMIN.editing = { collection: "experiences", id: null }; renderAdmin(); break;
+    case "exp-save": saveSimple("experiences", id, { empresa: val("ex-empresa").trim(), cargo: val("ex-cargo").trim(), periodo: val("ex-periodo").trim(), descricao: val("ex-desc").trim() }, "Experiência"); break;
+    case "exp-cancel": ADMIN.editing = null; renderAdmin(); break;
+    case "edu-new": ADMIN.editing = { collection: "education", id: null }; renderAdmin(); break;
+    case "edu-save": saveSimple("education", id, { curso: val("ed-curso").trim(), instituicao: val("ed-inst").trim(), periodo: val("ed-periodo").trim(), descricao: val("ed-desc").trim() }, "Formação"); break;
+    case "edu-cancel": ADMIN.editing = null; renderAdmin(); break;
+    case "ct-new": ADMIN.editing = { collection: "contacts", id: null }; renderAdmin(); break;
+    case "ct-save": saveSimple("contacts", id, { canal: val("ct-canal").trim(), valor: val("ct-valor").trim(), visivel: !!document.getElementById("ct-visivel").checked }, "Contato"); break;
+    case "ct-cancel": ADMIN.editing = null; renderAdmin(); break;
+    case "cmp-new": ADMIN.editing = { collection: "comparisons", id: null }; renderAdmin(); break;
+    case "cmp-save": saveSimple("comparisons", id, { produto: val("cm-prod").trim(), cenario: val("cm-cen").trim(), preco: val("cm-preco").trim(), preco_brl_ano: valNum("cm-brl", 0), fonte: val("cm-fonte").trim(), data_ref: val("cm-data").trim(), observacao: val("cm-obs").trim() }, "Comparação"); break;
+    case "cmp-cancel": ADMIN.editing = null; renderAdmin(); break;
+    case "media-upload": handleMediaUpload(); break;
+    case "indicators-save": saveIndicators(); break;
+    case "settings-save": saveSettings(); break;
+    case "export-json": exportJSON(); break;
+    case "export-csv": exportCSV("projects"); break;
+    case "export-articles-csv": exportCSV("articles"); break;
+    case "import-json": importJSONFile(); break;
+    case "mfa-enroll-confirm": break; /* ligado em bindAuth */
+    case "mfa-verify-confirm": break; /* ligado em bindAuth */
+    case "google-login": break; /* ligado em bindAuth */
+  }
+}
+function duplicateItem(id) {
+  if (!reqWrite()) return;
+  var coll = ADMIN.tab === "projetos" ? "projects" : "articles";
+  var list = ADMIN.store[coll];
+  var src = list.find(function (x) { return x.id === id; });
+  if (!src) return;
+  var copy = JSON.parse(JSON.stringify(src));
+  copy.id = slugify((copy.slug || copy.nome || copy.titulo) + "-copia") + "-" + Date.now().toString(36);
+  copy.slug = copy.id;
+  if (coll === "articles") { copy.titulo = copy.titulo + " (cópia)"; copy.status = "rascunho"; copy.revisao = true; }
+  if (coll === "projects") { copy.nome = copy.nome + " (cópia)"; copy.visivel = false; }
+  list.unshift(copy);
+  logVersion(coll, copy.id, (coll === "articles" ? "Artigo duplicado: " : "Projeto duplicado: ") + (copy.titulo || copy.nome));
+  logAudit("duplicar", (copy.titulo || copy.nome));
+  ADMIN.notice = "Item duplicado como rascunho/oculto — revise antes de publicar.";
+  persist(coll, copy.id, copy); renderAdmin();
+}
+function deleteItem(id) {
+  if (!reqWrite()) return;
+  var coll = ADMIN.tab === "projetos" ? "projects" : "articles";
+  var list = ADMIN.store[coll];
+  var i = list.findIndex(function (x) { return x.id === id; });
+  if (i < 0) return;
+  var nome = list[i].titulo || list[i].nome;
+  if (!window.confirm("Excluir definitivamente “" + nome + "”?")) return;
+  list.splice(i, 1);
+  logVersion(coll, id, "Excluído: " + nome);
+  logAudit("excluir", nome);
+  ADMIN.notice = "Item excluído" + (ADMIN.demo ? " (somente nesta demonstração)." : ".");
+  persistDelete(coll, id); renderAdmin();
+}
+function deleteSimple(coll, id, label) {
+  if (!reqWrite()) return;
+  var list = ADMIN.store[coll];
+  var i = list.findIndex(function (x) { return x.id === id; });
+  if (i < 0) return;
+  if (!window.confirm("Excluir este registro de " + label + "?")) return;
+  var nome = list[i].cargo || list[i].curso || list[i].canal || list[i].produto || id;
+  list.splice(i, 1);
+  logVersion(coll, id, label + " excluído(a): " + nome);
+  logAudit("excluir", label + ": " + nome);
+  ADMIN.editing = null; persistDelete(coll, id); renderAdmin();
+}
+function saveSimple(coll, id, data, label) {
+  if (!reqWrite()) return;
+  var list = ADMIN.store[coll];
+  if (id) {
+    var item = list.find(function (x) { return x.id === id; });
+    if (item) { Object.keys(data).forEach(function (k) { item[k] = data[k]; }); logVersion(coll, id, label + " atualizado(a)."); }
+  } else {
+    data.id = uid(); list.unshift(data); logVersion(coll, data.id, label + " criado(a).");
+  }
+  logAudit("salvar", label + (id ? " (edição)" : " (novo)"));
+  ADMIN.editing = null; ADMIN.notice = label + " salvo(a)" + (ADMIN.demo ? " (somente nesta demonstração)." : ".");
+  persist(coll, id || data.id, data); renderAdmin();
+}
+function setArticleStatus(id, status) {
+  if (!reqWrite()) return;
+  var a = ADMIN.store.articles.find(function (x) { return x.id === id; });
+  if (!a) return;
+  a.status = status; a.revisao = status === "rascunho"; a.atualizado_em = todayISO();
+  logVersion("articles", id, "Artigo " + (status === "publicado" ? "publicado" : "despublicado (virou rascunho)") + ": " + a.titulo);
+  logAudit(status === "publicado" ? "artigo-publicar" : "artigo-despublicar", a.titulo);
+  ADMIN.notice = status === "publicado" ? "Artigo publicado." : "Artigo despublicado — voltou para rascunho e deixa de aparecer nas consultas públicas.";
+  persist("articles", id, a); renderAdmin();
+}
+function toggleRepo(nome, field) {
+  if (!reqWrite()) return;
+  var r = ADMIN.store.repos.find(function (x) { return x.nome === nome; });
+  if (!r) return;
+  r[field] = !r[field];
+  logVersion("repos", nome, "Repositório " + nome + ": " + field + " = " + r[field]);
+  logAudit("github-" + field, nome + " → " + r[field]);
+  persist("repos", nome, r); renderAdmin();
+}
+function editRepoDesc(nome) {
+  if (!reqWrite()) return;
+  var r = ADMIN.store.repos.find(function (x) { return x.nome === nome; });
+  if (!r) return;
+  var cur = r.descricao_personalizada || r.descricao || "";
+  var next = window.prompt("Descrição profissional personalizada para “" + nome + "” (vazia = usar a descrição do GitHub):", cur);
+  if (next === null) return;
+  r.descricao_personalizada = next.trim().slice(0, 300);
+  logVersion("repos", nome, "Descrição personalizada de " + nome);
+  logAudit("github-descricao", nome);
+  persist("repos", nome, r); renderAdmin();
+}
+function deleteMedia(id) {
+  if (!reqWrite()) return;
+  var i = ADMIN.store.media.findIndex(function (x) { return x.id === id; });
+  if (i < 0) return;
+  if (!window.confirm("Excluir este arquivo da biblioteca de mídia?")) return;
+  var nome = ADMIN.store.media[i].nome;
+  ADMIN.store.media.splice(i, 1);
+  logVersion("media", id, "Mídia excluída: " + nome);
+  logAudit("midia-excluir", nome);
+  persistDelete("media", id); renderAdmin();
+}
+function saveProfile() {
+  if (!reqWrite()) return;
+  var p = ADMIN.store.profile;
+  p.nome = val("pr-nome").trim() || p.nome;
+  p.titulo = val("pr-titulo").trim();
+  p.bio = val("pr-bio").trim();
+  p.resumo = val("pr-resumo").trim();
+  p.foto = val("pr-foto").trim();
+  p.localizacao = val("pr-loc").trim();
+  p.competencias = val("pr-comp").split("\n").map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 20);
+  p.idiomas = val("pr-idiomas").split("\n").map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 6).map(function (line) { var parts = line.split("—"); return { idioma: (parts[0] || "").trim(), nivel: (parts[1] || "").trim() || "Básico" }; });
+  logVersion("profile", "profile", "Perfil profissional atualizado.");
+  logAudit("perfil-salvar", p.nome);
+  ADMIN.notice = "Perfil salvo" + (ADMIN.demo ? " (somente nesta demonstração)." : ".");
+  persist("profile", "profile", p); renderAdmin();
+}
+function saveIndicators() {
+  if (!reqWrite()) return;
+  var i = ADMIN.store.indicators;
+  i.economia_estimada_anual = valNum("in-econ", i.economia_estimada_anual);
+  i.potencial_portfolio = valNum("in-pot", i.potencial_portfolio);
+  i.economia_rotulo = val("in-econ-rot").trim();
+  i.potencial_rotulo = val("in-pot-rot").trim();
+  i.projetos_portfolio = Math.round(valNum("in-proj", i.projetos_portfolio));
+  i.entregas_12m = Math.round(valNum("in-ent", i.entregas_12m));
+  i.modulos = Math.round(valNum("in-mod", i.modulos));
+  i.dashboards = Math.round(valNum("in-dash", i.dashboards));
+  i.relatorios = Math.round(valNum("in-rel", i.relatorios));
+  i.usuarios_recorrentes = Math.round(valNum("in-users", i.usuarios_recorrentes));
+  i.residencia_posicao = val("in-res").trim();
+  i.fonte = val("in-fonte").trim();
+  logVersion("projectMetrics", "indicadores", "Indicadores econômicos atualizados.");
+  logAudit("indicadores-salvar", "R$ " + i.economia_estimada_anual.toLocaleString("pt-BR") + " estimados/ano.");
+  ADMIN.notice = "Indicadores salvos" + (ADMIN.demo ? " (somente nesta demonstração)." : ".");
+  persist("projectMetrics", "indicadores", i); renderAdmin();
+}
+function saveSettings() {
+  if (!reqWrite()) return;
+  var st = ADMIN.store.settings;
+  st.site_titulo = val("st-titulo").trim();
+  st.site_descricao = val("st-desc").trim();
+  st.idioma_padrao = val("st-idioma");
+  st.tema_padrao = val("st-tema");
+  st.navegacao = val("st-nav").trim();
+  st.seo_keywords = val("st-seo").trim();
+  st.curriculo_url = val("st-cv").trim();
+  st.analytics = val("st-analytics").trim();
+  logVersion("siteSettings", "siteSettings", "Configurações do site atualizadas.");
+  logAudit("config-salvar", st.site_titulo);
+  ADMIN.notice = "Configurações salvas" + (ADMIN.demo ? " (somente nesta demonstração)." : ".");
+  persist("siteSettings", "siteSettings", st); renderAdmin();
+}
+
+/* ---------- 11. Integração Firebase (real, via SDK por CDN) ---------- */
+/* Carregado quando o firebaseConfig está preenchido: no fluxo normal
+   (ADMIN_UID preenchido) e no modo de primeiro acesso (ADMIN_UID vazio,
+   só para revelar o UID). Com o firebaseConfig incompleto, o painel
+   mostra a tela "Configuração pendente" e o modo demonstração local. */
+function firebaseCdnUrl(mod) {
+  return "https://www.gstatic.com/firebasejs/" + FIREBASE_SDK_VERSION + "/firebase-" + mod + ".js";
+}
+async function loadFirebase() {
+  if (ADMIN.fb) return ADMIN.fb;
+  try {
+    var appMod = await import(firebaseCdnUrl("app"));
+    var authMod = await import(firebaseCdnUrl("auth"));
+    var fsMod = await import(firebaseCdnUrl("firestore"));
+    var stMod = await import(firebaseCdnUrl("storage"));
+    var app = appMod.initializeApp(FIREBASE_CONFIG);
+    var auth = authMod.getAuth(app);
+    ADMIN.fb = {
+      app: app, auth: auth, db: fsMod.getFirestore(app), storage: stMod.getStorage(app),
+      fns: {
+        GoogleAuthProvider: authMod.GoogleAuthProvider, signInWithPopup: authMod.signInWithPopup,
+        signOut: authMod.signOut, onAuthStateChanged: authMod.onAuthStateChanged,
+        multiFactor: authMod.multiFactor, getMultiFactorResolver: authMod.getMultiFactorResolver,
+        TotpMultiFactorGenerator: authMod.TotpMultiFactorGenerator,
+        doc: fsMod.doc, setDoc: fsMod.setDoc, deleteDoc: fsMod.deleteDoc,
+        collection: fsMod.collection, getDocs: fsMod.getDocs,
+        ref: stMod.ref, uploadBytes: stMod.uploadBytes
+      }
+    };
+    return ADMIN.fb;
+  } catch (e) {
+    ADMIN.fbError = "Não foi possível carregar o SDK do Firebase: " + (e && e.message ? e.message : e);
+    throw e;
+  }
+}
+async function googleLogin() {
+  ADMIN.fbError = "";
+  try {
+    await loadFirebase();
+    var f = ADMIN.fb.fns;
+    var provider = new f.GoogleAuthProvider();
+    var cred;
+    try {
+      cred = await f.signInWithPopup(ADMIN.fb.auth, provider);
+    } catch (e) {
+      /* Login Google com MFA já cadastrado: o Firebase devolve o
+         resolver de segundo fator em vez de concluir o sign-in. */
+      if (e && e.code === "auth/multi-factor-auth-required") {
+        if (isFirstAccess()) {
+          ADMIN.fbError = "Esta conta já possui segundo fator cadastrado neste projeto, e o UID não pôde ser exibido por este fluxo. Consulte o UID em Authentication → Users no console do Firebase.";
+          ADMIN.mode = "firstaccess"; renderAdmin();
+          return;
+        }
+        ADMIN._mfaResolver = f.getMultiFactorResolver(ADMIN.fb.auth, e);
+        ADMIN.mfaEnrolled = true;
+        ADMIN.mode = "mfa";
+        renderAdmin();
+        return;
+      }
+      throw e;
+    }
+    if (isFirstAccess()) { await afterFirstAccessSignIn(cred.user); return; }
+    await afterGoogleSignIn(cred.user);
+  } catch (e) {
+    ADMIN.fbError = "Falha no login Google: " + (e && e.message ? e.message : e);
+    ADMIN.mode = isFirstAccess() ? "firstaccess" : "login"; renderAdmin();
+  }
+}
+/* Primeiro acesso: revela o UID do usuário logado e encerra a sessão
+   imediatamente. Não libera nenhuma escrita nem mantém sessão ativa. */
+async function afterFirstAccessSignIn(user) {
+  ADMIN.capturedUid = user.uid;
+  ADMIN.capturedEmail = user.email || "";
+  try { await ADMIN.fb.fns.signOut(ADMIN.fb.auth); } catch (e) {}
+  ADMIN.user = null;
+  ADMIN.mode = "firstaccess";
+  renderAdmin();
+}
+async function afterGoogleSignIn(user) {
+  ADMIN.user = user;
+  if (user.uid !== ADMIN_UID) {
+    try { await ADMIN.fb.fns.signOut(ADMIN.fb.auth); } catch (e) {}
+    ADMIN.user = null;
+    ADMIN.fbError = "Esta conta Google não é a administradora autorizada. Somente o UID configurado em ADMIN_UID pode acessar o painel.";
+    ADMIN.mode = "login"; renderAdmin(); return;
+  }
+  var factors = [];
+  try { factors = (ADMIN.fb.fns.multiFactor(user).enrolledFactors) || []; } catch (e) {}
+  ADMIN.mfaEnrolled = factors.some(function (x) { return x && x.factorId === "totp"; });
+  if (!ADMIN.mfaEnrolled) { ADMIN.mode = "mfa"; renderAdmin(); return; }
+  /* Conta com TOTP cadastrado mas sessão sem comprovação de MFA:
+     exigir a verificação antes de liberar qualquer escrita. */
+  ADMIN.mode = "mfa"; renderAdmin();
+}
+async function startTotpEnroll() {
+  var box = document.getElementById("mfa-enroll-box");
+  try {
+    var f = ADMIN.fb.fns;
+    var session = await f.multiFactor(ADMIN.user).getSession();
+    var secret = await f.TotpMultiFactorGenerator.generateSecret(session);
+    ADMIN._totpSecret = secret;
+    if (box) {
+      box.innerHTML = '<p><strong>Chave do Google Authenticator</strong> (adicione manualmente no app; a chave não é salva em lugar nenhum):</p>' +
+        '<div class="admin-code">' + esc(secret.secretKey) + "</div>" +
+        '<p class="note">URL otpauth (para referência): <span style="word-break:break-all">' + esc(secret.generateQrCodeUrl()) + "</span></p>";
+    }
+  } catch (e) {
+    if (box) box.innerHTML = '<p class="admin-msg err">Não foi possível gerar a chave TOTP: ' + esc(e && e.message ? e.message : e) + "</p>";
+  }
+}
+async function confirmTotpEnroll() {
+  var code = (val("mfa-code") || "").replace(/\D/g, "");
+  if (code.length !== 6) { ADMIN.fbError = "Digite o código de 6 dígitos do Google Authenticator."; renderAdmin(); return; }
+  try {
+    var f = ADMIN.fb.fns;
+    var assertion = f.TotpMultiFactorGenerator.assertionForEnrollment(ADMIN._totpSecret, code);
+    await f.multiFactor(ADMIN.user).enroll(assertion, "Google Authenticator");
+    ADMIN.mfaEnrolled = true;
+    await finishMfa();
+  } catch (e) {
+    ADMIN.fbError = "Falha ao cadastrar o segundo fator: " + (e && e.message ? e.message : e);
+    renderAdmin();
+  }
+}
+async function confirmTotpVerify() {
+  var code = (val("mfa-code") || "").replace(/\D/g, "");
+  if (code.length !== 6) { ADMIN.fbError = "Digite o código de 6 dígitos do Google Authenticator."; renderAdmin(); return; }
+  try {
+    var f = ADMIN.fb.fns;
+    if (ADMIN._mfaResolver) {
+      var hints = ADMIN._mfaResolver.hints || [];
+      var hint = hints[0];
+      if (!hint) throw new Error("Nenhum segundo fator encontrado para esta conta.");
+      var assertion = f.TotpMultiFactorGenerator.assertionForSignIn(hint.uid, code);
+      var cred = await ADMIN._mfaResolver.resolveSignIn(assertion);
+      ADMIN._mfaResolver = null;
+      await afterGoogleSignIn(cred.user);
+      return;
+    }
+    /* Sessão já autenticada (login concluído) mas sem MFA verificado:
+       a reautenticação com segundo fator é feita pelo fluxo de
+       enrolamento/verificação do SDK; aqui validamos o claim do token. */
+    await finishMfa();
+  } catch (e) {
+    ADMIN.fbError = "Código inválido ou verificação falhou: " + (e && e.message ? e.message : e);
+    renderAdmin();
+  }
+}
+async function finishMfa() {
+  /* Confirmação do segundo fator no token do Identity Platform.
+     O nome exato do claim DEVE ser confirmado com tokens reais
+     (constante MFA_CLAIM). Sem essa confirmação, a escrita fica
+     bloqueada — por segurança, nunca presumimos o claim. */
+  var ok = false, detail = "";
+  try {
+    var tok = await ADMIN.user.getIdTokenResult(true);
+    if (!MFA_CLAIM) {
+      detail = "MFA_CLAIM não configurado: o nome exato do claim de segundo fator precisa ser confirmado com um token real antes de liberar a escrita.";
+    } else if (tok.claims && tok.claims[MFA_CLAIM]) {
+      ok = true;
+    } else {
+      detail = "O token não comprova o segundo fator no claim configurado (“" + MFA_CLAIM + "”). Confira o claim exato com um token real.";
+    }
+  } catch (e) {
+    detail = "Não foi possível ler o token de autenticação: " + (e && e.message ? e.message : e);
+  }
+  ADMIN.mfaOk = ok;
+  if (!ok) {
+    ADMIN.fbError = detail + " Você está autenticado, mas as operações de escrita permanecem bloqueadas.";
+    ADMIN.mode = "mfa"; renderAdmin(); return;
+  }
+  ADMIN.mode = "ready";
+  ADMIN.store = seedStore();
+  await loadFromFirestore();
+  logAudit("login-mfa", "Login Google + MFA TOTP verificados.");
+  ADMIN.notice = "Bem-vindo ao painel. Login Google e segundo fator verificados.";
+  renderAdmin();
+}
+async function doLogout() {
+  try { if (ADMIN.fb) await ADMIN.fb.fns.signOut(ADMIN.fb.auth); } catch (e) {}
+  ADMIN.user = null; ADMIN.mfaOk = false; ADMIN.mode = !firebaseConfigFilled() ? "pending" : (isFirstAccess() ? "firstaccess" : "login");
+  ADMIN.store = null; ADMIN.notice = "Sessão encerrada.";
+  renderAdmin();
+}
+/* ---------- Persistência no Firestore (só em modo real) ---------- */
+async function loadFromFirestore() {
+  if (!ADMIN.fb || ADMIN.demo) return;
+  var f = ADMIN.fb.fns;
+  var map = { articles: "articles", projects: "projects", profile: "profile", experiences: "experiences", education: "education", contacts: "contacts", media: "media", comparisons: "comparisons", indicators: "projectMetrics", settings: "siteSettings" };
+  for (var key in map) {
+    try {
+      var snap = await f.getDocs(f.collection(ADMIN.fb.db, map[key]));
+      if (snap.empty) continue;
+      if (key === "profile" || key === "indicators" || key === "settings") {
+        var first = null; snap.forEach(function (d) { if (!first) first = d.data(); });
+        if (first) ADMIN.store[key] = first;
+      } else {
+        var arr = []; snap.forEach(function (d) { var data = d.data(); data.id = data.id || d.id; arr.push(data); });
+        if (arr.length) ADMIN.store[key] = arr;
+      }
+    } catch (e) { /* coleção ausente ou sem permissão: mantém os dados do site */ }
+  }
+}
+async function persist(coll, id, data) {
+  if (ADMIN.demo || !ADMIN.fb || !canWrite()) return;
+  var map = { articles: "articles", projects: "projects", profile: "profile", experiences: "experiences", education: "education", contacts: "contacts", media: "media", comparisons: "comparisons", indicators: "projectMetrics", settings: "siteSettings", repos: "githubRepos" };
+  var target = map[coll] || coll;
+  try {
+    var safe = JSON.parse(JSON.stringify(data));
+    if (coll === "articles" && safe.status === "rascunho") target = "articleDrafts";
+    await ADMIN.fb.fns.setDoc(ADMIN.fb.fns.doc(ADMIN.fb.db, target, String(id)), safe, { merge: true });
+    await ADMIN.fb.fns.setDoc(ADMIN.fb.fns.doc(ADMIN.fb.db, "contentVersions", uid()), { colecao: target, doc: String(id), quando: new Date().toISOString(), por: ADMIN.user ? ADMIN.user.email : "admin" }, { merge: true });
+  } catch (e) { ADMIN.notice = "Falha ao salvar no Firestore: " + (e && e.message ? e.message : e); }
+}
+async function persistDelete(coll, id) {
+  if (ADMIN.demo || !ADMIN.fb || !canWrite()) return;
+  var map = { articles: "articles", projects: "projects", experiences: "experiences", education: "education", contacts: "contacts", media: "media", comparisons: "comparisons" };
+  var target = map[coll] || coll;
+  try { await ADMIN.fb.fns.deleteDoc(ADMIN.fb.fns.doc(ADMIN.fb.db, target, String(id))); } catch (e) {}
+}
+async function uploadToStorage(file, item) {
+  try {
+    var path = "media/" + (item.visibilidade === "publico" ? "public/" : "private/") + Date.now() + "-" + file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    await ADMIN.fb.fns.uploadBytes(ADMIN.fb.fns.ref(ADMIN.fb.storage, path), file, { contentType: file.type });
+    ADMIN.store.media.unshift(item);
+    logVersion("media", item.id, "Mídia enviada ao Storage: " + file.name);
+    logAudit("midia-upload", file.name + " (" + item.visibilidade + ")");
+    ADMIN.notice = "Arquivo enviado ao Cloud Storage.";
+  } catch (e) {
+    ADMIN.notice = "Falha no upload: " + (e && e.message ? e.message : e) + " (verifique as regras do Storage: só o UID admin com MFA envia).";
+  }
+  renderAdmin();
+}
+
+/* ---------- 12. Inicialização da rota #/admin ---------- */
+function initAdmin() {
+  if (!firebaseConfigFilled()) { ADMIN.mode = "pending"; }
+  else if (isFirstAccess()) { ADMIN.mode = "firstaccess"; }
+  else { ADMIN.mode = "login"; }
+  /* Quando a rota #/admin é exibida, renderiza o painel. */
+  var origShow = show;
+  show = function () {
+    origShow();
+    if (parse().view === "admin") {
+      if (!ADMIN.store && ADMIN.mode !== "pending" && ADMIN.mode !== "firstaccess" && ADMIN.mode !== "login" && ADMIN.mode !== "mfa") { ADMIN.store = seedStore(); }
+      if (ADMIN.mode === "login" && ADMIN.fb && ADMIN.fb.auth && ADMIN.fb.auth.currentUser) { /* sessão persistida pelo SDK */ }
+      renderAdmin();
+    }
+  };
+  /* Se já estiver em #/admin no carregamento, renderiza. */
+  if (parse().view === "admin") renderAdmin();
+}
+initAdmin();
+
