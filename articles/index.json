@@ -1,0 +1,64 @@
+{
+  "format": "jr-articles-v1",
+  "active": false,
+  "revision": "bootstrap-1",
+  "items": [
+    {
+      "id": "soyvision-ia-classificar-graos",
+      "slug": "soyvision-ia-classificar-graos",
+      "titulo": "SoyVision: IA para classificar grãos no escopo de 14 unidades",
+      "subtitulo": "O problema, o pipeline com YOLO e CVAT e o que a implantação ensinou sobre dataset.",
+      "resumo": "O problema, o pipeline com YOLO e CVAT e o que a implantação ensinou sobre dataset.",
+      "categoria": "Visão Computacional",
+      "tags": [
+        "IA · Caso real"
+      ],
+      "leitura_min": 4,
+      "capa": "",
+      "capa_alt": "",
+      "seo_titulo": "",
+      "seo_descricao": "",
+      "publicado_em": "",
+      "atualizado_em": "2026-12-08",
+      "file": "soyvision-ia-classificar-graos.html"
+    },
+    {
+      "id": "coopersoft-do-zero-576-usuarios",
+      "slug": "coopersoft-do-zero-576-usuarios",
+      "titulo": "CooperSoft: do zero a 576 usuários, módulo a módulo",
+      "subtitulo": "Por que construir dentro de casa fez sentido — o Jira é só um módulo — e o preço de manter isso vivo por anos.",
+      "resumo": "Por que construir dentro de casa fez sentido — o Jira é só um módulo — e o preço de manter isso vivo por anos.",
+      "categoria": "Engenharia de Software",
+      "tags": [
+        "Produto · Arquitetura"
+      ],
+      "leitura_min": 5,
+      "capa": "",
+      "capa_alt": "",
+      "seo_titulo": "",
+      "seo_descricao": "",
+      "publicado_em": "",
+      "atualizado_em": "2026-12-08",
+      "file": "coopersoft-do-zero-576-usuarios.html"
+    },
+    {
+      "id": "selecao-adaptativa-de-instancias",
+      "slug": "selecao-adaptativa-de-instancias",
+      "titulo": "Nem toda anotação vale o mesmo: seleção adaptativa de instâncias",
+      "subtitulo": "A ideia central da minha pesquisa, explicada sem jargão desnecessário.",
+      "resumo": "A ideia central da minha pesquisa, explicada sem jargão desnecessário.",
+      "categoria": "Pesquisa Científica",
+      "tags": [
+        "Pesquisa"
+      ],
+      "leitura_min": 4,
+      "capa": "",
+      "capa_alt": "",
+      "seo_titulo": "",
+      "seo_descricao": "",
+      "publicado_em": "",
+      "atualizado_em": "2026-12-08",
+      "file": "selecao-adaptativa-de-instancias.html"
+    }
+  ]
+}

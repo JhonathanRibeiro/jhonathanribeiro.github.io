@@ -356,6 +356,7 @@ function actionBtns(id, extra) {
 }
 /* ----- Artigos ----- */
 function articlesHtml() {
+  if(!ADMIN.gitEditorialReady)return sectionHead("Artigos","Não foi possível carregar o catálogo editorial: "+(ADMIN.editorialError||"recarregue o painel."),'<a class="btn" href="/#/admin">Voltar ao painel</a>');
   var s = ADMIN.store;
   if (ADMIN.editing && ADMIN.editing.collection === "articles") return articleFormHtml(ADMIN.editing.id);
   if (ADMIN.preview) {
@@ -396,13 +397,8 @@ async function saveArticle(id){
  if(status==="publicado"&&!confirm("Publicar as alterações deste artigo no site público?"))return;
  if(window.paQuill&&!ADMIN.editorBodyDirty&&old.conteudo_html)rich=sanitizeArticleHtml(old.conteudo_html);plain=articlePlainText(rich);
  var data={...old,id:id||slug,titulo:title,slug,subtitulo:val("af-sub").trim(),categoria:val("af-cat").trim()||"Engenharia de Software",tags:val("af-tags").split(",").map(x=>x.trim()).filter(Boolean).slice(0,12),status,resumo:val("af-resumo").trim(),conteudo:plain,conteudo_html:rich,formato:"html",capa:cover,capa_alt:val("af-alt").trim(),seo_titulo:val("af-seo-title").trim(),seo_descricao:val("af-seo-desc").trim(),publicado_em:val("af-date")||(status==="publicado"?(old.publicado_em||todayISO()):(old.publicado_em||"")),leitura_min:Math.max(1,Math.min(120,valNum("af-mins",0)||Math.ceil(plain.trim().split(/\s+/).length/220))),autor:"Jhonathan Ribeiro",atualizado_em:todayISO(),revisao:status==="rascunho"};
- if(new TextEncoder().encode(JSON.stringify(data)).length>180000)return error("Artigo muito grande. Utilize URLs para imagens.");
- var before=jsonCopy(ADMIN.store),idx=ADMIN.store.articles.findIndex(x=>x.id===id);
- if(idx>=0)ADMIN.store.articles[idx]=data;else ADMIN.store.articles.unshift(data);
- logVersion("articles",data.id,(id?"Artigo atualizado: ":"Artigo criado: ")+title);logAudit("artigo-salvar",title);
- ADMIN.editorDirty=false;ADMIN.editing=null;
- await persist("articles",data.id,data);
- if(ADMIN.notice&&ADMIN.notice.startsWith("Não foi possível salvar")){ADMIN.store=before;ADMIN.editing={collection:"articles",id:id||null};ADMIN.recoverArticle=data;renderAdmin();}
+ if(window.paQuill&&!ADMIN.editorBodyDirty&&(old.conteudo_html||old.conteudo)){data.conteudo_html=articleBody(old);data.conteudo=articlePlainText(data.conteudo_html);}
+ try{await saveGitEditorial(data,old);}catch(e){error(e.message||String(e));}
 }
 /* ----- Projetos ----- */
 function projectsHtml() {
@@ -648,8 +644,8 @@ function importJSONFile() {
     try {
       var data = JSON.parse(reader.result);
       var content = data.conteudo || data;
-      var imported = 0, ignored = 0;
-      ["articles", "projects", "profile", "experiences", "education", "contacts", "indicators", "comparisons", "settings"].forEach(function (k) {
+      var imported = 0, ignored = 0;if(content.articles!==undefined)alert("Artigos não são alterados pela importação geral. Use Importar rascunhos na tela Artigos.");
+      ["projects", "profile", "experiences", "education", "contacts", "indicators", "comparisons", "settings"].forEach(function (k) {
         if (content[k] !== undefined) { ADMIN.store[k] = content[k]; imported++; } else { ignored++; }
       });
       logVersion("backup", "import-" + todayISO(), "Importação de backup JSON (" + imported + " coleções aplicadas).");
@@ -775,7 +771,9 @@ function adminAction(act, btn) {
     case "cms-save": saveCmsPage(); break;
     case "cms-nav-save": saveCmsNavigation(); break;
     case "analytics-save": saveAnalyticsConfig(); break;
-    case "articles-migrate": migrateArticleStorage(); break;
+    case "articles-migrate": prepareInitialGitPublication(); break;
+    case "articles-export-drafts": exportEditorialDrafts(); break;
+    case "articles-import-drafts": importEditorialDrafts(); break;
     case "media-url-save": saveMediaUrl(); break;
     case "exp-new": ADMIN.editing = { collection: "experiences", id: null }; renderAdmin(); break;
     case "exp-save": saveSimple("experiences", id, { empresa: val("ex-empresa").trim(), cargo: val("ex-cargo").trim(), periodo: val("ex-periodo").trim(), descricao: val("ex-desc").trim() }, "Experiência"); break;
@@ -803,6 +801,7 @@ function adminAction(act, btn) {
 }
 function duplicateItem(id) {
   if (!reqWrite()) return;
+  if(ADMIN.tab==="artigos"){duplicateGitEditorial(id);return;}
   var coll = ADMIN.tab === "projetos" ? "projects" : "articles";
   var list = ADMIN.store[coll];
   var src = list.find(function (x) { return x.id === id; });
@@ -820,6 +819,7 @@ function duplicateItem(id) {
 }
 function deleteItem(id) {
   if (!reqWrite()) return;
+  if(ADMIN.tab==="artigos"){deleteGitEditorial(id);return;}
   var coll = ADMIN.tab === "projetos" ? "projects" : "articles";
   var list = ADMIN.store[coll];
   var i = list.findIndex(function (x) { return x.id === id; });
@@ -857,16 +857,7 @@ function saveSimple(coll, id, data, label) {
   ADMIN.editing = null; ADMIN.notice = label + " salvo(a)" + (ADMIN.demo ? " (somente nesta demonstração)." : ".");
   persist(coll, id || data.id, data); renderAdmin();
 }
-function setArticleStatus(id, status) {
-  if (!reqWrite()) return;
-  var a = ADMIN.store.articles.find(function (x) { return x.id === id; });
-  if (!a) return;
-  if(status==="publicado"&&!articlePlainText(articleBody(a)).trim()){ADMIN.notice="Edite o artigo e preencha o conteúdo antes de publicar.";renderAdmin();return;} if(!confirm(status==="publicado"?"Publicar este artigo no site?":"Despublicar este artigo?"))return; if(status==="publicado"&&!a.publicado_em)a.publicado_em=todayISO(); a.status = status; a.revisao = status === "rascunho"; a.atualizado_em = todayISO();
-  logVersion("articles", id, "Artigo " + (status === "publicado" ? "publicado" : "despublicado (virou rascunho)") + ": " + a.titulo);
-  logAudit(status === "publicado" ? "artigo-publicar" : "artigo-despublicar", a.titulo);
-  ADMIN.notice = status === "publicado" ? "Artigo publicado." : "Artigo despublicado — voltou para rascunho e deixa de aparecer nas consultas públicas.";
-  persist("articles", id, a); renderAdmin();
-}
+function setArticleStatus(id,status){if(!reqWrite())return;changeGitEditorialStatus(id,status);}
 function toggleRepo(nome, field) {
   if (!reqWrite()) return;
   var r = ADMIN.store.repos.find(function (x) { return x.nome === nome; });
@@ -1143,7 +1134,7 @@ async function finishMfa() {
 async function doLogout() {
   try { if (ADMIN.fb) await ADMIN.fb.fns.signOut(ADMIN.fb.auth); } catch (e) {}
   if(typeof PA_GA_TOKEN!=="undefined"){PA_GA_TOKEN="";PA_GA_EXP=0;} ADMIN._mfaResolver=null; ADMIN._totpSecret=null; ADMIN.user = null; ADMIN.mfaOk = false; ADMIN.mode = !firebaseConfigFilled() ? "pending" : (isFirstAccess() ? "firstaccess" : "login");
-  ADMIN.store = null; ADMIN.notice = "Sessão encerrada.";
+  ADMIN.store = null; ADMIN.gitEditorialReady=false;ADMIN.gitManifest=null;ADMIN.gitPublished=[];ADMIN.gitDraftState=null;ADMIN.notice = "Sessão encerrada.";
   renderAdmin();
 }
 /* ---------- Persistência no Firestore (só em modo real) ---------- */
@@ -1156,7 +1147,7 @@ function publicProjection(key,value){
   if(key==="repos")return value.filter(x=>x.visivel!==false).map(x=>({nome:x.nome,url:x.url,categoria:x.categoria,tipo:x.tipo,linguagem:x.linguagem,stars:x.stars,forks:x.forks,descricao:x.descricao,descricao_personalizada:x.descricao_personalizada,finalidade:x.finalidade,destaque:x.destaque}));
   if(key==="contacts")return value.filter(x=>x.visivel===true);
   if(key==="media")return value.filter(x=>x.visibilidade==="publico").map(x=>({id:x.id,nome:x.nome,tipo:x.tipo,alt:x.alt,path:x.path||"",url:x.url||""}));
-  if(key==="settings")return {site_titulo:value.site_titulo,site_descricao:value.site_descricao,curriculo_url:value.curriculo_url,idioma_padrao:value.idioma_padrao,tema_padrao:value.tema_padrao,pages:value.pages||{},navigation:value.navigation||null,analytics:/^G-[A-Z0-9]+$/.test(value.analytics||"")?value.analytics:""};
+  if(key==="settings")return {site_titulo:value.site_titulo,site_descricao:value.site_descricao,curriculo_url:value.curriculo_url,idioma_padrao:value.idioma_padrao,tema_padrao:value.tema_padrao,pages:Object.fromEntries(Object.entries(value.pages||{}).map(([id,p])=>[id,{...p,blocks:(p.blocks||[]).filter(b=>b.visible!==false)}])),navigation:value.navigation||null,analytics:/^G-[A-Z0-9]+$/.test(value.analytics||"")?value.analytics:""};
   return value;
 }
 function jsonCopy(v){return JSON.parse(JSON.stringify(v));}
@@ -1166,12 +1157,14 @@ async function loadFromFirestore(){
   snaps.forEach((snap,i)=>{if(snap.exists())ADMIN.store[CONTENT_KEYS[i]]=snap.data().value;});
   ADMIN.articlesV2=isArticleIndex(ADMIN.store.articles);if(ADMIN.articlesV2){var manifest=ADMIN.store.articles;ADMIN.store.articles=await readPrivateArticleItems(manifest,f,ADMIN.fb.db);}
   ADMIN.articleMigration=false;
-  ADMIN.initialized=snaps.every(s=>s.exists());ADMIN.committed=jsonCopy(ADMIN.store);
+  ADMIN.initialized=snaps.every((s,i)=>CONTENT_KEYS[i]==="articles"||s.exists());
+  try{await loadGitEditorial(ADMIN.store.articles);}catch(e){ADMIN.gitEditorialReady=false;ADMIN.editorialError=e.message||String(e);}
+  ADMIN.committed=jsonCopy(ADMIN.store);
 }
 async function persist(coll,id,data){
   if(!canWrite())return;
   var key=coll==="projectMetrics"?"indicators":coll==="siteSettings"?"settings":coll;
-  if(!CONTENT_KEYS.includes(key))return;
+  if(!CONTENT_KEYS.includes(key)||key==="articles")return;
   await commitContent([key]);
 }
 async function persistDelete(coll,id){await persist(coll,id,null);}
@@ -1183,7 +1176,7 @@ async function commitContent(keys){
     if(tok.claims.firebase?.sign_in_second_factor!=="totp"||tok.claims.firebase?.sign_in_provider!=="google.com"||tok.claims.email_verified!==true)throw Error("Sessão sem autorização MFA.");
     var batch=f.writeBatch(ADMIN.fb.db), now=f.serverTimestamp();
     // On first save, materialize every collection to avoid fallback resurrecting deleted content.
-    var selected=ADMIN.initialized?keys:CONTENT_KEYS;
+    var selected=(ADMIN.initialized?keys:CONTENT_KEYS).filter(k=>k!=="articles");
     selected.forEach(k=>{
       if(k==="articles"&&(ADMIN.articlesV2||ADMIN.articleMigration)){stageArticleItems(batch,f,now);return;}
       var value=jsonCopy(ADMIN.store[k]);
@@ -1191,7 +1184,7 @@ async function commitContent(keys){
       batch.set(f.doc(ADMIN.fb.db,"privateContent",k),{value,updatedAt:now});
       batch.set(f.doc(ADMIN.fb.db,"publicContent",k),{value:jsonCopy(publicProjection(k,value)),updatedAt:now});
     });
-    batch.set(f.doc(ADMIN.fb.db,"contentVersions",uid()),{keys:selected,updatedAt:now,previous:JSON.stringify(keys.length===1?ADMIN.committed?.[keys[0]]??null:null).length<500000?JSON.stringify(keys.length===1?ADMIN.committed?.[keys[0]]??null:null):"snapshot demasiado grande; utilize backup JSON"});
+    batch.set(f.doc(ADMIN.fb.db,"contentVersions",uid()),{keys:selected,updatedAt:now,previous:new TextEncoder().encode(JSON.stringify(keys.length===1?ADMIN.committed?.[keys[0]]??null:null)).length<500000?JSON.stringify(keys.length===1?ADMIN.committed?.[keys[0]]??null:null):"snapshot demasiado grande; utilize backup JSON"});
     batch.set(f.doc(ADMIN.fb.db,"auditLogs",uid()),{keys:selected,updatedAt:now,action:"content-save"});
     await batch.commit();
     if(ADMIN.articleMigration)ADMIN.articlesV2=true;
