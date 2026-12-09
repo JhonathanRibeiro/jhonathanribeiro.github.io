@@ -14,7 +14,7 @@ function applyAdminShell(){
  theme.addEventListener("click",()=>{var next=adminTheme()==="dark"?"light":"dark";try{localStorage.setItem("jr-admin-theme",next);}catch{}root.dataset.adminTheme=next;document.body.dataset.adminTheme=next;theme.textContent=next==="dark"?"☀":"☾";mountCharts();});
  search.addEventListener("input",()=>{var q=search.value.toLowerCase();root.querySelectorAll(".pa-nav-item").forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(q));});
 }
-function disposeAdminWidgets(){paCharts.forEach(x=>x.dispose());paCharts=[];if(paResize){window.removeEventListener("resize",paResize);paResize=null;}window.paQuill=null;}
+function disposeAdminWidgets(){if(typeof disposeAnalyticsChart==="function")disposeAnalyticsChart();paCharts.forEach(x=>x.dispose());paCharts=[];if(paResize){window.removeEventListener("resize",paResize);paResize=null;}window.paQuill=null;}
 function mountCharts(){
  if(ADMIN.tab!=="dashboard"||!document.getElementById("pa-project-chart"))return;
  adminAsset("pa-echarts","https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js","js").then(()=>{
@@ -30,8 +30,8 @@ function mountCharts(){
 }
 function confirmArticleLeave(){return !ADMIN.editorDirty||confirm("Descartar alterações não salvas neste artigo?");}
 function mountAdminWidgets(){
- mountCharts();var form=document.getElementById("article-form");if(!form)return;
- ADMIN.editorDirty=false;var v=ADMIN.recoverArticle||ADMIN.store.articles.find(x=>x.id===ADMIN.editing?.id)||{};ADMIN.recoverArticle=null;
+ mountCharts();if(typeof mountCmsAdmin==="function")mountCmsAdmin();if(typeof mountAnalyticsAdmin==="function")mountAnalyticsAdmin();var form=document.getElementById("article-form");if(!form)return;
+ ADMIN.editorDirty=false;ADMIN.editorBodyDirty=false;var v=ADMIN.recoverArticle||ADMIN.store.articles.find(x=>x.id===ADMIN.editing?.id)||{};ADMIN.recoverArticle=null;
  var raw=form.querySelector("#af-conteudo"),host=form.querySelector("#pa-rich-editor"),info=form.querySelector("#pa-editor-info");
  if(v.conteudo_html){raw.value=v.conteudo||articlePlainText(v.conteudo_html);raw.dataset.originalHtml=v.conteudo_html;raw.readOnly=true;}
  form.addEventListener("input",()=>{ADMIN.editorDirty=true;});
@@ -41,8 +41,8 @@ function mountAdminWidgets(){
  var q=new Quill(host,{theme:"snow",placeholder:"Comece a escrever seu artigo…",modules:{toolbar:[[{header:[2,3,4,false]}],["bold","italic","underline","strike"],[{list:"ordered"},{list:"bullet"}],["blockquote","code-block","link"],["clean"]],history:{delay:800,maxStack:100,userOnly:true}},formats:["header","bold","italic","underline","strike","list","blockquote","code-block","code","link","image"]});window.paQuill=q;
  q.clipboard.dangerouslyPasteHTML(v.conteudo_html?sanitizeArticleHtml(v.conteudo_html):sanitizeArticleHtml(mdLite(raw.value)),"silent");
  function count(){var words=q.getText().trim().split(/\s+/).filter(Boolean).length;info.textContent=words+" palavras · "+Math.max(1,Math.ceil(words/220))+" min de leitura estimada · Ctrl+Z para desfazer";}count();
- q.on("text-change",(delta,old,source)=>{if(source==="user")ADMIN.editorDirty=true;count();});
- var img=form.querySelector("#pa-insert-image"),divider=form.querySelector("#pa-insert-divider");img.disabled=false;divider.disabled=false;
+ q.on("text-change",(delta,old,source)=>{if(source==="user"){ADMIN.editorDirty=true;ADMIN.editorBodyDirty=true;}count();});
+ var img=form.querySelector("#pa-insert-image"),divider=form.querySelector("#pa-insert-divider"),video=form.querySelector("#pa-insert-video");img.disabled=false;divider.disabled=false;if(video){video.disabled=false;video.onclick=()=>{var u=youtubeId(prompt("Cole a URL pública do vídeo do YouTube"));if(!u)return alert("URL do YouTube inválida.");var sel=q.getSelection(true),i=sel?sel.index:q.getLength()-1;q.insertText(i,"Assistir ao vídeo no YouTube", "link","https://www.youtube.com/watch?v="+u,"user");q.insertText(i+27,"\n","user");};}
  img.onclick=()=>{var url=articleImageUrl(prompt("URL HTTPS da imagem (arquivo público autorizado)"));if(!url)return;var sel=q.getSelection(true);q.insertEmbed(sel?sel.index:q.getLength()-1,"image",url,"user");var alt=prompt("Descrição alternativa da imagem")||"";var index=sel?sel.index:q.getLength()-2;if(alt)q.formatText(index,1,"alt",alt,"user");};
  divider.onclick=()=>{var sel=q.getSelection(true);q.insertText(sel?sel.index:q.getLength()-1,"\n──────────\n","user");};
  }).catch(()=>{if(form.isConnected)info.textContent=raw.dataset.originalHtml?"Editor visual indisponível. O conteúdo formatado existente será preservado. Recarregue para editar o texto.":"Editor visual indisponível. Utilize Markdown no campo de texto.";});

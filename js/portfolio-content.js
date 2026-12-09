@@ -1,12 +1,14 @@
 /* Read public projections only. Never query administrative collections. */
 function safeUrl(v){try{let u=new URL(v,location.origin);return ["https:","mailto:"].includes(u.protocol)||u.origin===location.origin&&u.protocol==="http:"?u.href:"";}catch{return "";}}
 function updatePublicProfile(v){
-  var name=document.querySelector(".side-name"),role=document.querySelector(".side-role"),loc=document.querySelector(".side-loc"),avatar=document.querySelector(".avatar");
-  if(v.nome)name.textContent=v.nome;if(v.titulo)role.textContent=v.titulo;
-  if(v.localizacao)loc.textContent=v.localizacao+" · "+(v.idiomas||[]).map(x=>x.idioma+" "+x.nivel).join(" · ");
-  if(v.foto&&safeUrl(v.foto))avatar.src=safeUrl(v.foto);
-  if(v.bio)document.querySelector('[data-view="sobre"] .lead').textContent=v.bio;
-  if(v.resumo)document.querySelector('[data-view="inicio"] [data-i18n="heroSub2"]').textContent=v.resumo;
+ var name=document.querySelector(".side-name"),role=document.querySelector(".side-role"),loc=document.querySelector(".side-loc"),avatar=document.querySelector(".avatar");
+ if(v.nome){name.textContent=v.nome;avatar.alt="Foto de perfil de "+v.nome;}
+ role.replaceChildren(document.createTextNode(v.titulo||""),document.createElement("br"),document.createTextNode(v.especialidades??"Engenharia de Software · Arquitetura de Sistemas · Liderança Técnica · IA Aplicada"));
+ role.removeAttribute("data-i18n");role.removeAttribute("data-pt");
+ loc.replaceChildren(document.createTextNode("📍 "+(v.localizacao||"")),document.createElement("br"),document.createTextNode(v.idiomas_sidebar??(v.idiomas||[]).map(i=>i.idioma+" "+i.nivel).join(" · ")));
+ var url=validProfilePhoto(v.foto);if(url)avatar.src=url;
+ var bio=document.querySelector('[data-view="sobre"] .lead'),res=document.querySelector('[data-view="inicio"] [data-i18n="heroSub2"]');
+ if(v.bio&&bio)bio.textContent=v.bio;if(v.resumo&&res)res.textContent=v.resumo;
 }
 function updatePublicTimeline(v){document.querySelector('[data-view="experiencia"] .timeline').innerHTML=v.map(x=>'<div class="tl"><time>'+esc(x.periodo)+'</time><div><h3>'+esc(x.cargo)+'</h3><div class="co">'+esc(x.empresa)+'</div><p>'+esc(x.descricao)+'</p></div></div>').join("");}
 function updatePublicEducation(v){document.querySelector('[data-view="formacao"] .grid2').innerHTML=v.map(x=>'<article class="card mini"><span class="tag">'+esc(x.periodo)+'</span><h3>'+esc(x.curso)+'</h3><p>'+esc(x.instituicao)+'</p><p>'+esc(x.descricao)+'</p></article>').join("");}
@@ -23,12 +25,12 @@ if(k==="experiences")updatePublicTimeline(v);
 if(k==="education")updatePublicEducation(v);
 if(k==="contacts")updatePublicContacts(v);
 if(k==="indicators")updatePublicIndicators(v);
-if(k==="settings"){if(v.curriculo_url&&safeUrl(v.curriculo_url))document.querySelector('[data-i18n="bCv"]').href=safeUrl(v.curriculo_url);}
+if(k==="settings"){if(v.curriculo_url&&safeUrl(v.curriculo_url))document.querySelector('[data-i18n="bCv"]').href=safeUrl(v.curriculo_url);applyCmsSettings(v);configurePortfolioAnalytics(v.analytics);}
 }
 async function refreshPublicContent(){
   var appMod=await import(firebaseCdnUrl("app")),fs=await import(firebaseCdnUrl("firestore"));
   var app=appMod.getApps().length?appMod.getApp():appMod.initializeApp(FIREBASE_CONFIG),db=fs.getFirestore(app);
   var result=await Promise.allSettled(CONTENT_KEYS.map(k=>fs.getDoc(fs.doc(db,"publicContent",k))));
-  result.forEach((r,i)=>{if(r.status==="fulfilled"&&r.value.exists())applyPublicCollection(CONTENT_KEYS[i],r.value.data().value);});
+  result.forEach((r,i)=>{if(r.status==="fulfilled"&&r.value.exists()){try{applyPublicCollection(CONTENT_KEYS[i],r.value.data().value);}catch(e){console.warn("Conteúdo não aplicado:",CONTENT_KEYS[i]);}}});
   var route=parse();if(route.view==="artigo")renderPost(route.id);if(route.view==="catalogo")renderProjeto(route.id);
 }

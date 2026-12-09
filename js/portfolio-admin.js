@@ -63,7 +63,7 @@ var ADMIN_TABS = [
   ["formacao", "Formação"], ["contatos", "Contatos"], ["midia", "Mídia"],
   ["indicadores", "Indicadores"], ["comparacoes", "Comparações"],
   ["importar", "Importar / Exportar"], ["versoes", "Versões & Backup"],
-  ["config", "Configurações"]
+  ["config", "Configurações"], ["paginas","Páginas do site"], ["analytics","Acessos"]
 ];
 var SITUACOES = ["Em produção", "Entregue", "Em evolução contínua", "Em desenvolvimento", "Desenvolvido — aguardando validação", "Entregue — aguardando retorno da área", "Em desenvolvimento — aguardando retorno da área", "Planejado", "Incorporado a outra solução"];
 /* 15 artigos sugeridos no briefing (seção 17) — criados como RASCUNHOS
@@ -142,7 +142,7 @@ function seedStore() {
       nome: "Jhonathan Ribeiro", titulo: "Software & AI Architect | Full Stack Engineer | Computer Vision",
       bio: "Profissional de Engenharia de Software e Inteligência Artificial com experiência na construção de produtos digitais completos, desde a identificação do problema até sua implantação e evolução em produção.",
       resumo: "Da arquitetura à produção, construo soluções que conectam engenharia de software, inteligência artificial e necessidades reais do negócio.",
-      foto: "/assets/profile.png", localizacao: "Pato Branco, Paraná, Brasil",
+      foto: "/assets/profile-cropped.svg", especialidades:"Engenharia de Software · Arquitetura de Sistemas · Liderança Técnica · IA Aplicada", idiomas_sidebar:"PT nativo · EN básico · ES básico", localizacao: "Pato Branco, Paraná, Brasil",
       competencias: ["Engenharia de Software", "Arquitetura de Sistemas", "Desenvolvimento Full Stack", "Inteligência Artificial Aplicada", "Visão Computacional", "Liderança Técnica", "Estratégia de Produtos Digitais", "Automação de Processos"],
       idiomas: [{ idioma: "Português", nivel: "Nativo" }, { idioma: "Inglês", nivel: "Básico" }, { idioma: "Espanhol", nivel: "Básico" }]
     },
@@ -251,7 +251,7 @@ function renderAdmin() {
   if(["firstaccess","login","mfa"].includes(ADMIN.mode)){root.innerHTML=authHtml();bindAuth();return;}
   var label=(ADMIN_TABS.find(t=>t[0]===ADMIN.tab)||["dashboard","Dashboard"])[1];
   var who=ADMIN.user?esc(ADMIN.user.email||""):"";
-  root.innerHTML='<div class="pa-shell"><aside class="pa-sidebar" id="pa-sidebar"><a class="pa-brand" href="#/admin"><img src="/assets/jr-mark.svg" alt="" width="38" height="38"><span>Jhonathan<span class="pa-brand-sub">PORTFÓLIO · ADMIN</span></span></a><div class="pa-identity"><img src="/assets/profile.png" alt="" width="44" height="44"><div><strong>Jhonathan Ribeiro</strong><small>Administrador</small></div></div><div class="pa-search"><input id="pa-menu-search" placeholder="Pesquisar menu…" aria-label="Pesquisar menu"></div>'+adminTabsHtml()+'<div class="pa-side-footer"><span class="pa-online"></span> Sessão protegida · MFA</div></aside><button class="pa-overlay" id="pa-overlay" aria-label="Fechar menu"></button><div class="pa-work"><header class="pa-header"><button class="pa-icon-btn" id="pa-toggle" aria-label="Alternar menu" aria-expanded="true">☰</button><span class="pa-head-label">Gestão do portfólio</span><div class="pa-header-actions"><a class="pa-visit" href="#/inicio">Ver site ↗</a><button class="pa-icon-btn" id="pa-theme" title="Alternar tema" aria-label="Alternar tema">'+(adminTheme()==="dark"?"☀":"☾")+'</button><span class="pa-header-user" title="'+who+'"><img src="/assets/profile.png" alt="" width="30" height="30"><span>Jhonathan</span></span><button class="btn sm" data-act="logout" type="button">Sair</button></div></header><div class="pa-breadcrumb"><a href="#/admin" data-tab="dashboard">Administração</a><span>/</span>'+esc(label)+'</div><main class="pa-content"><div class="pa-page-head"><div><span class="pa-kicker">JHONATHAN RIBEIRO</span><h1>'+esc(label)+'</h1></div><span class="pa-secure"><span class="pa-online"></span> Google + TOTP</span></div>'+(ADMIN.notice?'<div class="admin-msg info" role="status">'+esc(ADMIN.notice)+'</div>':'')+'<div id="admin-body">'+moduleHtml(ADMIN.tab)+'</div></main><footer class="pa-footer">JR · Gestão de conteúdo <span>Firebase Authentication · Firestore</span></footer></div></div>';
+  root.innerHTML='<div class="pa-shell"><aside class="pa-sidebar" id="pa-sidebar"><a class="pa-brand" href="#/admin"><img src="/assets/jr-mark.svg" alt="" width="38" height="38"><span>Jhonathan<span class="pa-brand-sub">PORTFÓLIO · ADMIN</span></span></a><div class="pa-identity"><img src="/assets/profile-cropped.svg" alt="" width="44" height="44"><div><strong>Jhonathan Ribeiro</strong><small>Administrador</small></div></div><div class="pa-search"><input id="pa-menu-search" placeholder="Pesquisar menu…" aria-label="Pesquisar menu"></div>'+adminTabsHtml()+'<div class="pa-side-footer"><span class="pa-online"></span> Sessão protegida · MFA</div></aside><button class="pa-overlay" id="pa-overlay" aria-label="Fechar menu"></button><div class="pa-work"><header class="pa-header"><button class="pa-icon-btn" id="pa-toggle" aria-label="Alternar menu" aria-expanded="true">☰</button><span class="pa-head-label">Gestão do portfólio</span><div class="pa-header-actions"><a class="pa-visit" href="#/inicio">Ver site ↗</a><button class="pa-icon-btn" id="pa-theme" title="Alternar tema" aria-label="Alternar tema">'+(adminTheme()==="dark"?"☀":"☾")+'</button><span class="pa-header-user" title="'+who+'"><img src="/assets/profile-cropped.svg" alt="" width="30" height="30"><span>Jhonathan</span></span><button class="btn sm" data-act="logout" type="button">Sair</button></div></header><div class="pa-breadcrumb"><a href="#/admin" data-tab="dashboard">Administração</a><span>/</span>'+esc(label)+'</div><main class="pa-content"><div class="pa-page-head"><div><span class="pa-kicker">JHONATHAN RIBEIRO</span><h1>'+esc(label)+'</h1></div><span class="pa-secure"><span class="pa-online"></span> Google + TOTP</span></div>'+(ADMIN.notice?'<div class="admin-msg info" role="status">'+esc(ADMIN.notice)+'</div>':'')+'<div id="admin-body">'+moduleHtml(ADMIN.tab)+'</div></main><footer class="pa-footer">JR · Gestão de conteúdo <span>Firebase Authentication · Firestore</span></footer></div></div>';
   applyAdminShell();bindAdmin();mountAdminWidgets();
 }
 
@@ -327,6 +327,8 @@ function dashboardHtml(){
 function moduleHtml(tab) {
   switch (tab) {
     case "dashboard": return dashboardHtml();
+    case "paginas": return pagesAdminHtml();
+    case "analytics": return analyticsAdminHtml();
     case "artigos": return articlesHtml();
     case "projetos": return projectsHtml();
     case "github": return githubHtml();
@@ -363,7 +365,7 @@ function articlesHtml() {
   }
   var q = (ADMIN.articleQ || "").toLowerCase();
   var rows = s.articles.filter(function (a) { return (!ADMIN.articleStatus||a.status===ADMIN.articleStatus)&&(!q || (a.titulo + " " + a.categoria + " " + (a.tags || []).join(" ")).toLowerCase().indexOf(q) >= 0); });
-  var h = sectionHead("Artigos", "Criar, editar, excluir, duplicar, salvar rascunho, pré-visualizar, publicar, despublicar, tags e categorias. Os 15 artigos sugeridos começam como rascunhos para revisão — nada é publicado sem aprovação.",
+  var h = articleBudgetHtml()+sectionHead("Artigos", "Criar, editar, excluir, duplicar, salvar rascunho, pré-visualizar, publicar, despublicar, tags e categorias. Os 15 artigos sugeridos começam como rascunhos para revisão — nada é publicado sem aprovação.",
     '<div class="cta" style="margin-top:0"><button class="btn primary" type="button" data-act="article-new">+ Novo artigo</button></div>' +
     '<div class="pa-filter-row"><div class="fld admin-search"><label for="aq">Buscar por título, categoria ou tag</label><input id="aq" value="' + esc(ADMIN.articleQ || "") + '" placeholder="Buscar…"></div><div class="fld"><label for="pa-article-status">Status</label><select id="pa-article-status"><option value="">Todos</option><option value="publicado" '+(ADMIN.articleStatus==="publicado"?"selected":"")+'>Publicados</option><option value="rascunho" '+(ADMIN.articleStatus==="rascunho"?"selected":"")+'>Rascunhos</option></select></div></div>');
   h += '<div class="card" style="padding:0;overflow-x:auto"><table class="admin-table"><thead><tr><th>Título</th><th>Categoria</th><th>Tags</th><th>Status</th><th>Atualização</th><th>Ações</th></tr></thead><tbody>' +
@@ -379,7 +381,7 @@ function articlesHtml() {
 }
 function articleFormHtml(id){
  var v=ADMIN.recoverArticle||(id?ADMIN.store.articles.find(x=>x.id===id):null);v=v||{titulo:"",subtitulo:"",slug:"",categoria:"Engenharia de Software",tags:[],status:"rascunho",resumo:"",conteudo:"",leitura_min:0};
- return '<form id="article-form" class="pa-editor-form" onsubmit="return false"><div class="pa-editor-top"><div><h2>'+(id?"Editar artigo":"Novo artigo")+'</h2><p class="note">Escreva, revise e publique com controle editorial.</p></div><div class="rowbtns"><button class="btn" type="button" id="pa-preview-current">Prévia</button><button class="btn" type="button" data-act="article-cancel">Voltar</button><button class="btn primary" type="button" data-act="article-save" data-id="'+esc(v.id||"")+'">Salvar alterações</button></div></div><div class="pa-editor-grid"><section class="card pa-writing"><div class="fld"><label for="af-titulo">Título do artigo *</label><input id="af-titulo" class="pa-article-title" maxlength="140" placeholder="Título do seu artigo" value="'+esc(v.titulo)+'"></div><div class="fld"><label for="af-sub">Subtítulo</label><input id="af-sub" maxlength="200" placeholder="Uma breve introdução" value="'+esc(v.subtitulo)+'"></div><div class="fld"><label for="af-conteudo">Conteúdo</label><textarea id="af-conteudo" rows="16">'+esc(v.conteudo||"")+'</textarea><div id="pa-rich-editor" hidden></div><p class="note" id="pa-editor-info">Carregando editor de texto…</p><div class="rowbtns"><button class="btn sm" type="button" id="pa-insert-image" disabled>Inserir imagem por URL</button><button class="btn sm" type="button" id="pa-insert-divider" disabled>Inserir separador</button></div></div><div id="pa-live-preview" hidden></div></section><aside class="pa-editor-settings"><section class="card"><h3>Publicação</h3><div class="fld"><label for="af-status">Status</label><select id="af-status"><option value="rascunho"'+(v.status==="rascunho"?" selected":"")+'>Rascunho</option><option value="publicado"'+(v.status==="publicado"?" selected":"")+'>Publicado</option></select></div><div class="fld"><label for="af-slug">Slug / endereço</label><input id="af-slug" maxlength="100" value="'+esc(v.slug||"")+'"></div><div class="fld"><label for="af-date">Data de publicação</label><input type="date" id="af-date" value="'+esc(v.publicado_em||"")+'"></div><div class="fld"><label for="af-mins">Tempo de leitura (min, 0 = automático)</label><input id="af-mins" type="number" min="0" max="120" value="'+esc(v.leitura_min||0)+'"></div></section><section class="card"><h3>Organização</h3><div class="fld"><label for="af-cat">Categoria</label><input id="af-cat" list="af-cats" maxlength="60" value="'+esc(v.categoria)+'"><datalist id="af-cats">'+uniq(ADMIN.store.articles.map(x=>x.categoria)).map(x=>'<option value="'+esc(x)+'">').join("")+'</datalist></div><div class="fld"><label for="af-tags">Tags (vírgula)</label><input id="af-tags" maxlength="200" value="'+esc((v.tags||[]).join(", "))+'"></div><div class="fld"><label for="af-cover">Capa (URL HTTPS)</label><input id="af-cover" type="url" value="'+esc(v.capa||"")+'"></div><div class="fld"><label for="af-alt">Descrição acessível da capa</label><input id="af-alt" maxlength="200" value="'+esc(v.capa_alt||"")+'"></div></section><section class="card"><h3>SEO e resumo</h3><div class="fld"><label for="af-resumo">Resumo</label><textarea id="af-resumo" maxlength="500">'+esc(v.resumo||"")+'</textarea></div><div class="fld"><label for="af-seo-title">Título SEO</label><input id="af-seo-title" maxlength="70" value="'+esc(v.seo_titulo||"")+'"></div><div class="fld"><label for="af-seo-desc">Descrição SEO</label><textarea id="af-seo-desc" maxlength="160">'+esc(v.seo_descricao||"")+'</textarea></div></section></aside></div></form>';
+ return '<form id="article-form" class="pa-editor-form" onsubmit="return false"><div class="pa-editor-top"><div><h2>'+(id?"Editar artigo":"Novo artigo")+'</h2><p class="note">Escreva, revise e publique com controle editorial.</p></div><div class="rowbtns"><button class="btn" type="button" id="pa-preview-current">Prévia</button><button class="btn" type="button" data-act="article-cancel">Voltar</button><button class="btn primary" type="button" data-act="article-save" data-id="'+esc(v.id||"")+'">Salvar alterações</button></div></div><div class="pa-editor-grid"><section class="card pa-writing"><div class="fld"><label for="af-titulo">Título do artigo *</label><input id="af-titulo" class="pa-article-title" maxlength="140" placeholder="Título do seu artigo" value="'+esc(v.titulo)+'"></div><div class="fld"><label for="af-sub">Subtítulo</label><input id="af-sub" maxlength="200" placeholder="Uma breve introdução" value="'+esc(v.subtitulo)+'"></div><div class="fld"><label for="af-conteudo">Conteúdo</label><textarea id="af-conteudo" rows="16">'+esc(v.conteudo||"")+'</textarea><div id="pa-rich-editor" hidden></div><p class="note" id="pa-editor-info">Carregando editor de texto…</p><div class="rowbtns"><button class="btn sm" type="button" id="pa-insert-image" disabled>Inserir imagem por URL</button><button class="btn sm" type="button" id="pa-insert-divider" disabled>Inserir separador</button><button class="btn sm" type="button" id="pa-insert-video" disabled>Inserir vídeo (YouTube)</button></div></div><div id="pa-live-preview" hidden></div></section><aside class="pa-editor-settings"><section class="card"><h3>Publicação</h3><div class="fld"><label for="af-status">Status</label><select id="af-status"><option value="rascunho"'+(v.status==="rascunho"?" selected":"")+'>Rascunho</option><option value="publicado"'+(v.status==="publicado"?" selected":"")+'>Publicado</option></select></div><div class="fld"><label for="af-slug">Slug / endereço</label><input id="af-slug" maxlength="100" value="'+esc(v.slug||"")+'"></div><div class="fld"><label for="af-date">Data de publicação</label><input type="date" id="af-date" value="'+esc(v.publicado_em||"")+'"></div><div class="fld"><label for="af-mins">Tempo de leitura (min, 0 = automático)</label><input id="af-mins" type="number" min="0" max="120" value="'+esc(v.leitura_min||0)+'"></div></section><section class="card"><h3>Organização</h3><div class="fld"><label for="af-cat">Categoria</label><input id="af-cat" list="af-cats" maxlength="60" value="'+esc(v.categoria)+'"><datalist id="af-cats">'+uniq(ADMIN.store.articles.map(x=>x.categoria)).map(x=>'<option value="'+esc(x)+'">').join("")+'</datalist></div><div class="fld"><label for="af-tags">Tags (vírgula)</label><input id="af-tags" maxlength="200" value="'+esc((v.tags||[]).join(", "))+'"></div><div class="fld"><label for="af-cover">Capa (URL HTTPS)</label><input id="af-cover" type="url" value="'+esc(v.capa||"")+'"></div><div class="fld"><label for="af-alt">Descrição acessível da capa</label><input id="af-alt" maxlength="200" value="'+esc(v.capa_alt||"")+'"></div></section><section class="card"><h3>SEO e resumo</h3><div class="fld"><label for="af-resumo">Resumo</label><textarea id="af-resumo" maxlength="500">'+esc(v.resumo||"")+'</textarea></div><div class="fld"><label for="af-seo-title">Título SEO</label><input id="af-seo-title" maxlength="70" value="'+esc(v.seo_titulo||"")+'"></div><div class="fld"><label for="af-seo-desc">Descrição SEO</label><textarea id="af-seo-desc" maxlength="160">'+esc(v.seo_descricao||"")+'</textarea></div></section></aside></div></form>';
 }
 async function saveArticle(id){
  if(!reqWrite())return;
@@ -392,8 +394,9 @@ async function saveArticle(id){
  if(cover&&!articleImageUrl(cover))return error("Informe uma URL HTTPS válida para a capa.");
  if(status==="publicado"&&!plain.trim())return error("Escreva o conteúdo antes de publicar.");
  if(status==="publicado"&&!confirm("Publicar as alterações deste artigo no site público?"))return;
+ if(window.paQuill&&!ADMIN.editorBodyDirty&&old.conteudo_html)rich=sanitizeArticleHtml(old.conteudo_html);plain=articlePlainText(rich);
  var data={...old,id:id||slug,titulo:title,slug,subtitulo:val("af-sub").trim(),categoria:val("af-cat").trim()||"Engenharia de Software",tags:val("af-tags").split(",").map(x=>x.trim()).filter(Boolean).slice(0,12),status,resumo:val("af-resumo").trim(),conteudo:plain,conteudo_html:rich,formato:"html",capa:cover,capa_alt:val("af-alt").trim(),seo_titulo:val("af-seo-title").trim(),seo_descricao:val("af-seo-desc").trim(),publicado_em:val("af-date")||(status==="publicado"?(old.publicado_em||todayISO()):(old.publicado_em||"")),leitura_min:Math.max(1,Math.min(120,valNum("af-mins",0)||Math.ceil(plain.trim().split(/\s+/).length/220))),autor:"Jhonathan Ribeiro",atualizado_em:todayISO(),revisao:status==="rascunho"};
- if(JSON.stringify(data).length>180000)return error("Artigo muito grande. Utilize URLs para imagens.");
+ if(new TextEncoder().encode(JSON.stringify(data)).length>180000)return error("Artigo muito grande. Utilize URLs para imagens.");
  var before=jsonCopy(ADMIN.store),idx=ADMIN.store.articles.findIndex(x=>x.id===id);
  if(idx>=0)ADMIN.store.articles[idx]=data;else ADMIN.store.articles.unshift(data);
  logVersion("articles",data.id,(id?"Artigo atualizado: ":"Artigo criado: ")+title);logAudit("artigo-salvar",title);
@@ -477,20 +480,8 @@ function githubHtml() {
     }).join("") + "</tbody></table></div><p class=\"note\">" + rows.length + " de " + s.repos.length + " repositórios. Identificadores estáveis do GitHub; cache para evitar excesso de requisições. A sincronização automática (GitHub Actions, sem token no frontend) é um passo de deploy, não deste painel.</p>";
 }
 /* ----- Perfil / Experiência / Formação / Contatos ----- */
-function profileHtml() {
-  var p = ADMIN.store.profile;
-  return sectionHead("Perfil profissional", "Nome, título, biografia, foto, resumo, competências e idiomas.",
-    '<form class="admin-form" onsubmit="return false">' +
-    '<div class="fld"><label for="pr-nome">Nome</label><input id="pr-nome" maxlength="80" value="' + esc(p.nome) + '"></div>' +
-    '<div class="fld"><label for="pr-titulo">Título / posicionamento</label><input id="pr-titulo" maxlength="140" value="' + esc(p.titulo) + '"></div>' +
-    '<div class="fld"><label for="pr-bio">Biografia</label><textarea id="pr-bio" style="min-height:140px">' + esc(p.bio) + "</textarea></div>" +
-    '<div class="fld"><label for="pr-resumo">Resumo profissional</label><textarea id="pr-resumo">' + esc(p.resumo) + "</textarea></div>" +
-    '<div class="admin-grid2"><div class="fld"><label for="pr-foto">Foto (URL ou caminho)</label><input id="pr-foto" maxlength="200" value="' + esc(p.foto) + '"></div>' +
-    '<div class="fld"><label for="pr-loc">Localização</label><input id="pr-loc" maxlength="80" value="' + esc(p.localizacao) + '"></div></div>' +
-    '<div class="fld"><label for="pr-comp">Competências (uma por linha)</label><textarea id="pr-comp">' + esc(p.competencias.join("\n")) + "</textarea></div>" +
-    '<div class="fld"><label for="pr-idiomas">Idiomas (um por linha: Idioma — Nível)</label><textarea id="pr-idiomas">' + esc(p.idiomas.map(function (i) { return i.idioma + " — " + i.nivel; }).join("\n")) + "</textarea></div>" +
-    '<div class="cta"><button class="btn primary" type="button" data-act="profile-save">Salvar perfil</button></div></form>');
-}
+function profileHtml(){
+var p=ADMIN.store.profile;return sectionHead("Perfil profissional","Atualize o perfil público e a fotografia da sidebar.",'<form class="admin-form" onsubmit="return false"><div class="pa-profile-grid"><section class="card"><h3>Fotografia da sidebar</h3><div class="pa-photo-editor"><canvas id="pa-avatar-preview" width="320" height="320" aria-label="Prévia da fotografia"></canvas><div class="fld"><label for="pr-file">Selecionar fotografia</label><input type="file" id="pr-file" accept="image/jpeg,image/png,image/webp"><small>O arquivo será recortado e comprimido no navegador; não exige Cloud Storage.</small></div><div class="fld"><label for="pr-foto">Ou URL pública (HTTPS)</label><input id="pr-foto" maxlength="500" value="'+esc((p.foto||"").startsWith("data:")?"":p.foto==="/assets/profile.png"?"/assets/profile-cropped.svg":p.foto||"")+'"><button type="button" class="btn" id="pr-load-url">Carregar URL</button></div><label>Zoom <input type="range" id="pr-zoom" min="1" max="2.5" step=".02" value="1"></label><label>Posição horizontal <input type="range" id="pr-x" min="-1" max="1" step=".02" value="0"></label><label>Posição vertical <input type="range" id="pr-y" min="-1" max="1" step=".02" value="0"></label><p class="note" id="pr-photo-status">A prévia mostra o enquadramento final.</p></div></section><section class="card"><h3>Identidade pública</h3><div class="fld"><label for="pr-nome">Nome</label><input id="pr-nome" maxlength="80" value="'+esc(p.nome)+'"></div><div class="fld"><label for="pr-titulo">Título profissional</label><input id="pr-titulo" maxlength="160" value="'+esc(p.titulo)+'"></div><div class="fld"><label for="pr-special">Especialidades na sidebar</label><textarea id="pr-special" maxlength="220">'+esc(p.especialidades??"Engenharia de Software · Arquitetura de Sistemas · Liderança Técnica · IA Aplicada")+'</textarea></div><div class="fld"><label for="pr-loc">Localização</label><input id="pr-loc" maxlength="100" value="'+esc(p.localizacao)+'"></div><div class="fld"><label for="pr-lang-short">Idiomas na sidebar</label><input id="pr-lang-short" maxlength="120" value="'+esc(p.idiomas_sidebar??"PT nativo · EN básico · ES básico")+'"></div><div class="fld"><label for="pr-bio">Biografia</label><textarea id="pr-bio">'+esc(p.bio)+'</textarea></div><div class="fld"><label for="pr-resumo">Resumo profissional</label><textarea id="pr-resumo">'+esc(p.resumo)+'</textarea></div><div class="fld"><label for="pr-comp">Competências (uma por linha)</label><textarea id="pr-comp">'+esc((p.competencias||[]).join("\n"))+'</textarea></div><div class="fld"><label for="pr-idiomas">Idiomas (Idioma — Nível, um por linha)</label><textarea id="pr-idiomas">'+esc((p.idiomas||[]).map(i=>i.idioma+" — "+i.nivel).join("\n"))+'</textarea></div></section></div><div class="cta"><button class="btn primary" data-act="profile-save" type="button">Salvar perfil e fotografia</button></div></form>');}
 function experienceHtml() {
   var list = ADMIN.store.experiences;
   return sectionHead("Experiência", "Empresas, cargos, períodos, descrições, responsabilidades e conquistas.",
@@ -780,6 +771,9 @@ function adminAction(act, btn) {
     case "project-save": saveProject(id || null); break;
     case "project-cancel": ADMIN.editing = null; renderAdmin(); break;
     case "profile-save": saveProfile(); break;
+    case "cms-save": saveCmsPage(); break;
+    case "cms-nav-save": saveCmsNavigation(); break;
+    case "analytics-save": saveAnalyticsConfig(); break;
     case "exp-new": ADMIN.editing = { collection: "experiences", id: null }; renderAdmin(); break;
     case "exp-save": saveSimple("experiences", id, { empresa: val("ex-empresa").trim(), cargo: val("ex-cargo").trim(), periodo: val("ex-periodo").trim(), descricao: val("ex-desc").trim() }, "Experiência"); break;
     case "exp-cancel": ADMIN.editing = null; renderAdmin(); break;
@@ -910,7 +904,8 @@ function saveProfile() {
   p.titulo = val("pr-titulo").trim();
   p.bio = val("pr-bio").trim();
   p.resumo = val("pr-resumo").trim();
-  p.foto = val("pr-foto").trim();
+  var chosen=profilePhotoValue();if(chosen===null){ADMIN.notice="Foto inválida. Confira a prévia antes de salvar.";return alert(ADMIN.notice);} p.foto=chosen;
+  p.especialidades=val("pr-special").trim();p.idiomas_sidebar=val("pr-lang-short").trim();
   p.localizacao = val("pr-loc").trim();
   p.competencias = val("pr-comp").split("\n").map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 20);
   p.idiomas = val("pr-idiomas").split("\n").map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 6).map(function (line) { var parts = line.split("—"); return { idioma: (parts[0] || "").trim(), nivel: (parts[1] || "").trim() || "Básico" }; });
@@ -949,7 +944,7 @@ function saveSettings() {
   st.navegacao = val("st-nav").trim();
   st.seo_keywords = val("st-seo").trim();
   st.curriculo_url = val("st-cv").trim();
-  st.analytics = val("st-analytics").trim();
+  var ga=val("st-analytics").trim().toUpperCase();if(ga&&!/^G-[A-Z0-9]+$/.test(ga)){alert("ID de medição inválido (G-...).");return;} st.analytics=ga;
   logVersion("siteSettings", "siteSettings", "Configurações do site atualizadas.");
   logAudit("config-salvar", st.site_titulo);
   ADMIN.notice = "Configurações salvas" + (ADMIN.demo ? " (somente nesta demonstração)." : ".");
@@ -1143,7 +1138,7 @@ async function finishMfa() {
 }
 async function doLogout() {
   try { if (ADMIN.fb) await ADMIN.fb.fns.signOut(ADMIN.fb.auth); } catch (e) {}
-  ADMIN._mfaResolver=null; ADMIN._totpSecret=null; ADMIN.user = null; ADMIN.mfaOk = false; ADMIN.mode = !firebaseConfigFilled() ? "pending" : (isFirstAccess() ? "firstaccess" : "login");
+  if(typeof PA_GA_TOKEN!=="undefined"){PA_GA_TOKEN="";PA_GA_EXP=0;} ADMIN._mfaResolver=null; ADMIN._totpSecret=null; ADMIN.user = null; ADMIN.mfaOk = false; ADMIN.mode = !firebaseConfigFilled() ? "pending" : (isFirstAccess() ? "firstaccess" : "login");
   ADMIN.store = null; ADMIN.notice = "Sessão encerrada.";
   renderAdmin();
 }
@@ -1157,7 +1152,7 @@ function publicProjection(key,value){
   if(key==="repos")return value.filter(x=>x.visivel!==false).map(x=>({nome:x.nome,url:x.url,categoria:x.categoria,tipo:x.tipo,linguagem:x.linguagem,stars:x.stars,forks:x.forks,descricao:x.descricao,descricao_personalizada:x.descricao_personalizada,finalidade:x.finalidade,destaque:x.destaque}));
   if(key==="contacts")return value.filter(x=>x.visivel===true);
   if(key==="media")return value.filter(x=>x.visibilidade==="publico").map(x=>({id:x.id,nome:x.nome,tipo:x.tipo,alt:x.alt,path:x.path||""}));
-  if(key==="settings")return {site_titulo:value.site_titulo,site_descricao:value.site_descricao,curriculo_url:value.curriculo_url,idioma_padrao:value.idioma_padrao,tema_padrao:value.tema_padrao};
+  if(key==="settings")return {site_titulo:value.site_titulo,site_descricao:value.site_descricao,curriculo_url:value.curriculo_url,idioma_padrao:value.idioma_padrao,tema_padrao:value.tema_padrao,pages:value.pages||{},navigation:value.navigation||null,analytics:/^G-[A-Z0-9]+$/.test(value.analytics||"")?value.analytics:""};
   return value;
 }
 function jsonCopy(v){return JSON.parse(JSON.stringify(v));}
@@ -1185,7 +1180,7 @@ async function commitContent(keys){
     var selected=ADMIN.initialized?keys:CONTENT_KEYS;
     selected.forEach(k=>{
       var value=jsonCopy(ADMIN.store[k]);
-      if(JSON.stringify(value).length>750000)throw Error("Coleção excede o limite seguro: "+k);
+      if(new TextEncoder().encode(JSON.stringify(value)).length>750000)throw Error("Coleção excede o limite seguro: "+k);
       batch.set(f.doc(ADMIN.fb.db,"privateContent",k),{value,updatedAt:now});
       batch.set(f.doc(ADMIN.fb.db,"publicContent",k),{value:jsonCopy(publicProjection(k,value)),updatedAt:now});
     });
