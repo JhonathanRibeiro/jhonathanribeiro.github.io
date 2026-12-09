@@ -1,5 +1,6 @@
 import { createPublicKey, createPrivateKey, sign, verify } from "node:crypto";
 import sanitizeHtml from "sanitize-html";
+import "./quote-model.js";
 
 const ORIGIN="https://jhonathanribeiro.github.io", PROJECT="portfolio-jhonathan-ribe-3e374",
  UID="ibQjk6fcWsN4aldowO01UaGYmGc2", REPO="JhonathanRibeiro/jhonathanribeiro.github.io",
@@ -73,9 +74,23 @@ async function publish(request,token){
  await gh(BASE+"/git/refs/heads/"+BRANCH,token,"PATCH",{sha:co.sha,force:false});
  return {commit:co.sha,manifest:updated,entries,removed:p.remove};
 }
+
+const contactReady=e=>Boolean(e.RESEND_API_KEY&&e.CONTACT_TO&&e.CONTACT_FROM&&e.TURNSTILE_SITE_KEY&&e.TURNSTILE_SECRET_KEY);
+async function sendContact(request,env){
+ if(!contactReady(env))fail(503,"Envio direto ainda indisponível. Use o LinkedIn.");
+ if(!request.headers.get("content-type")?.startsWith("application/json"))fail(415,"Formato inválido.");
+ const reader=request.body?.getReader();if(!reader)fail(400,"Corpo obrigatório.");let size=0,parts=[];try{while(true){const r=await reader.read();if(r.done)break;size+=r.value.length;if(size>24000){await reader.cancel();fail(413,"Mensagem muito longa.");}parts.push(r.value);}}finally{reader.releaseLock();}
+ let p;try{p=JSON.parse(Buffer.concat(parts.map(x=>Buffer.from(x))).toString("utf8"));}catch{fail(400,"JSON inválido.");}
+ if(!p||!["contact","quote"].includes(p.kind)||p.consent!==true||p.website||!str(p.name,120)||!p.name.trim()||!str(p.email,180)||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)||!str(p.message,4000)||p.message.trim().length<10||!str(p.token,2048)||!p.token)fail(400,"Confira os campos e a autorização.");
+ let challenge=await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({secret:env.TURNSTILE_SECRET_KEY,response:p.token,remoteip:request.headers.get("CF-Connecting-IP")||undefined})});
+ if(!challenge.ok)fail(503,"Verificação temporariamente indisponível.");let verified=await challenge.json();if(!verified.success||verified.hostname!=="jhonathanribeiro.github.io"||verified.action!=="portfolio_contact")fail(403,"Verificação inválida. Tente novamente.");
+ let details="";if(p.kind==="quote"){let q=globalThis.JRQuote;if(p.version!==q.version)fail(409,"Atualize a página e simule novamente.");let estimate;try{estimate=q.estimate(p.type,p.level,p.features,q.rate);}catch{fail(400,"Escopo inválido.");}details="\nTipo: "+q.types[p.type].label+"\nComplexidade: "+q.levels[p.level].label+"\nRecursos: "+[...new Set(p.features)].map(k=>q.features[k].label).join(", ")+"\nEstimativa: "+(estimate?estimate.low+"–"+estimate.high+" h | R$ "+estimate.priceLow+"–"+estimate.priceHigh+" | R$ "+estimate.rate+"/h":"A combinar")+"\nEstimativa preliminar, não vinculante.\n";}
+ const result=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from:env.CONTACT_FROM,to:[env.CONTACT_TO],reply_to:p.email,subject:p.kind==="quote"?"Portfólio JR — solicitação de proposta":"Portfólio JR — novo contato",text:"Nome/empresa: "+p.name.trim()+"\nE-mail: "+p.email+"\n"+details+"\nMensagem:\n"+p.message.trim()})});if(!result.ok)fail(502,"Não foi possível entregar a solicitação. Tente novamente ou use o LinkedIn.");return {ok:true};
+}
+
 export default {async fetch(request,env){try{
  if(request.headers.get("Origin")!==ORIGIN)return response({error:"Origem não permitida."},403);
- const path=new URL(request.url).pathname;if(!["/catalog","/publish"].includes(path))return response({error:"Rota desconhecida."},404);
+ const path=new URL(request.url).pathname;if(["/contact","/contact-config"].includes(path)){if(request.method==="OPTIONS")return response({},200);if(path==="/contact-config"&&request.method==="GET")return response({enabled:contactReady(env),siteKey:contactReady(env)?env.TURNSTILE_SITE_KEY:null});if(path==="/contact"&&request.method==="POST")return response(await sendContact(request,env));return response({error:"Método não permitido."},405);}if(!["/catalog","/publish"].includes(path))return response({error:"Rota desconhecida."},404);
  if(request.method==="OPTIONS")return response({},200);
  if((path==="/catalog"&&request.method!=="GET")||(path==="/publish"&&request.method!=="POST"))return response({error:"Método não permitido."},405);
  await auth(request,env);const token=await githubToken(env);
