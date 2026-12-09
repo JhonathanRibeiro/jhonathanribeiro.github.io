@@ -1,7 +1,7 @@
 rules_version = '2';
 service cloud.firestore {
  match /databases/{database}/documents {
-  function admin() {return request.auth != null && request.auth.uid == 'ibQjk6fcWsN4aldowO01UaGYmGc2' && request.auth.token.email_verified == true && request.auth.token.firebase.sign_in_provider == 'google.com' && request.auth.token.firebase.sign_in_second_factor == 'totp';}
+  function admin() {return request.auth != null && request.auth.uid == 'ibQjk6fcWsN4aldowO01UaGYmGc2' && request.auth.token.email_verified == true && request.auth.token.firebase.sign_in_provider == 'google.com' && request.auth.token.firebase.sign_in_second_factor == 'totp' && request.auth.token.auth_time is int && request.time.toMillis() >= request.auth.token.auth_time * 1000 && request.time.toMillis() < request.auth.token.auth_time * 1000 + 86400000;}
   function known(k){return k in ['articles','projects','repos','profile','experiences','education','contacts','media','comparisons','indicators','settings'];}
   match /publicContent/{k} {allow get: if known(k); allow list: if false; allow create,update: if admin() && known(k); allow delete: if false;}
   match /privateContent/{k} {allow get,create,update: if admin() && known(k); allow list,delete: if false;}

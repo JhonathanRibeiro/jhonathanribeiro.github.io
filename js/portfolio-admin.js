@@ -108,13 +108,14 @@ function isFirstAccess() {
    Em modo demonstração, a escrita vai só para a memória (não é produção). */
 function canWrite() {
   if (ADMIN.demo || ADMIN.saving) return false;
-  return !!(ADMIN.fb && ADMIN.user && ADMIN.user.uid === ADMIN_UID && ADMIN.mfaOk);
+  return !!(ADMIN.mode==="ready" && ADMIN.fb && ADMIN.user && ADMIN.fb.auth.currentUser?.uid===ADMIN_UID && ADMIN.user.uid===ADMIN_UID && ADMIN.mfaOk && adminSessionIsCurrent());
 }
 function writeBlockedReason() {
   if (ADMIN.demo || ADMIN.saving) return "Aguarde a confirmação da operação.";
   if (!ADMIN.fb || !ADMIN.user) return "Faça login com a conta Google administradora.";
   if (ADMIN.user.uid !== ADMIN_UID) return "Esta conta Google não é a administradora autorizada.";
-  if (!ADMIN.mfaOk) return "O segundo fator (TOTP) ainda não foi verificado nesta sessão.";
+  if (!ADMIN.mfaOk || ADMIN.mode!=="ready") return "O segundo fator (TOTP) ainda não foi verificado nesta sessão.";
+  if(!adminSessionIsCurrent()||ADMIN.fb.auth.currentUser?.uid!==ADMIN_UID){expireAdminSession();return "Sessão expirada. Entre novamente com Google e TOTP.";}
   return "";
 }
 
@@ -247,11 +248,12 @@ function renderAdmin() {
   var root=adminRoot();if(!root)return;
   root.dataset.adminTheme=adminTheme();document.body.dataset.adminTheme=adminTheme();
   if(typeof disposeAdminWidgets==="function")disposeAdminWidgets();
+  if(ADMIN.mode==="restoring"){root.innerHTML='<div class="admin-wrap"><h1>Área administrativa</h1><p role="status">Verificando sessão protegida…</p></div>';return;}
   if(ADMIN.mode==="pending"){root.innerHTML=pendingHtml();bindPending();return;}
   if(["firstaccess","login","mfa"].includes(ADMIN.mode)){root.innerHTML=authHtml();bindAuth();return;}
   var label=(ADMIN_TABS.find(t=>t[0]===ADMIN.tab)||["dashboard","Dashboard"])[1];
   var who=ADMIN.user?esc(ADMIN.user.email||""):"";var profile=ADMIN.store?.profile||{},avatar=esc(validProfilePhoto(profile.foto)||"/assets/profile-cropped.svg"),displayName=esc(profile.nome||"Jhonathan Ribeiro");
-  root.innerHTML='<div class="pa-shell"><aside class="pa-sidebar" id="pa-sidebar"><a class="pa-brand" href="#/admin"><img src="/assets/jr-mark.svg" alt="" width="38" height="38"><span>Jhonathan<span class="pa-brand-sub">PORTFÓLIO · ADMIN</span></span></a><div class="pa-identity"><img src="'+avatar+'" alt="" width="44" height="44"><div><strong>'+displayName+'</strong><small>Administrador</small></div></div><div class="pa-search"><input id="pa-menu-search" placeholder="Pesquisar menu…" aria-label="Pesquisar menu"></div>'+adminTabsHtml()+'<div class="pa-side-footer"><span class="pa-online"></span> Sessão protegida · MFA</div></aside><button class="pa-overlay" id="pa-overlay" aria-label="Fechar menu"></button><div class="pa-work"><header class="pa-header"><button class="pa-icon-btn" id="pa-toggle" aria-label="Alternar menu" aria-expanded="true">☰</button><span class="pa-head-label">Gestão do portfólio</span><div class="pa-header-actions"><a class="pa-visit" href="#/inicio">Ver site ↗</a><button class="pa-icon-btn" id="pa-theme" title="Alternar tema" aria-label="Alternar tema">'+(adminTheme()==="dark"?"☀":"☾")+'</button><span class="pa-header-user" title="'+who+'"><img src="'+avatar+'" alt="" width="30" height="30"><span>'+displayName+'</span></span><button class="btn sm" data-act="logout" type="button">Sair</button></div></header><div class="pa-breadcrumb"><a href="#/admin" data-tab="dashboard">Administração</a><span>/</span>'+esc(label)+'</div><main class="pa-content"><div class="pa-page-head"><div><span class="pa-kicker">JHONATHAN RIBEIRO</span><h1>'+esc(label)+'</h1></div><span class="pa-secure"><span class="pa-online"></span> Google + TOTP</span></div>'+(ADMIN.notice?'<div class="admin-msg info" role="status">'+esc(ADMIN.notice)+'</div>':'')+'<div id="admin-body">'+moduleHtml(ADMIN.tab)+'</div></main><footer class="pa-footer">JR · Gestão de conteúdo <span>Firebase Authentication · Firestore</span></footer></div></div>';
+  root.innerHTML='<div class="pa-shell"><aside class="pa-sidebar" id="pa-sidebar"><a class="pa-brand" href="#/admin"><img src="/assets/jr-mark.svg" alt="" width="38" height="38"><span>Jhonathan<span class="pa-brand-sub">PORTFÓLIO · ADMIN</span></span></a><div class="pa-identity"><img src="'+avatar+'" alt="" width="44" height="44"><div><strong>'+displayName+'</strong><small>Administrador</small></div></div><div class="pa-search"><input id="pa-menu-search" placeholder="Pesquisar menu…" aria-label="Pesquisar menu"></div>'+adminTabsHtml()+'<div class="pa-side-footer"><span class="pa-online"></span> Sessão protegida · MFA</div></aside><button class="pa-overlay" id="pa-overlay" aria-label="Fechar menu"></button><div class="pa-work"><header class="pa-header"><button class="pa-icon-btn" id="pa-toggle" aria-label="Alternar menu" aria-expanded="true">☰</button><span class="pa-head-label">Gestão do portfólio</span><div class="pa-header-actions"><a class="pa-visit" href="#/inicio">Ver site ↗</a><button class="pa-icon-btn" id="pa-theme" title="Alternar tema" aria-label="Alternar tema">'+(adminTheme()==="dark"?"☀":"☾")+'</button><span class="pa-header-user" title="'+who+'"><img src="'+avatar+'" alt="" width="30" height="30"><span>'+displayName+'</span></span><button class="btn sm" data-act="logout" type="button">Sair</button></div></header><div class="pa-breadcrumb"><a href="#/admin" data-tab="dashboard">Administração</a><span>/</span>'+esc(label)+'</div><main class="pa-content"><div class="pa-page-head"><div><span class="pa-kicker">JHONATHAN RIBEIRO</span><h1>'+esc(label)+'</h1></div><span class="pa-secure"><span class="pa-online"></span> Google + TOTP · até '+esc(new Date(ADMIN.sessionExpiresAt).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}))+'</span></div>'+(ADMIN.notice?'<div class="admin-msg info" role="status">'+esc(ADMIN.notice)+'</div>':'')+'<div id="admin-body">'+moduleHtml(ADMIN.tab)+'</div></main><footer class="pa-footer">JR · Gestão de conteúdo <span>Firebase Authentication · Firestore</span></footer></div></div>';
   applyAdminShell();bindAdmin();mountAdminWidgets();
 }
 
@@ -963,7 +965,8 @@ async function loadFirebase() {
     var stMod = await import(firebaseCdnUrl("storage"));
     var app = appMod.getApps().length?appMod.getApp():appMod.initializeApp(FIREBASE_CONFIG);
     var auth = authMod.getAuth(app);
-    await authMod.setPersistence(auth, authMod.browserSessionPersistence);
+    await authMod.setPersistence(auth, authMod.browserLocalPersistence);
+    await auth.authStateReady();
     ADMIN.fb = {
       app: app, auth: auth, db: fsMod.getFirestore(app), storage: stMod.getStorage(app),
       fns: {
@@ -976,6 +979,7 @@ async function loadFirebase() {
         ref: stMod.ref, uploadBytes: stMod.uploadBytes, deleteObject: stMod.deleteObject
       }
     };
+    authMod.onAuthStateChanged(auth,function(user){if(!user&&ADMIN.mode==="ready"){clearAdminSession();renderAdmin();}else if(user&&ADMIN.mode==="ready"&&user.uid!==ADMIN_UID){doLogout();}});
     return ADMIN.fb;
   } catch (e) {
     ADMIN.fbError = "Não foi possível carregar o SDK do Firebase: " + (e && e.message ? e.message : e);
@@ -1101,41 +1105,47 @@ async function confirmTotpVerify() {
     renderAdmin();
   }
 }
-async function finishMfa() {
-  /* Confirmação do segundo fator no token do Identity Platform.
-     O nome exato do claim DEVE ser confirmado com tokens reais
-     (constante MFA_CLAIM). Sem essa confirmação, a escrita fica
-     bloqueada — por segurança, nunca presumimos o claim. */
-  var ok = false, detail = "";
-  try {
-    var tok = await ADMIN.user.getIdTokenResult(true);
-    if (!MFA_CLAIM) {
-      detail = "MFA_CLAIM não configurado: o nome exato do claim de segundo fator precisa ser confirmado com um token real antes de liberar a escrita.";
-    } else if (tok.claims && tok.claims.firebase && tok.claims.firebase.sign_in_provider==="google.com" && tok.claims.firebase.sign_in_second_factor==="totp" && tok.claims.email_verified===true && ADMIN.user.uid===ADMIN_UID) {
-      ok = true;
-    } else {
-      detail = "O token não comprova o segundo fator no claim configurado (“" + MFA_CLAIM + "”). Confira o claim exato com um token real.";
-    }
-  } catch (e) {
-    detail = "Não foi possível ler o token de autenticação: " + (e && e.message ? e.message : e);
-  }
-  ADMIN.mfaOk = ok;
-  if (!ok) {
-    ADMIN.fbError = detail + " Você está autenticado, mas as operações de escrita permanecem bloqueadas.";
-    await doLogout(); ADMIN.fbError=detail; renderAdmin(); return;
-  }
-  ADMIN.mode = "ready";
-  ADMIN.store = seedStore();
-  try{await loadFromFirestore();}catch(e){await doLogout();ADMIN.fbError="Não foi possível validar o acesso ao banco. Confira as regras do Firebase.";renderAdmin();return;}
-  logAudit("login-mfa", "Login Google + MFA TOTP verificados.");
-  ADMIN.notice = "Bem-vindo ao painel. Login Google e segundo fator verificados.";
-  renderAdmin();
+/* The Firebase SDK persists the credentials. No custom bearer tokens or
+   authenticated flags are stored in localStorage. The deadline derives from
+   the signed Firebase auth_time, not the time of page refresh. */
+var ADMIN_SESSION_MS=24*60*60*1000,adminExpiryTimer=null,adminRestoreTask=null;
+function adminTokenDeadline(tok){var c=tok?.claims||{},t=c.auth_time;if(typeof t!=="number"||!Number.isFinite(t)||t<=0)return 0;return t*1000+ADMIN_SESSION_MS;}
+function adminTokenAuthorized(tok,user,now=Date.now()){var c=tok?.claims||{},deadline=adminTokenDeadline(tok);return !!(user?.uid===ADMIN_UID&&c.email_verified===true&&c.firebase?.sign_in_provider==="google.com"&&c.firebase?.sign_in_second_factor==="totp"&&deadline>now&&c.auth_time*1000<=now+60000);}
+function adminSessionIsCurrent(){return Number.isFinite(ADMIN.sessionExpiresAt)&&Date.now()<ADMIN.sessionExpiresAt;}
+function scheduleAdminExpiry(){clearTimeout(adminExpiryTimer);adminExpiryTimer=setTimeout(expireAdminSession,Math.max(0,ADMIN.sessionExpiresAt-Date.now()));}
+function checkAdminExpiry(){if(ADMIN.mode==="ready"&&!adminSessionIsCurrent())expireAdminSession();}
+function expireAdminSession(){if(ADMIN.mode!=="ready"&&ADMIN.mode!=="restoring")return;doLogout("Sua sessão de 24 horas expirou. Entre novamente com Google e TOTP.");}
+function clearAdminSession(message){clearTimeout(adminExpiryTimer);adminExpiryTimer=null;ADMIN.sessionExpiresAt=0;ADMIN.user=null;ADMIN.mfaOk=false;ADMIN.mfaEnrolled=false;ADMIN._mfaResolver=null;ADMIN._totpSecret=null;ADMIN.store=null;ADMIN.committed=null;ADMIN.editorDirty=false;ADMIN.editing=null;ADMIN.preview=null;ADMIN.recoverArticle=null;ADMIN.gitEditorialReady=false;ADMIN.gitManifest=null;ADMIN.gitPublished=[];ADMIN.gitDraftState=null;ADMIN.versions=[];ADMIN.audit=[];ADMIN.initialized=false;ADMIN.mode=!firebaseConfigFilled()?"pending":(isFirstAccess()?"firstaccess":"login");ADMIN.fbError=message||"";ADMIN.notice="Sessão encerrada.";if(typeof PA_GA_TOKEN!=="undefined"){PA_GA_TOKEN="";PA_GA_EXP=0;}}
+async function restoreAdminSession(){
+ if(adminRestoreTask)return adminRestoreTask;
+ ADMIN.mode="restoring";renderAdmin();
+ adminRestoreTask=(async function(){
+  try{var fb=await loadFirebase(),user=fb.auth.currentUser;
+    if(!user){ADMIN.mode="login";renderAdmin();return;}
+    ADMIN.user=user;await finishMfa(true);
+  }catch(e){clearAdminSession("Não foi possível restaurar a sessão. Entre novamente.");renderAdmin();}
+ })();
+ try{await adminRestoreTask;}finally{adminRestoreTask=null;}
 }
-async function doLogout() {
-  try { if (ADMIN.fb) await ADMIN.fb.fns.signOut(ADMIN.fb.auth); } catch (e) {}
-  if(typeof PA_GA_TOKEN!=="undefined"){PA_GA_TOKEN="";PA_GA_EXP=0;} ADMIN._mfaResolver=null; ADMIN._totpSecret=null; ADMIN.user = null; ADMIN.mfaOk = false; ADMIN.mode = !firebaseConfigFilled() ? "pending" : (isFirstAccess() ? "firstaccess" : "login");
-  ADMIN.store = null; ADMIN.gitEditorialReady=false;ADMIN.gitManifest=null;ADMIN.gitPublished=[];ADMIN.gitDraftState=null;ADMIN.notice = "Sessão encerrada.";
-  renderAdmin();
+window.addEventListener("focus",checkAdminExpiry);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)checkAdminExpiry();});
+async function finishMfa(restoring=false){
+ var user=ADMIN.user, tok;
+ ADMIN.mode="restoring";renderAdmin();
+ try{tok=await user.getIdTokenResult(true);}catch(e){await doLogout("Não foi possível validar a autenticação. Entre novamente.");return;}
+ if(!adminTokenAuthorized(tok,user)){await doLogout(adminTokenDeadline(tok)<=Date.now()?"Sessão expirada. Entre novamente com Google e TOTP.":"O token não comprova o acesso autorizado com Google e TOTP.");return;}
+ ADMIN.sessionExpiresAt=adminTokenDeadline(tok);
+ ADMIN.store=seedStore();
+ try{await loadFromFirestore();}catch(e){await doLogout("Não foi possível validar o acesso ao banco. Confira as regras do Firebase.");return;}
+ if(ADMIN.user!==user||ADMIN.fb.auth.currentUser?.uid!==ADMIN_UID||!adminSessionIsCurrent()){await doLogout("Sessão inválida ou expirada. Entre novamente.");return;}
+ ADMIN.mfaOk=true;ADMIN.mfaEnrolled=true;ADMIN.mode="ready";scheduleAdminExpiry();
+ if(!restoring)logAudit("login-mfa","Login Google + MFA TOTP verificados.");
+ ADMIN.notice=restoring?"Sessão administrativa restaurada.":"Bem-vindo ao painel. Login Google e segundo fator verificados.";
+ renderAdmin();
+}
+async function doLogout(message){
+ var fb=ADMIN.fb;clearAdminSession(typeof message==="string"?message:"");renderAdmin();
+ try{if(fb)await fb.fns.signOut(fb.auth);}catch(e){ADMIN.fbError="Não foi possível encerrar a sessão no Firebase. Feche o navegador ou tente novamente.";renderAdmin();}
 }
 /* ---------- Persistência no Firestore (só em modo real) ---------- */
 /* Single source of truth: private collection snapshots and sanitized public projections.
@@ -1155,7 +1165,7 @@ async function loadFromFirestore(){
   var f=ADMIN.fb.fns;
   var manifest=await getGitManifest().catch(()=>null);
   var snaps=await Promise.all(CONTENT_KEYS.map(k=>manifest?.active&&k==="articles"?Promise.resolve(null):f.getDoc(f.doc(ADMIN.fb.db,"privateContent",k))));
-  snaps.forEach((snap,i)=>{if(snap?.exists())ADMIN.store[CONTENT_KEYS[i]]=snap.data().value;});
+  snaps.forEach((snap,i)=>{if(snap?.exists()){var key=CONTENT_KEYS[i],value=snap.data().value;ADMIN.store[key]=key==="settings"?{...ADMIN.store.settings,...value}:value;}});
   ADMIN.articlesV2=isArticleIndex(ADMIN.store.articles);if(ADMIN.articlesV2){var manifest=ADMIN.store.articles;ADMIN.store.articles=await readPrivateArticleItems(manifest,f,ADMIN.fb.db);}
   ADMIN.articleMigration=false;
   ADMIN.initialized=snaps.every((s,i)=>CONTENT_KEYS[i]==="articles"||s.exists());
@@ -1166,7 +1176,7 @@ async function persist(coll,id,data){
   if(!canWrite())return;
   var key=coll==="projectMetrics"?"indicators":coll==="siteSettings"?"settings":coll;
   if(!CONTENT_KEYS.includes(key)||key==="articles")return;
-  await commitContent([key]);
+  return await commitContent([key]);
 }
 async function persistDelete(coll,id){await persist(coll,id,null);}
 async function commitContent(keys){
@@ -1174,10 +1184,11 @@ async function commitContent(keys){
   ADMIN.saving=true;ADMIN.notice="Salvando alterações…";renderAdmin();
   try{
     var f=ADMIN.fb.fns, tok=await ADMIN.user.getIdTokenResult(true);
-    if(tok.claims.firebase?.sign_in_second_factor!=="totp"||tok.claims.firebase?.sign_in_provider!=="google.com"||tok.claims.email_verified!==true)throw Error("Sessão sem autorização MFA.");
+    if(!adminTokenAuthorized(tok,ADMIN.user)||!adminSessionIsCurrent())throw Error("Sessão expirada ou sem autorização MFA.");
     var batch=f.writeBatch(ADMIN.fb.db), now=f.serverTimestamp();
     // On first save, materialize every collection to avoid fallback resurrecting deleted content.
-    var selected=(ADMIN.initialized?keys:CONTENT_KEYS).filter(k=>k!=="articles");
+    var settingsOnly=keys.length===1&&keys[0]==="settings";
+    var selected=(ADMIN.initialized||settingsOnly?keys:CONTENT_KEYS).filter(k=>k!=="articles");
     selected.forEach(k=>{
       if(k==="articles"&&(ADMIN.articlesV2||ADMIN.articleMigration)){stageArticleItems(batch,f,now);return;}
       var value=jsonCopy(ADMIN.store[k]);
@@ -1189,9 +1200,9 @@ async function commitContent(keys){
     batch.set(f.doc(ADMIN.fb.db,"auditLogs",uid()),{keys:selected,updatedAt:now,action:"content-save"});
     await batch.commit();
     if(ADMIN.articleMigration)ADMIN.articlesV2=true;
-    ADMIN.initialized=true;ADMIN.committed=jsonCopy(ADMIN.store);ADMIN.notice="Alterações salvas e conteúdo público atualizado.";
-    refreshPublicContent().catch(()=>{});
-  }catch(e){if(ADMIN.committed)ADMIN.store=jsonCopy(ADMIN.committed);ADMIN.notice="Não foi possível salvar. Alterações revertidas: "+(e.message||e);}
+    if(!settingsOnly)ADMIN.initialized=true;ADMIN.committed=jsonCopy(ADMIN.store);ADMIN.notice="Alterações salvas e conteúdo público atualizado.";
+    refreshPublicContent().catch(()=>{});return true;
+  }catch(e){if(ADMIN.committed)ADMIN.store=jsonCopy(ADMIN.committed);ADMIN.notice="Não foi possível salvar. Alterações revertidas: "+(e.message||e);return false;}
   finally{ADMIN.articleMigration=false;ADMIN.saving=false;renderAdmin();}
 }
 async function uploadToStorage(file, item) {
@@ -1209,22 +1220,18 @@ async function uploadToStorage(file, item) {
 }
 
 /* ---------- 12. Inicialização da rota #/admin ---------- */
-function initAdmin() {
-  if (!firebaseConfigFilled()) { ADMIN.mode = "pending"; }
-  else if (isFirstAccess()) { ADMIN.mode = "firstaccess"; }
-  else { ADMIN.mode = "login"; }
-  /* Quando a rota #/admin é exibida, renderiza o painel. */
-  var origShow = show;
-  show = function () {
-    origShow();
-    if (parse().view === "admin") {
-      if (!ADMIN.store && ADMIN.mode !== "pending" && ADMIN.mode !== "firstaccess" && ADMIN.mode !== "login" && ADMIN.mode !== "mfa") { ADMIN.store = seedStore(); }
-      if (ADMIN.mode === "login" && ADMIN.fb && ADMIN.fb.auth && ADMIN.fb.auth.currentUser) { /* sessão persistida pelo SDK */ }
-      renderAdmin();
-    }
-  };
-  /* Se já estiver em #/admin no carregamento, renderiza. */
-  if (parse().view === "admin") renderAdmin();
+function initAdmin(){
+ if(!firebaseConfigFilled())ADMIN.mode="pending";
+ else if(isFirstAccess())ADMIN.mode="firstaccess";
+ else ADMIN.mode="login";
+ var origShow=show,attempted=false;
+ show=function(){
+  origShow();
+  if(parse().view!=="admin")return;
+  if(!attempted&&ADMIN.mode==="login"){attempted=true;restoreAdminSession();return;}
+  if(ADMIN.mode==="ready"&&!adminSessionIsCurrent()){expireAdminSession();return;}
+  renderAdmin();
+ };
 }
 initAdmin();
 
