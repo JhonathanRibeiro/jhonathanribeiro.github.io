@@ -66,15 +66,7 @@ async function init() {
     if (!r.ok || !cfg.enabled || !cfg.siteKey) throw new Error("contato desabilitado");
     siteKey = cfg.siteKey;
     cfgEl.textContent = "Contato habilitado. Site key carregada.";
-    await new Promise(function (resolve, reject) {
-      if (window.turnstile) { resolve(); return; }
-      var s = document.createElement("script");
-      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-      s.onload = resolve;
-      s.onerror = function () { reject(new Error("turnstile não carregou")); };
-      document.head.append(s);
-    });
-    turnstile.ready(function () {
+    window.onTurnstileLoad = function () {
       widgetId = turnstile.render("#challenge", {
         sitekey: siteKey,
         action: "portfolio_contact",
@@ -91,6 +83,15 @@ async function init() {
           cfgEl.textContent = "Verificação indisponível.";
         }
       });
+    };
+    if (window.turnstile) { window.onTurnstileLoad(); return; }
+    await new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.async = false;
+      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad";
+      s.onload = resolve;
+      s.onerror = function () { reject(new Error("turnstile não carregou")); };
+      document.head.append(s);
     });
   } catch (e) {
     cfgEl.textContent = "Envio direto ainda não configurado: " + (e && e.message ? e.message : e);
