@@ -46,7 +46,7 @@
   reduced.addEventListener?.("change",e=>{if(e.matches){playing=false;setStep(index,false);}});
   setStep(0,false);
   function material(c,em=0){return new THREE.MeshStandardMaterial({color:c,metalness:.28,roughness:.34,emissive:c,emissiveIntensity:em});}
-  function mesh(g,m,parent,x=0,y=0,z=0){const a=new THREE.Mesh(g,m);a.position.set(x,y,z);parent.add(a);return a;}
+  function mesh(g,m,parent,x=0,y=0,z=0){const a=new THREE.Mesh(g,m);a.position.set(x,y,z);a.castShadow=true;a.receiveShadow=true;parent.add(a);return a;}
   function box(parent,w,h,d,x,y,z,c,em=0){return mesh(new THREE.BoxGeometry(w,h,d),material(c,em),parent,x,y,z);}
   function line(points,c,parent,opacity=.6){const a=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineBasicMaterial({color:c,transparent:true,opacity}));parent.add(a);return a;}
   function sphere(parent,r,x,y,z,c){return mesh(new THREE.SphereGeometry(r,12,10),material(c,.65),parent,x,y,z);}
@@ -60,8 +60,8 @@
   }
   function buildStation(p,i){
     const g=new THREE.Group();g.position.set(p.pos[0],0,p.pos[1]);scene.add(g);
-    box(g,2.75,.18,2.5,0,.12,0,0x172d45);
-    const slab=box(g,2.45,.1,2.2,0,.26,0,0x25435c);
+    box(g,2.75,.18,2.5,0,.12,0,0xa5b6c2);
+    const slab=box(g,2.45,.1,2.2,0,.26,0,0xdbe5ea);
     const rim=new THREE.LineSegments(new THREE.EdgesGeometry(slab.geometry),new THREE.LineBasicMaterial({color:p.color,transparent:true,opacity:.9}));rim.position.copy(slab.position);g.add(rim);
     const obj=new THREE.Group();obj.position.y=.33;g.add(obj);
     const c=p.color, dark=0x203a57, bright=0x96b5d8;
@@ -100,12 +100,12 @@
     if(!window.THREE){failed=true;return;}
     try{
       scene=new THREE.Scene();camera=new THREE.OrthographicCamera(-7,7,4,-4,.1,100);
-      camera.position.set(.1,10.4,12.8);camera.lookAt(0,0,0);
+      camera.position.set(5.2,10.4,12.8);camera.lookAt(0,0,0);
       renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power"});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.setClearColor(0x050b17,1);
       renderer.domElement.style.display="block";renderer.domElement.setAttribute("aria-hidden","true");host.appendChild(renderer.domElement);
       scene.add(new THREE.HemisphereLight(0xd8edff,0x15203a,1.45));const key=new THREE.DirectionalLight(0xcce6ff,1.15);key.position.set(-4,10,6);scene.add(key);const fill=new THREE.DirectionalLight(0x409bff,.75);fill.position.set(7,5,-6);scene.add(fill);
       const grid=new THREE.GridHelper(16,32,0x24476b,0x14283e);grid.position.y=-.03;scene.add(grid);
-      box(scene,12.9,.12,7.4,0,-.10,0,0x091727);
+      box(scene,13.3,.44,7.7,0,-.30,0,0x67594a);box(scene,13.2,.13,7.6,0,-.04,0,0xc6d2d9);box(scene,12.9,.12,7.4,0,.03,0,0x536575);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-9,right:9,top:9,bottom:-9});
       phases.forEach(buildStation);
       const pts=phases.map(p=>new THREE.Vector3(p.pos[0],.31,p.pos[1]));
       const spans=[];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];const d=b.clone().sub(a);const start=a.clone().addScaledVector(d.clone().normalize(),1.23),end=b.clone().addScaledVector(d.clone().normalize(),-1.23);

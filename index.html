@@ -174,7 +174,7 @@
       }
     }
   </style>
-<style>@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}#contact-submit:disabled{opacity:.55;cursor:not-allowed}@media print{#proposal-modal{position:static!important;display:block!important;padding:0!important}#proposal-modal>div:first-child{display:none!important}#proposal-modal>div:nth-child(2){max-height:none!important;overflow:visible!important;box-shadow:none!important;max-width:none!important;padding:0!important}#printable-proposal{position:static!important}body:has(#proposal-modal.flex)>*:not(#proposal-modal){display:none!important}#prop-table-items>div{break-inside:avoid}}</style><link rel="stylesheet" href="/css/reference-public.css?v=3"></head>
+<style>@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}#contact-submit:disabled{opacity:.55;cursor:not-allowed}@media print{#proposal-modal{position:static!important;display:block!important;padding:0!important}#proposal-modal>div:first-child{display:none!important}#proposal-modal>div:nth-child(2){max-height:none!important;overflow:visible!important;box-shadow:none!important;max-width:none!important;padding:0!important}#printable-proposal{position:static!important}body:has(#proposal-modal.flex)>*:not(#proposal-modal){display:none!important}#prop-table-items>div{break-inside:avoid}}</style><link rel="stylesheet" href="/css/reference-public.css?v=4"><script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script></head>
 <body class="jr-reference-root font-sans antialiased selection:bg-blue-500 selection:text-white">
 
   <!-- Toast Notification System (Zero alert() policy) -->
@@ -418,7 +418,7 @@
                   <div class="flex items-center justify-between px-4 py-2.5 border-b border-slate-800/90 bg-slate-900/80 text-[11px] font-mono">
                     <div class="flex items-center gap-2 text-blue-400">
                       <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                      <span>NEURAL_TOPOLOGY_ENGINE // 3D</span>
+                      <span>SOFTWARE_ARCHITECTURE // 3D</span>
                     </div>
                     <div class="flex items-center gap-2">
                       <button id="hero-canvas-toggle" onclick="toggleHeroRotation()" class="px-2.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors">
@@ -435,7 +435,7 @@
                     <div class="pointer-events-none absolute bottom-3 left-3 w-4 h-4 border-b-2 border-l-2 border-blue-500/60"></div>
                     <div class="pointer-events-none absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-blue-500/60"></div>
                     <div class="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-slate-900/80 border border-slate-800 text-[10px] font-mono text-slate-400">
-                      Arraste para rotacionar · Interação 3D ativa
+                      Arraste para orbitar · Clique nos componentes
                     </div>
                   </div>
 
@@ -450,411 +450,80 @@
             </div>
           </div>
 
-          <!-- END-TO-END CAPABILITIES PILLARS (Interactive Triggers to Simulator) -->
-          <div class="space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-              <div>
-                <span class="font-mono text-xs uppercase tracking-widest text-blue-600 dark:text-blue-400 font-semibold">Da Ideia à Produção</span>
-                <h2 class="text-2xl font-bold tracking-tight mt-1">Engenharia completa em todas as camadas</h2>
-              </div>
-              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                Clique em uma frente para pré-configurar no Simulador 3D
-              </p>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-              <!-- Pillar 1 -->
-              <button onclick="launchSimulatorPreset('fullstack')" class="text-left group relative overflow-hidden rounded-2xl p-5 glass-panel glass-card-hover border-t-2 border-t-blue-500">
-                <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-blue-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                  <i data-lucide="layout-grid" class="w-5 h-5"></i>
-                </div>
-                <h3 class="font-bold text-base mb-1.5">Sistemas & Plataformas</h3>
-                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
-                  ERPs modulares, APIs de alta disponibilidade, bancos relacionais e interfaces modernas do zero.
-                </p>
-                <span class="inline-flex items-center gap-1 text-xs font-mono font-semibold text-blue-600 dark:text-blue-400">
-                  Simular escopo <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-                </span>
-              </button>
-
-              <!-- Pillar 2 -->
-              <button onclick="launchSimulatorPreset('vision')" class="text-left group relative overflow-hidden rounded-2xl p-5 glass-panel glass-card-hover border-t-2 border-t-emerald-500">
-                <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                  <i data-lucide="scan-eye" class="w-5 h-5"></i>
-                </div>
-                <h3 class="font-bold text-base mb-1.5">IA & Visão Computacional</h3>
-                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
-                  Classificação de grãos, segmentação de instâncias (YOLO/CVAT), agentes inteligentes e RAG corporativo.
-                </p>
-                <span class="inline-flex items-center gap-1 text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400">
-                  Simular escopo <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-                </span>
-              </button>
-
-              <!-- Pillar 3 -->
-              <button onclick="launchSimulatorPreset('bi')" class="text-left group relative overflow-hidden rounded-2xl p-5 glass-panel glass-card-hover border-t-2 border-t-cyan-500">
-                <div class="w-10 h-10 rounded-xl bg-cyan-500/15 text-cyan-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                  <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
-                </div>
-                <h3 class="font-bold text-base mb-1.5">Dados & Automação</h3>
-                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
-                  Pipelines ETL, dashboards executivos em tempo real e automação de fluxos operacionais críticos.
-                </p>
-                <span class="inline-flex items-center gap-1 text-xs font-mono font-semibold text-cyan-600 dark:text-cyan-400">
-                  Simular escopo <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-                </span>
-              </button>
-
-              <!-- Pillar 4 -->
-              <button onclick="launchSimulatorPreset('architecture')" class="text-left group relative overflow-hidden rounded-2xl p-5 glass-panel glass-card-hover border-t-2 border-t-purple-500">
-                <div class="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                  <i data-lucide="cpu" class="w-5 h-5"></i>
-                </div>
-                <h3 class="font-bold text-base mb-1.5">Arquitetura & Liderança</h3>
-                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
-                  Diagnóstico técnico, definição de stack, governança de dados, qualidade e evolução contínua de produto.
-                </p>
-                <span class="inline-flex items-center gap-1 text-xs font-mono font-semibold text-purple-600 dark:text-purple-400">
-                  Simular escopo <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-                </span>
-              </button>
-            </div>
-          </div>
-
-          <!-- FEATURED CASE STUDIES PREVIEW -->
-          <div class="space-y-4">
-            <div class="flex items-center justify-between">
-              <div>
-                <span class="font-mono text-xs uppercase tracking-widest text-emerald-600 dark:text-emerald-400 font-semibold">Sistemas Reais</span>
-                <h2 class="text-2xl font-bold tracking-tight mt-0.5">Principais projetos</h2>
-              </div>
-              <button onclick="navigateTo('portfolio')" class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1">
-                Ver catálogo completo <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-              <!-- Card 1: CooperSoft -->
-              <article class="glass-panel glass-card-hover rounded-2xl overflow-hidden flex flex-col justify-between">
-                <div>
-                  <div class="h-28 bg-gradient-to-r from-blue-600/20 via-blue-500/10 to-indigo-600/20 border-b border-slate-200/70 dark:border-slate-800 p-5 flex items-center justify-between">
-                    <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/30">
-                      Plataforma Corporativa · 2022
-                    </span>
-                    <i data-lucide="server" class="w-8 h-8 text-blue-500/70"></i>
-                  </div>
-                  <div class="p-5 space-y-3">
-                    <h3 class="text-xl font-bold">CooperSoft</h3>
-                    <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                      Plataforma corporativa modular construída do zero para cooperativa do agronegócio. Inclui gestor de projetos estilo Jira integrado a um ecossistema completo.
-                    </p>
-                    <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200/70 dark:border-slate-800 font-mono">
-                      <div>
-                        <div class="text-sm font-bold text-blue-500">600</div>
-                        <div class="text-[10px] text-slate-500">usuários</div>
-                      </div>
-                      <div>
-                        <div class="text-sm font-bold text-blue-500">8</div>
-                        <div class="text-[10px] text-slate-500">módulos</div>
-                      </div>
-                      <div>
-                        <div class="text-sm font-bold text-blue-500">86</div>
-                        <div class="text-[10px] text-slate-500">projetos</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="px-5 pb-5">
-                  <button onclick="openCaseModal('coopersoft')" class="w-full py-2.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-navy-800 hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 transition-colors">
-                    Estudo de caso →
-                  </button>
-                </div>
-              </article>
-
-              <!-- Card 2: SoyVision -->
-              <article class="glass-panel glass-card-hover rounded-2xl overflow-hidden flex flex-col justify-between">
-                <div>
-                  <div class="h-28 bg-gradient-to-r from-emerald-600/20 via-teal-500/10 to-emerald-500/20 border-b border-slate-200/70 dark:border-slate-800 p-5 flex items-center justify-between">
-                    <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-                      IA · Visão Computacional
-                    </span>
-                    <i data-lucide="scan-eye" class="w-8 h-8 text-emerald-500/70"></i>
-                  </div>
-                  <div class="p-5 space-y-3">
-                    <h3 class="text-xl font-bold">SoyVision</h3>
-                    <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                      IA aplicada à classificação de grãos no agro: pipeline YOLO + CVAT, segmentação de instâncias e integração corporativa. 3º lugar geral Residência IA SENAI PR.
-                    </p>
-                    <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200/70 dark:border-slate-800 font-mono">
-                      <div>
-                        <div class="text-sm font-bold text-emerald-500">7+7</div>
-                        <div class="text-[10px] text-slate-500">unidades</div>
-                      </div>
-                      <div>
-                        <div class="text-sm font-bold text-emerald-500">339.6k</div>
-                        <div class="text-[10px] text-slate-500">instâncias</div>
-                      </div>
-                      <div>
-                        <div class="text-sm font-bold text-emerald-500">2-3s</div>
-                        <div class="text-[10px] text-slate-500">inferência</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="px-5 pb-5">
-                  <button onclick="openCaseModal('soyvision')" class="w-full py-2.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-navy-800 hover:bg-emerald-600 hover:text-white dark:hover:bg-emerald-600 transition-colors">
-                    Estudo de caso →
-                  </button>
-                </div>
-              </article>
-
-              <!-- Card 3: Universidade Tradição -->
-              <article class="glass-panel glass-card-hover rounded-2xl overflow-hidden flex flex-col justify-between">
-                <div>
-                  <div class="h-28 bg-gradient-to-r from-purple-600/20 via-indigo-500/10 to-purple-500/20 border-b border-slate-200/70 dark:border-slate-800 p-5 flex items-center justify-between">
-                    <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30">
-                      Educação Corporativa
-                    </span>
-                    <i data-lucide="graduation-cap" class="w-8 h-8 text-purple-500/70"></i>
-                  </div>
-                  <div class="p-5 space-y-3">
-                    <h3 class="text-xl font-bold">Universidade Tradição</h3>
-                    <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                      Plataforma de aprendizagem corporativa integrada ao CooperSoft, com arquitetura modular orientada a domínios e alta cobertura de testes automatizados.
-                    </p>
-                    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/70 dark:border-slate-800 font-mono">
-                      <div>
-                        <div class="text-sm font-bold text-purple-500">202</div>
-                        <div class="text-[10px] text-slate-500">endpoints API</div>
-                      </div>
-                      <div>
-                        <div class="text-sm font-bold text-purple-500">21</div>
-                        <div class="text-[10px] text-slate-500">domínios funcionais</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="px-5 pb-5">
-                  <button onclick="openCaseModal('universidade')" class="w-full py-2.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-navy-800 hover:bg-purple-600 hover:text-white dark:hover:bg-purple-600 transition-colors">
-                    Estudo de caso →
-                  </button>
-                </div>
-              </article>
-            </div>
-          </div>
-        </section>
+          </section>
 
         <!-- =====================================================================
              VIEW 02: SIMULADOR INTELIGENTE DE ARQUITETURA & ORÇAMENTO 3D
              (Separado do formulário de contato genérico, como amostra de capacidades)
         ====================================================================== -->
-        <section id="view-simulator" class="view-section space-y-8">
-          <!-- Header Banner -->
-          <div class="rounded-3xl p-6 sm:p-8 glass-panel border-l-4 border-l-emerald-500 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div class="space-y-2 max-w-2xl">
-              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-                <i data-lucide="cpu" class="w-3.5 h-3.5"></i> LABORATÓRIO INTERATIVO DE ESCOPO · AI ARCHITECT
-              </div>
-              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                Da sua ideia à arquitetura completa.
-              </h1>
-              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Explore o que posso construir para você: selecione um modelo ou combine camadas de <strong>Frontend, Backend, Banco de Dados e Inteligência Artificial</strong>. Veja a topologia 3D se montar em tempo real e obtenha uma estimativa transparente inicial.
-              </p>
-            </div>
-
-            <!-- Quick Blueprint Presets -->
-            <div class="flex flex-wrap gap-2 shrink-0">
-              <button onclick="applySimPreset('fullstack')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white shadow-md shadow-blue-600/20 hover:bg-blue-500 transition-all">
-                Plataforma SaaS / ERP
-              </button>
-              <button onclick="applySimPreset('vision')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white shadow-md shadow-emerald-600/20 hover:bg-emerald-500 transition-all">
-                Visão Computacional Agro
-              </button>
-              <button onclick="applySimPreset('bi')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-600 text-white shadow-md shadow-cyan-600/20 hover:bg-cyan-500 transition-all">
-                Automação & BI
-              </button>
-              <button onclick="applySimPreset('mobile')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-600 text-white shadow-md shadow-purple-600/20 hover:bg-purple-500 transition-all">
-                App Mobile + API
-              </button>
+        <section id="view-simulator" class="view-section space-y-6">
+<!-- Direct reference layout: header with live topology, 5-stage stepper, workspace and estimate -->
+<div class="glass-panel rounded-3xl p-5 sm:p-7 border-t-4 border-t-emerald-500 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+<div class="lg:col-span-6 space-y-2.5"><span class="font-mono text-xs uppercase tracking-widest text-emerald-500 font-bold">Estúdio Interativo de Engenharia</span><h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Simulador de Arquitetura &amp; Orçamento</h1><p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Configure o escopo em 5 etapas, visualize a renderização CAD 3D das camadas do software em tempo real e gere sua proposta comercial em PDF.</p><div class="flex flex-wrap items-center gap-2 pt-1"><span class="font-mono text-xs px-3 py-1.5 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25">Referência: R$ 130,00 / hora</span><span id="sim-node-counter" class="font-mono text-xs px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">Camadas conectadas</span></div></div>
+<div class="lg:col-span-6 rounded-2xl border border-slate-300/80 dark:border-slate-800 bg-[#040916] overflow-hidden shadow-xl"><div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-b border-slate-800 bg-slate-900/95 text-[10px] font-mono"><span class="text-blue-400 flex items-center gap-1.5 font-bold"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>TOPOLOGIA 3D DO PROJETO</span><div class="flex items-center gap-1.5"><button type="button" onclick="jrCamera('perspective')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-blue-600 text-slate-300">Perspectiva</button><button type="button" onclick="jrCamera('cad')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-emerald-600 text-slate-300">Vista CAD</button><button type="button" id="sim-pause" onclick="jrPause()" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">Pausar</button></div></div><div id="sim-three-container" class="w-full h-[250px] sm:h-[290px] relative cursor-grab"><div class="pointer-events-none absolute bottom-2 left-3 text-[10px] font-mono text-slate-400 z-10">CAD_SOFTWARE_RENDERER // REAL-TIME</div></div><div id="sim-stack-badges" class="px-3 py-2 border-t border-slate-800 bg-slate-900 flex flex-wrap gap-1"></div></div></div>
+<div class="glass-panel rounded-3xl p-4 sm:p-6"><div class="relative flex items-center justify-between max-w-4xl mx-auto"><div class="absolute left-6 right-6 top-5 h-1 bg-slate-200 dark:bg-slate-800 rounded-full"><div id="stepper-progress-fill" class="h-full bg-gradient-to-r from-blue-600 to-emerald-500 rounded-full transition-all duration-300" style="width:0%"></div></div><button type="button" onclick="goToSimStep(1)" aria-label="Solução Base" class="relative z-10 flex flex-col items-center gap-2 group"><span id="stepper-node-1" class="stepper-circle active w-10 h-10 rounded-2xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 flex items-center justify-center font-mono text-xs font-extrabold">01</span><span class="text-[11px] font-bold hidden sm:block">Solução Base</span></button><button type="button" onclick="goToSimStep(2)" aria-label="Camadas & IA" class="relative z-10 flex flex-col items-center gap-2 group"><span id="stepper-node-2" class="stepper-circle  w-10 h-10 rounded-2xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 flex items-center justify-center font-mono text-xs font-extrabold">02</span><span class="text-[11px] font-bold hidden sm:block">Camadas & IA</span></button><button type="button" onclick="goToSimStep(3)" aria-label="Escala & Prazo" class="relative z-10 flex flex-col items-center gap-2 group"><span id="stepper-node-3" class="stepper-circle  w-10 h-10 rounded-2xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 flex items-center justify-center font-mono text-xs font-extrabold">03</span><span class="text-[11px] font-bold hidden sm:block">Escala & Prazo</span></button><button type="button" onclick="goToSimStep(4)" aria-label="Prévia PDF" class="relative z-10 flex flex-col items-center gap-2 group"><span id="stepper-node-4" class="stepper-circle  w-10 h-10 rounded-2xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 flex items-center justify-center font-mono text-xs font-extrabold">04</span><span class="text-[11px] font-bold hidden sm:block">Prévia PDF</span></button><button type="button" onclick="goToSimStep(5)" aria-label="Enviar Proposta" class="relative z-10 flex flex-col items-center gap-2 group"><span id="stepper-node-5" class="stepper-circle  w-10 h-10 rounded-2xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 flex items-center justify-center font-mono text-xs font-extrabold">05</span><span class="text-[11px] font-bold hidden sm:block">Enviar Proposta</span></button></div></div>
+<div id="quote-wizard" class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start"><div class="xl:col-span-7 glass-panel rounded-3xl p-6 sm:p-8 space-y-6">
+<div id="sim-step-1" class="jr-wizard-panel space-y-4"><div><span class="font-mono text-xs text-blue-500 font-bold">01 / ARQUITETURA PRINCIPAL</span><h2 class="text-xl font-extrabold mt-0.5">Qual solução vamos construir?</h2><p class="text-xs text-slate-500 dark:text-slate-400">Selecione o núcleo do sistema. As camadas 3D são atualizadas instantaneamente.</p></div><div id="sim-core-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3"><button type="button" onclick="selectSimCore('web_platform')" data-core="web_platform" class="sim-core-btn sim-option-card text-left p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-navy-900/70 border-2 border-blue-500 bg-blue-500/10 selected"><div class="font-bold text-sm">Sistema Web / Plataforma</div><p class="text-xs text-slate-500 dark:text-slate-400 mt-1">ERP modular, portal corporativo, SaaS ou painel completo.</p><div class="font-mono text-[11px] text-blue-500 font-bold mt-2">120–220h base</div></button><button type="button" onclick="selectSimCore('ai_vision')" data-core="ai_vision" class="sim-core-btn sim-option-card text-left p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-navy-900/70 "><div class="font-bold text-sm">Projeto com IA & Visão Computacional</div><p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Classificação por imagem, YOLO, RAG corporativo ou agentes.</p><div class="font-mono text-[11px] text-emerald-500 font-bold mt-2">80–180h base</div></button><button type="button" onclick="selectSimCore('mobile_ecosystem')" data-core="mobile_ecosystem" class="sim-core-btn sim-option-card text-left p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-navy-900/70 "><div class="font-bold text-sm">Aplicativo Mobile + Backend</div><p class="text-xs text-slate-500 dark:text-slate-400 mt-1">App Android/iOS sincronizado com APIs e banco na nuvem.</p><div class="font-mono text-[11px] text-purple-500 font-bold mt-2">120–240h base</div></button><button type="button" onclick="selectSimCore('automation_bi')" data-core="automation_bi" class="sim-core-btn sim-option-card text-left p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-navy-900/70 "><div class="font-bold text-sm">Automação & Integração de Dados</div><p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Pipelines ETL, webhooks, APIs legadas e BI executivo.</p><div class="font-mono text-[11px] text-amber-500 font-bold mt-2">86–120h base</div></button><button type="button" onclick="selectSimCore('consulting')" data-core="consulting" class="sim-core-btn sim-option-card text-left p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-navy-900/70 "><div class="font-bold text-sm">Consultoria / Arquitetura</div><p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Diagnóstico, planejamento e orientação técnica.</p><div class="font-mono text-[11px] text-blue-500 font-bold mt-2">A combinar</div></button></div></div>
+<div id="sim-step-2" class="jr-wizard-panel space-y-4" hidden><div><span class="font-mono text-xs text-emerald-500 font-bold">02 / MÓDULOS COMPLEMENTARES</span><h2 class="text-xl font-extrabold mt-0.5">Adicione camadas técnicas ao ecossistema</h2><p class="text-xs text-slate-500 dark:text-slate-400">Ative ou desative módulos adicionais para acoplar na topologia 3D.</p></div><div id="extra-layers" class="grid grid-cols-1 sm:grid-cols-2 gap-3"><label class="sim-option-card text-left p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-navy-900/70 cursor-pointer selected"><div class="flex items-center justify-between gap-2"><span class="font-bold text-sm">Interface Web & UX</span><input type="checkbox" id="layer-frontend" checked onchange="recalculateArchitecture()" class="accent-blue-600"></div><p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Frontend responsivo e experiência do usuário</p><span class="font-mono text-[10px] text-emerald-500">36h adicionais fora da base web</span></label><label class="sim-option-card text-left p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-navy-900/70 cursor-pointer selected"><div class="flex items-center justify-between gap-2"><span class="font-bold text-sm">Backend & API própria</span><input type="checkbox" id="layer-backend" checked onchange="recalculateArchitecture()" class="accent-blue-600"></div><p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Serviços, regras de negócio e contratos de integração</p><span class="font-mono text-[10px] text-emerald-500">+32h</span></label><label class="sim-option-card text-left p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-navy-900/70 cursor-pointer selected"><div class="flex items-center justify-between gap-2"><span class="font-bold text-sm">Banco de dados e modelagem</span><input type="checkbox" id="extra-database" checked onchange="recalculateArchitecture()" class="accent-blue-600"></div><p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Persistência e estrutura dos dados</p><span class="font-mono text-[10px] text-emerald-500">+24h</span></label><label class="sim-option-card text-left p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-navy-900/70 cursor-pointer "><div class="flex items-center justify-between gap-2"><span class="font-bold text-sm">Gestão de usuários e permissões</span><input type="checkbox" id="extra-auth"  onchange="recalculateArchitecture()" class="accent-blue-600"></div><p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Autenticação e controle de acesso</p><span class="font-mono text-[10px] text-emerald-500">+28h</span></label><label class="sim-option-card text-left p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-navy-900/70 cursor-pointer "><div class="flex items-center justify-between gap-2"><span class="font-bold text-sm">Motor de IA / Visão Computacional</span><input type="checkbox" id="layer-ai"  onchange="recalculateArchitecture()" class="accent-blue-600"></div><p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Treinamento, inferência, agentes e RAG</p><span class="font-mono text-[10px] text-emerald-500">+64h</span></label><label class="sim-option-card text-left p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-navy-900/70 cursor-pointer "><div class="flex items-center justify-between gap-2"><span class="font-bold text-sm">Canal Mobile / Coleta em Campo</span><input type="checkbox" id="layer-mobile"  onchange="recalculateArchitecture()" class="accent-blue-600"></div><p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Aplicativo integrado e coleta de dados</p><span class="font-mono text-[10px] text-emerald-500">+90h</span></label><label class="sim-option-card text-left p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-navy-900/70 cursor-pointer "><div class="flex items-center justify-between gap-2"><span class="font-bold text-sm">Dashboards & Analytics Executivo</span><input type="checkbox" id="extra-dashboard"  onchange="recalculateArchitecture()" class="accent-blue-600"></div><p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Indicadores, alertas e relatórios</p><span class="font-mono text-[10px] text-emerald-500">+28h</span></label><label class="sim-option-card text-left p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-navy-900/70 cursor-pointer "><div class="flex items-center justify-between gap-2"><span class="font-bold text-sm">Integração ERP / WhatsApp</span><input type="checkbox" id="extra-integrations"  onchange="recalculateArchitecture()" class="accent-blue-600"></div><p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Conectores externos e automação</p><span class="font-mono text-[10px] text-emerald-500">+32h</span></label><label class="sim-option-card text-left p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-navy-900/70 cursor-pointer "><div class="flex items-center justify-between gap-2"><span class="font-bold text-sm">Auditoria e segurança</span><input type="checkbox" id="extra-audit"  onchange="recalculateArchitecture()" class="accent-blue-600"></div><p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Rastreabilidade e controles</p><span class="font-mono text-[10px] text-emerald-500">+36h</span></label><label class="sim-option-card text-left p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-navy-900/70 cursor-pointer "><div class="flex items-center justify-between gap-2"><span class="font-bold text-sm">Migração de dados</span><input type="checkbox" id="extra-migration"  onchange="recalculateArchitecture()" class="accent-blue-600"></div><p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Importação e tratamento de dados existentes</p><span class="font-mono text-[10px] text-emerald-500">+40h</span></label></div></div>
+<div id="sim-step-3" class="jr-wizard-panel space-y-4" hidden><div><span class="font-mono text-xs text-purple-500 font-bold">03 / DIMENSÃO OPERACIONAL</span><h2 class="text-xl font-extrabold mt-0.5">Qual a escala e maturidade desejada?</h2><p class="text-xs text-slate-500 dark:text-slate-400">Ajuste a complexidade, o esforço e o cronograma.</p></div><input id="sim-scale-range" type="hidden" value="1"><div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><button type="button" data-scale="1" onclick="jrScale(1)" class="sim-option-card text-left p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-navy-900/70 selected"><div class="font-mono text-[10px] text-blue-500 font-bold">1x · VALIDAÇÃO</div><div class="font-bold text-sm mt-1">MVP Estratégico</div><p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Núcleo funcional para validar a operação.</p></button><button type="button" data-scale="2" onclick="jrScale(2)" class="sim-option-card text-left p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-navy-900/70 "><div class="font-mono text-[10px] text-blue-500 font-bold">2x · PRODUTO</div><div class="font-bold text-sm mt-1">Produto Completo</div><p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Arquitetura robusta e evolução.</p></button><button type="button" data-scale="3" onclick="jrScale(3)" class="sim-option-card text-left p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-navy-900/70 "><div class="font-mono text-[10px] text-blue-500 font-bold">4x · MULTI-UNIDADE</div><div class="font-bold text-sm mt-1">Ecossistema Enterprise</div><p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Múltiplos módulos e unidades.</p></button></div><p id="sim-scale-label" class="font-mono text-xs text-blue-500"></p><div class="grid sm:grid-cols-2 gap-4"><label class="text-xs font-bold">Horas de desenvolvimento<input id="quote-hours" type="number" min="100" max="20000" step="1" onchange="setQuoteHours()" class="block w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 px-3 py-2.5 mt-1"></label><label class="text-xs font-bold">Início desejado<input id="quote-start" type="date" onchange="recalculateArchitecture()" class="block w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 px-3 py-2.5 mt-1"></label></div><p id="quote-min" class="text-xs text-slate-500"></p><label class="block text-xs font-semibold">Módulos / fluxos: <span id="quote-module-count">1</span><input id="quote-modules" type="range" min="1" max="8" value="1" class="w-full accent-blue-600" oninput="recalculateArchitecture()"></label><label class="block text-xs font-semibold">Preferência de pagamento<select id="quote-payment" class="block w-full mt-1 px-4 py-3 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-200 dark:border-slate-800"><option value="negociar">A combinar</option><option value="marcos">Por marcos de entrega</option><option value="mensal">Faturamento mensal</option><option value="avista">À vista</option></select></label></div>
+<div id="sim-step-4" class="jr-wizard-panel space-y-4" hidden><div class="flex flex-wrap items-center justify-between gap-3"><div><span class="font-mono text-xs text-blue-500 font-bold">04 / DOCUMENTO GERADO EM TEMPO REAL</span><h2 class="text-xl font-extrabold mt-0.5">Prévia da solicitação</h2></div><button type="button" onclick="jrPrintQuote()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-md"><i data-lucide="printer" class="w-4 h-4"></i> Imprimir / salvar PDF</button></div><div id="printable-proposal" class="bg-white text-slate-900 rounded-2xl p-6 sm:p-8 shadow-xl border border-slate-200 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-blue-600 pb-5">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl bg-navy-900 text-white font-mono font-bold text-lg flex items-center justify-center">JR</div>
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900">Jhonathan Ribeiro</h2>
+              <p class="text-xs text-slate-500">Software & AI Architect · Full Stack Engineer · Computer Vision</p>
             </div>
           </div>
-
-          <!-- Interactive Configurator + Live 3D Topology Visualizer -->
-          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-
-            <!-- Left 7 Cols: Interactive Controls -->
-            <div class="xl:col-span-7 space-y-6">
-
-              <!-- Removed sketch analyzer as requested -->
-              <!-- Step 2: Core Solution Type -->
-              <div class="glass-panel rounded-2xl p-6 space-y-4">
-                <span class="font-mono text-xs font-bold text-blue-500">01 // NÚCLEO DA SOLUÇÃO</span>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="sim-core-options">
-                  <button type="button" onclick="selectSimCore('web_platform')" data-core="web_platform" class="sim-core-btn active-core text-left p-4 rounded-xl border-2 border-blue-500 bg-blue-500/10 transition-all">
-                    <div class="flex items-center justify-between mb-1">
-                      <span class="font-bold text-sm">Sistema Web / Plataforma</span>
-                      <i data-lucide="check-circle-2" class="w-4 h-4 text-blue-500"></i>
-                    </div>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">Portal corporativo, ERP, CRM ou SaaS modular completo.</p>
-                  </button>
-
-                  <button type="button" onclick="selectSimCore('ai_vision')" data-core="ai_vision" class="sim-core-btn text-left p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 transition-all">
-                    <div class="flex items-center justify-between mb-1">
-                      <span class="font-bold text-sm">Projeto de IA / Visão Computacional</span>
-                      <i data-lucide="scan-eye" class="w-4 h-4 text-emerald-500"></i>
-                    </div>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">Modelos YOLO, classificação, agentes RAG e inferência em produção.</p>
-                  </button>
-
-                  <button type="button" onclick="selectSimCore('automation_bi')" data-core="automation_bi" class="sim-core-btn text-left p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-cyan-500/50 transition-all">
-                    <div class="flex items-center justify-between mb-1">
-                      <span class="font-bold text-sm">Automação & BI Corporativo</span>
-                      <i data-lucide="bar-chart-3" class="w-4 h-4 text-cyan-500"></i>
-                    </div>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">Pipelines de dados, dashboards executivos e integrações ERP.</p>
-                  </button>
-
-                  <button type="button" onclick="selectSimCore('mobile_ecosystem')" data-core="mobile_ecosystem" class="sim-core-btn text-left p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-purple-500/50 transition-all">
-                    <div class="flex items-center justify-between mb-1">
-                      <span class="font-bold text-sm">Aplicativo Mobile + Backend</span>
-                      <i data-lucide="smartphone" class="w-4 h-4 text-purple-500"></i>
-                    </div>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">App Android/iOS offline-first conectado a APIs robustas.</p>
-                  </button>
-                <button type="button" onclick="selectSimCore('consulting')" data-core="consulting" class="sim-core-btn text-left p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-purple-500/50 transition-all"><div class="flex items-center justify-between mb-1"><span class="font-bold text-sm">Consultoria / Arquitetura</span><i data-lucide="compass" class="w-4 h-4 text-purple-500"></i></div><p class="text-xs text-slate-500 dark:text-slate-400">Diagnóstico e orientação técnica · valor a combinar.</p></button>
-                </div>
-              </div>
-
-              <!-- Step 3: Technical Layers (Toggles that dynamically add 3D nodes!) -->
-              <div class="glass-panel rounded-2xl p-6 space-y-4">
-                <div class="flex items-center justify-between">
-                  <span class="font-mono text-xs font-bold text-emerald-500">02 // CAMADAS DE ENGENHARIA (ADICIONE OU REMOVA NÓS 3D)</span>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-100/70 dark:bg-navy-900/80 border border-slate-200/80 dark:border-slate-800 cursor-pointer hover:border-blue-500/50 transition-all">
-                    <input type="checkbox" id="layer-frontend" checked onchange="recalculateArchitecture()" class="mt-1 rounded text-blue-600 focus:ring-blue-500" />
-                    <div>
-                      <div class="text-xs font-bold">Frontend Moderno & UX</div>
-                      <div class="text-[11px] text-slate-500">React / Next.js / Tailwind responsivo</div>
-                    </div>
-                  </label>
-
-                  <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-100/70 dark:bg-navy-900/80 border border-slate-200/80 dark:border-slate-800 cursor-pointer hover:border-blue-500/50 transition-all">
-                    <input type="checkbox" id="layer-backend" checked onchange="recalculateArchitecture()" class="mt-1 rounded text-blue-600 focus:ring-blue-500" />
-                    <div>
-                      <div class="text-xs font-bold">Backend & API própria</div>
-                      <div class="text-[11px] text-slate-500">Node.js / Python · regras de negócio</div>
-                    </div>
-                  </label>
-
-                  <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-100/70 dark:bg-navy-900/80 border border-slate-200/80 dark:border-slate-800 cursor-pointer hover:border-emerald-500/50 transition-all">
-                    <input type="checkbox" id="layer-ai" onchange="recalculateArchitecture()" class="mt-1 rounded text-emerald-600 focus:ring-emerald-500" />
-                    <div>
-                      <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400">Camada de IA / Visão Computacional</div>
-                      <div class="text-[11px] text-slate-500">Pipeline YOLO, Agentes LLM/RAG ou ML</div>
-                    </div>
-                  </label>
-
-                  <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-100/70 dark:bg-navy-900/80 border border-slate-200/80 dark:border-slate-800 cursor-pointer hover:border-purple-500/50 transition-all">
-                    <input type="checkbox" id="layer-mobile" onchange="recalculateArchitecture()" class="mt-1 rounded text-purple-600 focus:ring-purple-500" />
-                    <div>
-                      <div class="text-xs font-bold text-purple-600 dark:text-purple-400">Canal Mobile ou Integração ERP</div>
-                      <div class="text-[11px] text-slate-500">App dedicado ou conectores legados</div>
-                    </div>
-                  </label>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="extra-layers"></div>
-                <!-- Complexity & Scale Slider -->
-                <div class="pt-3 border-t border-slate-200/70 dark:border-slate-800 space-y-2">
-                  <div class="flex items-center justify-between text-xs">
-                    <span class="font-semibold">Escala & Maturidade do Produto:</span>
-                    <span id="sim-scale-label" class="font-mono font-bold text-blue-500">Intermediário (Produto Completo)</span>
-                  </div>
-                  <input
-                    id="sim-scale-range"
-                    type="range"
-                    min="1"
-                    max="3"
-                    value="2"
-                    oninput="recalculateArchitecture()"
-                    class="w-full accent-blue-600 cursor-pointer"
-                  />
-                  <div class="flex justify-between text-[11px] font-mono text-slate-400">
-                    <span>1. MVP Validável</span>
-                    <span>2. Produto Completo</span>
-                    <span>3. Escala Corporativa</span>
-                  </div>
-                </div>
-              </div>
-            <div class="glass-panel rounded-2xl p-6 space-y-4"><span class="font-mono text-xs font-bold text-blue-500">03 // DIMENSIONAMENTO & CRONOGRAMA</span><div class="grid sm:grid-cols-2 gap-4"><label class="space-y-1 text-xs font-semibold">Horas de desenvolvimento<input id="quote-hours" type="number" min="100" max="20000" step="1" class="block w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-200 dark:border-slate-800" onchange="setQuoteHours()"></label><label class="space-y-1 text-xs font-semibold">Início desejado<input id="quote-start" type="date" class="block w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-200 dark:border-slate-800" onchange="recalculateArchitecture()"></label></div><p id="quote-min" class="text-xs text-slate-500"></p><label class="block text-xs font-semibold">Módulos / fluxos adicionais <span id="quote-module-count">1</span><input id="quote-modules" type="range" min="1" max="8" value="1" class="block w-full accent-blue-600" oninput="recalculateArchitecture()"></label><label class="block text-xs font-semibold">Preferência de pagamento<select id="quote-payment" class="block w-full mt-1 px-4 py-3 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-200 dark:border-slate-800"><option value="negociar">A combinar</option><option value="marcos">Por marcos de entrega</option><option value="mensal">Faturamento mensal</option><option value="avista">À vista</option></select></label></div>
-            </div>
-
-            <!-- Right 5 Cols: Real-Time 3D Architecture Topology + Investment Estimate -->
-            <div class="xl:col-span-5 space-y-5 lg:sticky lg:top-20">
-              <!-- Dedicated Three.js Architecture Visualizer -->
-              <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-950 overflow-hidden shadow-xl">
-                <div class="flex items-center justify-between px-4 py-2.5 border-b border-slate-800 bg-slate-900/90 text-[11px] font-mono">
-                  <span class="text-emerald-400 flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                    TOPOLOGIA 3D DO PROJETO
-                  </span>
-                  <span id="sim-node-counter" class="text-slate-400">4 nós ativos</span>
-                </div>
-                <div id="sim-three-container" class="w-full h-[230px] relative cursor-grab active:cursor-grabbing"></div>
-                <div id="sim-stack-badges" class="px-4 py-2.5 border-t border-slate-800 bg-slate-900/70 flex flex-wrap gap-1.5">
-                  <!-- Populated dynamically -->
-                </div>
-              </div>
-
-              <!-- Transparent Investment Summary Card -->
-              <div class="glass-panel rounded-2xl p-6 border-t-4 border-t-blue-500 space-y-4">
-                <div class="flex items-center justify-between">
-                  <span class="font-mono text-[11px] uppercase tracking-wider text-slate-400">Investimento Estimado</span>
-                  <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-blue-500/15 text-blue-500">Base R$ 130/h</span>
-                </div>
-
-                <div>
-                  <h3 id="sim-summary-title" class="text-sm font-semibold text-slate-600 dark:text-slate-300">Sistema Web / Plataforma</h3>
-                  <div id="sim-price-range" class="font-mono text-2xl sm:text-3xl font-extrabold text-blue-600 dark:text-blue-400 mt-1">
-                    R$ 36.000 – R$ 66.000
-                  </div>
-                </div>
-
-                <div id="sim-breakdown-list" class="space-y-1.5 text-xs border-y border-slate-200/70 dark:border-slate-800 py-3">
-                  <!-- Breakdown items populated by JS -->
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                  <div class="p-3 rounded-xl bg-slate-100/80 dark:bg-navy-900">
-                    <div class="text-[10px] font-mono text-slate-400">ESFORÇO ESTIMADO</div>
-                    <div id="sim-hours-range" class="font-mono text-base font-bold mt-0.5">240–440 h</div>
-                  </div>
-                  <div class="p-3 rounded-xl bg-slate-100/80 dark:bg-navy-900">
-                    <div class="text-[10px] font-mono text-slate-400">DIAS CORRIDOS (3H/DIA ÚTIL)</div>
-                    <div id="sim-days-range" class="font-mono text-base font-bold mt-0.5">30–55 dias</div>
-                  </div>
-                </div>
-
-                <p id="quote-finish" class="text-xs text-slate-500 dark:text-slate-400"></p><div class="flex flex-col sm:flex-row gap-2.5 pt-1">
-                  <button onclick="openProposalModal()" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-500 shadow-lg shadow-blue-600/20 transition-all">
-                    <i data-lucide="file-text" class="w-4 h-4"></i>
-                    Gerar Prévia Executiva (PDF)
-                  </button>
-                  <button onclick="sendSimulationToContact()" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500 hover:text-white transition-all">
-                    Enviar solicitação <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                  </button>
-                </div>
-
-                <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                  * Estimativa inicial transparente sem compromisso. Escopo técnico e cronograma são refinados em diagnóstico conjunto.
-                </p>
-              </div>
-            </div>
+          <div class="sm:text-right">
+            <div class="font-mono text-[11px] font-bold text-blue-600">ESTIMATIVA TÉCNICO-COMERCIAL</div>
+            <div class="text-lg font-extrabold text-slate-900">Esboço de Arquitetura</div>
           </div>
-        </section>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
+          <div>
+            <div class="font-mono text-[10px] text-slate-400">REFERÊNCIA</div>
+            <div id="prop-ref" class="font-mono font-bold mt-0.5">JR-2026-8841</div>
+          </div>
+          <div>
+            <div class="font-mono text-[10px] text-slate-400">EMISSÃO</div>
+            <div id="prop-date" class="font-mono font-bold mt-0.5">09/12/2026</div>
+          </div>
+          <div>
+            <div class="font-mono text-[10px] text-slate-400">STATUS</div>
+            <div class="font-mono font-bold text-emerald-600 mt-0.5">Preliminar · A validar</div>
+          </div>
+        </div>
+
+        <div class="space-y-2"><h4 class="font-mono text-xs font-bold text-blue-600 border-l-4 border-blue-600 pl-2.5">01 / SOLICITANTE</h4><div class="grid sm:grid-cols-2 gap-3 text-xs"><div>Responsável: <b id="quote-preview-name">A definir</b></div><div>Empresa: <b id="quote-preview-company">Não informada</b></div><div>E-mail: <b id="quote-preview-email">A definir</b></div></div></div><div class="space-y-2"><h4 class="font-mono text-xs font-bold text-blue-600 border-l-4 border-blue-600 pl-2.5">02 / DESAFIO E OBJETIVO</h4><p id="quote-preview-message" class="text-xs text-slate-700"></p></div><div class="space-y-2">
+          <h4 class="font-mono text-xs font-bold text-blue-600 border-l-4 border-blue-600 pl-2.5">03 / ARQUITETURA & STACK RECOMENDADA</h4>
+          <p id="prop-arch-summary" class="text-xs text-slate-700 leading-relaxed"></p>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="font-mono text-xs font-bold text-blue-600 border-l-4 border-blue-600 pl-2.5">04 / COMPOSIÇÃO DE ESFORÇO & INVESTIMENTO</h4>
+          <div id="prop-table-items" class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden text-xs"></div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="font-mono text-[10px] text-blue-600 font-bold">ESFORÇO TOTAL ESTIMADO</div>
+            <div id="prop-total-hours" class="font-mono text-xl font-extrabold text-slate-900">240–440 h</div>
+          </div>
+          <div class="sm:text-right">
+            <div class="font-mono text-[10px] text-blue-600 font-bold">INVESTIMENTO ESTIMADO</div>
+            <div id="prop-total-price" class="font-mono text-xl font-extrabold text-blue-700">R$ 36.000 – R$ 66.000</div>
+          </div>
+        </div>
+
+        <p id="proposal-schedule" class="text-xs text-slate-700"></p><p class="text-[11px] text-slate-500 leading-relaxed">
+          Documento gerado automaticamente pelo Simulador de Arquitetura de Jhonathan Ribeiro. Estimativa não vinculante para referência inicial de planejamento.
+        </p>
+      </div></div>
+<div id="sim-step-5" class="jr-wizard-panel space-y-5" hidden><div><span class="font-mono text-xs text-emerald-500 font-bold">05 / FINALIZAR &amp; ENVIAR SOLICITAÇÃO</span><h2 class="text-xl font-extrabold mt-0.5">Enviar esboço de orçamento para análise técnica</h2><p class="text-xs text-slate-500 dark:text-slate-400">Preencha seus dados para registrar a proposta configurada. Os dados também atualizam a prévia da Etapa 04.</p></div><div id="quote-form-slot"></div><div id="sim-loading-box" hidden class="p-6 rounded-2xl border border-blue-500/40 bg-blue-500/10 text-center space-y-3"><div class="w-10 h-10 mx-auto rounded-full border-4 border-blue-500 border-t-transparent animate-spin"></div><div class="font-mono text-xs font-bold text-blue-500">COMPILANDO TOPOLOGIA &amp; ENVIANDO PROPOSTA...</div></div><div id="sim-success-box" hidden class="p-6 rounded-2xl border border-emerald-500/50 bg-emerald-500/10 text-center space-y-3"><h3 class="font-extrabold text-emerald-500">Solicitação enviada com sucesso!</h3><p class="text-sm" id="quote-success-ref"></p><button type="button" onclick="goToSimStep(4)" class="glass-panel px-4 py-2 rounded-xl text-xs font-bold">Revisar PDF</button></div></div>
+<div class="pt-5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2"><button type="button" id="quote-prev" onclick="goToSimStep(jrStep-1)" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold glass-panel"><i data-lucide="arrow-left" class="w-4 h-4"></i> Voltar</button><span id="quote-step-label" class="font-mono text-xs text-slate-400">ETAPA 01 / 05</span><button type="button" id="quote-next" onclick="goToSimStep(jrStep+1)" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-500 shadow-md">Próxima etapa <i data-lucide="arrow-right" class="w-4 h-4"></i></button></div></div>
+<div class="xl:col-span-5 space-y-5 lg:sticky lg:top-20"><div class="glass-panel rounded-3xl p-6 border-t-4 border-t-blue-500 space-y-4"><div class="flex items-center justify-between"><span class="font-mono text-[11px] uppercase tracking-wider text-slate-400 font-bold">Investimento Estimado</span><span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-blue-500/15 text-blue-600 dark:text-blue-400 font-bold">R$ 130,00/h</span></div><div><div id="sim-summary-title" class="text-xs font-semibold text-slate-500 dark:text-slate-400">Sistema Web / Plataforma</div><div id="sim-price-range" class="font-mono text-2xl sm:text-3xl font-extrabold text-blue-600 dark:text-blue-400 mt-1">Calculando...</div></div><div id="sim-breakdown-list" class="space-y-1.5 text-xs border-y border-slate-200 dark:border-slate-800 py-3"></div><div class="grid grid-cols-2 gap-3"><div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-navy-900"><div class="text-[10px] font-mono text-slate-400">ESFORÇO ESTIMADO</div><div id="sim-hours-range" class="font-mono text-base font-bold mt-0.5">—</div></div><div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-navy-900"><div class="text-[10px] font-mono text-slate-400">DIAS CORRIDOS · 3H/DIA ÚTIL</div><div id="sim-days-range" class="font-mono text-base font-bold mt-0.5">—</div></div></div><p id="quote-finish" class="text-xs text-slate-500"></p><p class="text-[11px] text-slate-500">Estimativa não vinculante. Escopo e disponibilidade sujeitos à validação técnica.</p></div></div></div></section>
 
         <!-- =====================================================================
              VIEW 03: PORTFÓLIO & ESTUDOS DE CASO
@@ -1206,61 +875,7 @@
       </div>
 
       <!-- Printable Document Body -->
-      <div id="printable-proposal" class="space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-blue-600 pb-5">
-          <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-xl bg-navy-900 text-white font-mono font-bold text-lg flex items-center justify-center">JR</div>
-            <div>
-              <h2 class="text-xl font-extrabold text-slate-900">Jhonathan Ribeiro</h2>
-              <p class="text-xs text-slate-500">Software & AI Architect · Full Stack Engineer · Computer Vision</p>
-            </div>
-          </div>
-          <div class="sm:text-right">
-            <div class="font-mono text-[11px] font-bold text-blue-600">ESTIMATIVA TÉCNICO-COMERCIAL</div>
-            <div class="text-lg font-extrabold text-slate-900">Esboço de Arquitetura</div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-3 gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
-          <div>
-            <div class="font-mono text-[10px] text-slate-400">REFERÊNCIA</div>
-            <div id="prop-ref" class="font-mono font-bold mt-0.5">JR-2026-8841</div>
-          </div>
-          <div>
-            <div class="font-mono text-[10px] text-slate-400">EMISSÃO</div>
-            <div id="prop-date" class="font-mono font-bold mt-0.5">09/12/2026</div>
-          </div>
-          <div>
-            <div class="font-mono text-[10px] text-slate-400">STATUS</div>
-            <div class="font-mono font-bold text-emerald-600 mt-0.5">Preliminar · A validar</div>
-          </div>
-        </div>
-
-        <div class="space-y-2">
-          <h4 class="font-mono text-xs font-bold text-blue-600 border-l-4 border-blue-600 pl-2.5">01 / ARQUITETURA & STACK RECOMENDADA</h4>
-          <p id="prop-arch-summary" class="text-xs text-slate-700 leading-relaxed"></p>
-        </div>
-
-        <div class="space-y-2">
-          <h4 class="font-mono text-xs font-bold text-blue-600 border-l-4 border-blue-600 pl-2.5">02 / COMPOSIÇÃO DE ESFORÇO & INVESTIMENTO</h4>
-          <div id="prop-table-items" class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden text-xs"></div>
-        </div>
-
-        <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div class="font-mono text-[10px] text-blue-600 font-bold">ESFORÇO TOTAL ESTIMADO</div>
-            <div id="prop-total-hours" class="font-mono text-xl font-extrabold text-slate-900">240–440 h</div>
-          </div>
-          <div class="sm:text-right">
-            <div class="font-mono text-[10px] text-blue-600 font-bold">INVESTIMENTO ESTIMADO</div>
-            <div id="prop-total-price" class="font-mono text-xl font-extrabold text-blue-700">R$ 36.000 – R$ 66.000</div>
-          </div>
-        </div>
-
-        <p id="proposal-schedule" class="text-xs text-slate-700"></p><p class="text-[11px] text-slate-500 leading-relaxed">
-          Documento gerado automaticamente pelo Simulador de Arquitetura de Jhonathan Ribeiro. Estimativa não vinculante para referência inicial de planejamento.
-        </p>
-      </div>
+      
     </div>
   </div>
 
@@ -1666,6 +1281,6 @@
       window.addEventListener('resize', handleResizeAllCanvases);
     };
   </script>
-<script src="/js/quote-model.js?v=6"></script><script src="/js/reference-integration.js?v=2"></script><script src="/js/software-workflow-3d.js?v=2"></script>
-<script src="/js/reference-public-ui.js?v=3"></script></body>
+<script src="/js/quote-model.js?v=6"></script><script src="/js/reference-integration.js?v=3"></script><script src="/js/software-workflow-3d.js?v=3"></script>
+<script src="/js/software-diorama.js?v=1"></script><script src="/js/reference-public-ui.js?v=4"></script></body>
 </html>
