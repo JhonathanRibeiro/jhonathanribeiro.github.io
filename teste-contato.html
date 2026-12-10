@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Teste temporário — contato do portfólio</title>
 <script src="/js/quote-model.js"></script>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <style>
 body{font-family:system-ui,-apple-system,sans-serif;max-width:720px;margin:32px auto;padding:0 16px;color:#111}
 h1{font-size:22px}h2{font-size:17px;margin-top:28px}
@@ -69,10 +68,11 @@ async function init() {
     cfgEl.textContent = "Contato habilitado. Site key carregada.";
     await new Promise(function (resolve, reject) {
       if (window.turnstile) { resolve(); return; }
-      var t = setInterval(function () {
-        if (window.turnstile) { clearInterval(t); resolve(); }
-      }, 200);
-      setTimeout(function () { clearInterval(t); reject(new Error("turnstile não carregou")); }, 15000);
+      var s = document.createElement("script");
+      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      s.onload = resolve;
+      s.onerror = function () { reject(new Error("turnstile não carregou")); };
+      document.head.append(s);
     });
     turnstile.ready(function () {
       widgetId = turnstile.render("#challenge", {
