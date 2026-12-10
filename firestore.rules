@@ -10,6 +10,7 @@ service cloud.firestore {
   match /privateArticles/{id} {allow get,create,update,delete: if admin(); allow list: if false;}
   match /contentVersions/{id} {allow read,create: if admin(); allow update,delete: if false;}
   match /auditLogs/{id} {allow read,create: if admin(); allow update,delete: if false;}
+  match /contactRequests/{id} {allow read: if admin(); allow write: if false;}
   match /{doc=**} {allow read,write: if false;}
  }
 }
