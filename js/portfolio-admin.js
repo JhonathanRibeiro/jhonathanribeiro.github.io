@@ -60,7 +60,7 @@ var ADMIN = {
 var ADMIN_TABS = [
   ["dashboard", "Dashboard"], ["artigos", "Artigos"], ["projetos", "Projetos"],
   ["github", "GitHub"], ["perfil", "Perfil"], ["experiencia", "Experiência"],
-  ["formacao", "Formação"], ["contatos", "Contatos"], ["midia", "Mídia"],
+  ["formacao", "Formação"], ["contatos", "Contatos"], ["solicitacoes","Solicitações"], ["midia", "Mídia"],
   ["indicadores", "Indicadores"], ["comparacoes", "Comparações"],
   ["importar", "Importar / Exportar"], ["versoes", "Versões & Backup"],
   ["config", "Configurações"], ["paginas","Páginas do site"], ["analytics","Acessos"]
@@ -241,7 +241,7 @@ function adminBanner() {
   return "";
 }
 function adminTabsHtml(){
- var groups=[["VISÃO GERAL",[["dashboard","Visão geral","dashboard"]]],["CADASTROS",[["paginas","Páginas do site","article"],["artigos","Artigos","article"],["projetos","Projetos","folder"],["github","GitHub","code"],["midia","Biblioteca de mídia","image"]]],["PERFIL PROFISSIONAL",[["perfil","Perfil","person"],["experiencia","Experiência","briefcase"],["formacao","Formação","school"],["contatos","Contatos","contact"]]],["GESTÃO",[["indicadores","Indicadores","chart"],["comparacoes","Comparações","chart"],["importar","Importar / Exportar","folder"],["versoes","Versões & Backup","history"]]],["SISTEMA",[["config","Configurações","settings"],["analytics","Configuração Analytics","chart"]]]];
+ var groups=[["VISÃO GERAL",[["dashboard","Visão geral","dashboard"]]],["CADASTROS",[["paginas","Páginas do site","article"],["artigos","Artigos","article"],["projetos","Projetos","folder"],["github","GitHub","code"],["midia","Biblioteca de mídia","image"]]],["PERFIL PROFISSIONAL",[["perfil","Perfil","person"],["experiencia","Experiência","briefcase"],["formacao","Formação","school"],["contatos","Contatos","contact"]]],["GESTÃO",[["solicitacoes","Solicitações recebidas","contact"],["indicadores","Indicadores","chart"],["comparacoes","Comparações","chart"],["importar","Importar / Exportar","folder"],["versoes","Versões & Backup","history"]]],["SISTEMA",[["config","Configurações","settings"],["analytics","Configuração Analytics","chart"]]]];
  return '<nav class="pa-nav" aria-label="Menu administrativo">'+groups.map(g=>'<div class="pa-nav-group"><div class="pa-nav-title">'+g[0]+'</div>'+g[1].map(t=>'<button type="button" data-tab="'+t[0]+'" class="pa-nav-item '+(ADMIN.tab===t[0]?"on":"")+'" '+(ADMIN.tab===t[0]?'aria-current="page"':'')+'>'+adminIcon(t[2])+'<span>'+t[1]+'</span></button>').join("")+'</div>').join("")+'</nav>';
 }
 function renderAdmin() {
@@ -338,6 +338,7 @@ function moduleHtml(tab) {
     case "experiencia": return experienceHtml();
     case "formacao": return educationHtml();
     case "contatos": return contactsHtml();
+    case "solicitacoes": return requestsHtml();
     case "midia": return mediaHtml();
     case "indicadores": return indicatorsHtml();
     case "comparacoes": return comparisonsHtml();
@@ -434,8 +435,9 @@ function projectFormHtml(id) {
     '<div class="fld"><label for="pf-sit">Situação</label><select id="pf-sit">' + SITUACOES.map(function (x) { return '<option value="' + esc(x) + '"' + (v.situacao === x ? " selected" : "") + ">" + esc(x) + "</option>"; }).join("") + "</select></div></div>" +
     '<div class="admin-grid2"><div class="fld"><label for="pf-origem">Origem</label><select id="pf-origem"><option value="corporativa"' + (v.origem === "corporativa" ? " selected" : "") + '>Corporativa</option><option value="academica"' + (v.origem === "academica" ? " selected" : "") + '>Acadêmica</option><option value="pessoal"' + (v.origem === "pessoal" ? " selected" : "") + ">Pessoal / Open Source</option></select></div>" +
     '<div class="fld"><label for="pf-principal">Projeto principal</label><input id="pf-principal" maxlength="80" value="' + esc(v.projeto_principal) + '"></div></div>' +
+    '<div class="admin-grid2"><div class="fld"><label for="pf-capa">Capa do estudo de caso (URL HTTPS)</label><input id="pf-capa" value="' + esc(v.capa||"") + '"></div><div class="fld"><label for="pf-capa-alt">Texto alternativo da capa</label><input id="pf-capa-alt" value="' + esc(v.capa_alt||"") + '"></div></div>' +
     '<div class="fld"><label for="pf-resumo">Resumo</label><textarea id="pf-resumo" maxlength="600">' + esc(v.resumo) + "</textarea></div>" +
-    '<div class="fld"><label for="pf-detalhes">Descrição detalhada / estudo de caso (problema, objetivo, contribuição, arquitetura, desafios, resultados, evolução)</label><textarea id="pf-detalhes" style="min-height:160px">' + esc(v.detalhes) + "</textarea></div>" +
+    '<div class="fld"><label for="pf-detalhes">Descrição detalhada / estudo de caso (Markdown: títulos, listas e parágrafos)</label><textarea id="pf-detalhes" style="min-height:160px">' + esc(v.detalhes) + "</textarea></div>" +
     '<div class="admin-grid2"><div class="fld"><label for="pf-tec">Tecnologias (separadas por vírgula)</label><input id="pf-tec" maxlength="300" value="' + esc((v.tecnologias || []).join(", ")) + '"></div>' +
     '<div class="fld"><label for="pf-area">Área de aplicação</label><input id="pf-area" maxlength="80" value="' + esc(v.area) + '"></div></div>' +
     '<div class="admin-grid2"><div class="fld"><label for="pf-tipo">Tipo de solução</label><input id="pf-tipo" maxlength="80" value="' + esc(v.tipo) + '"></div>' +
@@ -451,7 +453,7 @@ function saveProject(id) {
   var nome = val("pf-nome").trim();
   if (!nome) { ADMIN.notice = "O nome do projeto é obrigatório."; renderAdmin(); return; }
   var slug = slugify(val("pf-slug") || nome); if(ADMIN.store.projects.some(x=>x.slug===slug&&x.id!==id)){ADMIN.notice="Slug já utilizado.";renderAdmin();return;}
-  var data = { nome: nome, slug: slug, categoria: val("pf-cat").trim() || "Ecossistema CooperSoft", situacao: val("pf-sit"), origem: val("pf-origem"), resumo: val("pf-resumo").trim(), detalhes: val("pf-detalhes").trim(), tecnologias: val("pf-tec").split(",").map(function (t) { return t.trim(); }).filter(Boolean).slice(0, 20), area: val("pf-area").trim(), tipo: val("pf-tipo").trim(), projeto_principal: val("pf-principal").trim(), destaque: !!document.getElementById("pf-destaque").checked, visivel: !!document.getElementById("pf-visivel").checked, epic: val("pf-epic").trim(), escopo: val("pf-escopo").trim(), resultado: val("pf-resultado").trim(), atualizado_em: todayISO() };
+  var data = { nome: nome, slug: slug, categoria: val("pf-cat").trim() || "Ecossistema CooperSoft", situacao: val("pf-sit"), origem: val("pf-origem"), resumo: val("pf-resumo").trim(), detalhes: val("pf-detalhes").trim(), capa: articleImageUrl(val("pf-capa").trim())||"", capa_alt: val("pf-capa-alt").trim(), tecnologias: val("pf-tec").split(",").map(function (t) { return t.trim(); }).filter(Boolean).slice(0, 20), area: val("pf-area").trim(), tipo: val("pf-tipo").trim(), projeto_principal: val("pf-principal").trim(), destaque: !!document.getElementById("pf-destaque").checked, visivel: !!document.getElementById("pf-visivel").checked, epic: val("pf-epic").trim(), escopo: val("pf-escopo").trim(), resultado: val("pf-resultado").trim(), atualizado_em: todayISO() };
   var s = ADMIN.store;
   if (id) {
     var p = s.projects.find(function (x) { return x.id === id; });
@@ -1155,7 +1157,7 @@ async function doLogout(message){
 var CONTENT_KEYS=["articles","projects","repos","profile","experiences","education","contacts","media","comparisons","indicators","settings"];
 function publicProjection(key,value){
   if(key==="articles")return value.filter(x=>x.status==="publicado").map(x=>({id:x.id,slug:x.slug,titulo:x.titulo,subtitulo:x.subtitulo,resumo:x.resumo,categoria:x.categoria,tags:x.tags,conteudo:x.conteudo,conteudo_html:x.conteudo_html?sanitizeArticleHtml(x.conteudo_html):"",formato:x.formato||"markdown",capa:articleImageUrl(x.capa)||"",capa_alt:x.capa_alt||"",seo_titulo:x.seo_titulo||"",seo_descricao:x.seo_descricao||"",publicado_em:x.publicado_em||"",leitura_min:x.leitura_min,atualizado_em:x.atualizado_em}));
-  if(key==="projects")return value.filter(isPublicProject).map(x=>({id:x.id,slug:x.slug,nome:x.nome,categoria:x.categoria,situacao:x.situacao,origem:x.origem,resumo:x.resumo,detalhes:x.detalhes,tecnologias:x.tecnologias,area:x.area,tipo:x.tipo,projeto_principal:x.projeto_principal,destaque:x.destaque,epic:x.epic||"",escopo:x.escopo||"",resultado_esperado:x.resultado||"",status_documentado:x.status_documentado||"",observacao:x.observacao||"",categorias:x.categorias?.length?x.categorias:[x.categoria],visivel:true}));
+  if(key==="projects")return value.filter(isPublicProject).map(x=>({id:x.id,slug:x.slug,nome:x.nome,categoria:x.categoria,situacao:x.situacao,origem:x.origem,resumo:x.resumo,detalhes:x.detalhes,capa:articleImageUrl(x.capa)||"",capa_alt:x.capa_alt||"",tecnologias:x.tecnologias,area:x.area,tipo:x.tipo,projeto_principal:x.projeto_principal,destaque:x.destaque,epic:x.epic||"",escopo:x.escopo||"",resultado_esperado:x.resultado||"",status_documentado:x.status_documentado||"",observacao:x.observacao||"",categorias:x.categorias?.length?x.categorias:[x.categoria],visivel:true}));
   if(key==="repos")return value.filter(x=>x.visivel!==false).map(x=>({nome:x.nome,url:x.url,categoria:x.categoria,tipo:x.tipo,linguagem:x.linguagem,stars:x.stars,forks:x.forks,descricao:x.descricao,descricao_personalizada:x.descricao_personalizada,finalidade:x.finalidade,destaque:x.destaque}));
   if(key==="contacts")return value.filter(x=>x.visivel===true);
   if(key==="media")return value.filter(x=>x.visibilidade==="publico").map(x=>({id:x.id,nome:x.nome,tipo:x.tipo,alt:x.alt,path:x.path||"",url:x.url||""}));
@@ -1237,3 +1239,6 @@ function initAdmin(){
 }
 initAdmin();
 
+
+function requestsHtml(){return sectionHead("Solicitações recebidas","Contatos e orçamentos registrados. Consulta somente leitura.",'<button type="button" class="btn primary" onclick="loadContactRequests()">Atualizar solicitações</button><div id="jr-requests-results" role="status"><p>Use Atualizar para consultar os últimos 100 registros.</p></div>');}
+async function loadContactRequests(){const host=document.getElementById("jr-requests-results");if(!host||!ADMIN.fb||!ADMIN.user||ADMIN.demo)return;host.textContent="Consultando solicitações…";try{const f=ADMIN.fb.fns,snap=await f.getDocs(f.query(f.collection(ADMIN.fb.db,"contactRequests"),f.orderBy("createdAt","desc"),f.limit(100)));if(!host.isConnected)return;host.replaceChildren();if(snap.empty){host.textContent="Nenhuma solicitação registrada.";return;}for(const doc of snap.docs){const d=doc.data(),el=document.createElement("details");el.className="card";const title=document.createElement("summary");title.textContent=[doc.id,d.kind==="quote"?"Orçamento":"Contato",d.name,d.mailStatus].filter(Boolean).join(" · ");el.append(title);const pre=document.createElement("pre");pre.style.whiteSpace="pre-wrap";pre.textContent=JSON.stringify(Object.fromEntries(Object.entries(d).filter(([key])=>key!=="fingerprint")),null,2);el.append(pre);host.append(el);}}catch(e){if(host.isConnected)host.textContent="Não foi possível consultar. Verifique a sessão, as regras e a conexão.";}}
