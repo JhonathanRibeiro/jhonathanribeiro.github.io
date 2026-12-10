@@ -1,0 +1,37 @@
+/* JR Dev – public identity only. Admin UI is intentionally excluded. */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+:root{--jr-graphite:#0D1117;--jr-ice:#F0F6FC;--jr-tech:#10B981;--jr-link:#0A66C2;--jr-slate:#6E7681}
+body.jr-reference-root{--bg-primary:#F0F6FC;--bg-secondary:#fff;--bg-glass:#ffffffed;--border-subtle:#d0d7de;--text-primary:#0d1117;--text-secondary:#424a53;--grid-line:#0a66c209;--jr-accent:#047857;--jr-link-ink:#0a66c2;background:var(--bg-primary);color:var(--text-primary);font-family:Inter,system-ui,sans-serif}
+html.dark body.jr-reference-root{--bg-primary:#0D1117;--bg-secondary:#161b22;--bg-glass:#161b22ed;--border-subtle:#30363d;--text-primary:#F0F6FC;--text-secondary:#a0aab5;--grid-line:#10b9810b;--jr-accent:#34d399;--jr-link-ink:#63afe8}
+.jr-reference-root :is(h1,h2,h3,h4),.jr-reference-details:not(.admin-page) :is(h1,h2,h3,h4){font-family:Montserrat,Inter,sans-serif!important;letter-spacing:-.025em}
+.jr-reference-root .nav-item.active,.jr-reference-root .sim-option-card.selected,.jr-reference-root .sim-core-btn.selected{background:#10b98118!important;border:1px solid #10b98185!important;color:var(--jr-accent)!important;box-shadow:none!important}
+.jr-reference-root .glass-card-hover:hover,.jr-reference-root .portfolio-card:hover{border-color:#10b98190!important;box-shadow:0 14px 36px -22px #10b98170!important}
+.jr-reference-root .stepper-circle.active,.jr-reference-root .stepper-circle.completed{background:#10B981!important;color:#0D1117!important;box-shadow:none!important}
+.jr-reference-root #view-simulator .jr-quote-form #contact-submit{background:#10B981!important;color:#0D1117!important}
+.jr-reference-root .jr-blog-cover{background-color:#161b22!important;background-image:linear-gradient(90deg,#10b98115 1px,transparent 1px),linear-gradient(#10b98115 1px,transparent 1px),linear-gradient(135deg,#0d1117,#163b32)!important;color:#34d399!important;border-color:#30363d!important}
+.jr-reference-root .jr-article-body a,.jr-back-link{color:var(--jr-link-ink);font-weight:600}
+.jr-reference-root .jr-article-body pre{background:#0d1117;color:#f0f6fc}
+.jr-reference-root :is(button,a,input,select,textarea):focus-visible{outline:2px solid var(--jr-accent);outline-offset:3px}
+.jr-reference-root .jr-editorial-page{max-width:1024px;margin-inline:auto;border-top:3px solid var(--jr-tech);line-height:1.7;overflow-wrap:anywhere}
+.jr-editorial-page :is(h1,.page-title){font-size:clamp(1.7rem,3vw,2.6rem);line-height:1.2;margin:.4em 0}
+.jr-editorial-page h2{font-size:1.35rem;margin:1.25em 0 .5em}
+.jr-editorial-page h3{font-size:1.1rem;margin:1.1em 0 .4em}
+.jr-editorial-page :is(p,li,.sub,.lead){color:var(--text-secondary);margin:.6em 0}
+.jr-editorial-page ul{list-style:disc;padding-left:1.4em}
+.jr-editorial-page .tag,.jr-editorial-page .chips span{display:inline-block;color:var(--jr-accent);background:#10b98114;border:1px solid #10b98144;padding:3px 9px;border-radius:8px;font-size:.78rem}
+.jr-editorial-page :is(.grid2,.grid3,.stats){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:1rem 0}
+.jr-editorial-page :is(.card,.stat,.tl){border:1px solid var(--border-subtle);background:var(--bg-secondary);border-radius:14px;padding:16px}
+.jr-editorial-page .timeline{display:grid;gap:12px}.jr-editorial-page .tl time,.jr-editorial-page .co{color:var(--jr-accent);font-size:.85rem}
+.jr-editorial-page .stat strong{display:block;font-size:1.45rem;color:var(--jr-accent)}.jr-editorial-page .stat span{font-size:.8rem}
+.jr-editorial-page :is(.flow,.chips,.cta){display:flex;gap:8px;flex-wrap:wrap;margin:1rem 0;align-items:center}
+.jr-editorial-page .step{border:1px solid var(--border-subtle);padding:8px 12px;border-radius:8px}
+.jr-editorial-page a{color:var(--jr-link-ink);text-decoration:underline}.jr-editorial-page img{max-width:100%;height:auto;border-radius:12px}
+.jr-editorial-page table{display:block;overflow:auto;max-width:100%}.jr-editorial-page td,.jr-editorial-page th{border:1px solid var(--border-subtle);padding:8px}
+.jr-editorial-page [hidden]{display:none!important}
+@media(min-width:1024px){.jr-reference-root .jr-main-content:has(#view-home.active){max-width:1680px;padding-block:clamp(12px,2.2vh,32px)}.jr-reference-root #view-home.active{min-height:calc(100dvh - 124px);display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,2vh,20px)}.jr-reference-root #view-home.active>*{margin-top:0}.jr-reference-root .jr-home-hero{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(12px,2vw,30px);padding:clamp(16px,2.5vw,36px)}.jr-reference-root .jr-home-hero>div{grid-column:auto!important;min-width:0}.jr-reference-root #hero-three-container{height:clamp(260px,calc(100dvh - 315px),680px)!important}.jr-reference-root .jr-home-hero h1{font-size:clamp(1.65rem,2.6vw,2.85rem)}}
+@media(min-width:1024px) and (max-height:800px){.jr-reference-root #view-home .jr-home-hero>div:first-child>*{margin-top:10px}.jr-reference-root #view-home .jr-home-hero p{font-size:.88rem}.jr-reference-root .jr-home-links{padding:8px}.jr-reference-root .jr-home-hero{padding:16px}}
+body.jr-reference-details:not(.admin-page){--bg:#F0F6FC;--surface:#fff;--surface2:#f6f8fa;--ink:#0d1117;--muted:#424a53;--line:#d0d7de;--side:#fff;--sideInk:#0d1117;--sideMut:#57606a;--sideLine:#d0d7de;--blue:#0A66C2;--jr-glass:#fff}
+html[data-theme=dark] body.jr-reference-details:not(.admin-page){--bg:#0D1117;--surface:#161b22;--surface2:#21262d;--ink:#F0F6FC;--muted:#a0aab5;--line:#30363d;--side:#0d1117;--sideInk:#f0f6fc;--sideMut:#a0aab5;--sideLine:#30363d;--blue:#34d399;--jr-glass:#161b22}
+.jr-reference-details:not(.admin-page) .side-nav a.active{background:#10b98118!important;border-color:#10b98180!important}
+.jr-curriculum{background:#0D1117;font-family:Inter,Arial,sans-serif}.jr-curriculum .toolbar :is(a,button){background:#0A66C2;color:#F0F6FC}.jr-curriculum .sheet{color:#0d1117;background:white}.jr-curriculum .mark{background:#0d1117;color:#F0F6FC}.jr-curriculum h2{color:#047857}.jr-curriculum .hero{border-color:#10B981}
+@media print{.jr-curriculum{background:white}.jr-reference-root #printable-proposal{background:white!important;color:#0d1117!important}}

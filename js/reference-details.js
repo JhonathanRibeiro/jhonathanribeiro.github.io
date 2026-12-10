@@ -1,7 +1,7 @@
 (function(){
-  const primary=new Set(["inicio","sobre","projetos","artigos","artigo","contato","metodo"]);
+  const primary=new Set(["inicio","sobre","perfil","experiencia","formacao","pesquisa","stack","solucoes","impacto","projetos","projeto","catalogo","artigos","artigo","contato","metodo"]);
   const route=()=>location.hash.replace(/^#\/?/,"")||"inicio";
-  function redirect(){if(primary.has(route().split("/")[0])){location.replace("/"+location.search+"#/"+route());return true;}return false;}
+  function redirect(){if(primary.has(route().split("/")[0])||route().startsWith("projeto-")){location.replace("/"+location.search+"#/"+route());return true;}return false;}
   if(redirect())return;
   const admin=()=>route().split("/")[0]==="admin";
   const paths=[["inicio","Início","compass","01"],["contato/orcamento","Orçamento","cpu","3D"],["projetos","Portfólio","layers","86"],["sobre","Sobre mim","git-branch",""],["artigos","Blog","book-open",""],["contato","Contato","send",""]];
