@@ -174,7 +174,7 @@
       }
     }
   </style>
-<style>@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}#contact-submit:disabled{opacity:.55;cursor:not-allowed}@media print{#proposal-modal{position:static!important;display:block!important;padding:0!important}#proposal-modal>div:first-child{display:none!important}#proposal-modal>div:nth-child(2){max-height:none!important;overflow:visible!important;box-shadow:none!important;max-width:none!important;padding:0!important}#printable-proposal{position:static!important}body:has(#proposal-modal.flex)>*:not(#proposal-modal){display:none!important}#prop-table-items>div{break-inside:avoid}}</style><link rel="stylesheet" href="/css/reference-public.css?v=2"></head>
+<style>@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}#contact-submit:disabled{opacity:.55;cursor:not-allowed}@media print{#proposal-modal{position:static!important;display:block!important;padding:0!important}#proposal-modal>div:first-child{display:none!important}#proposal-modal>div:nth-child(2){max-height:none!important;overflow:visible!important;box-shadow:none!important;max-width:none!important;padding:0!important}#printable-proposal{position:static!important}body:has(#proposal-modal.flex)>*:not(#proposal-modal){display:none!important}#prop-table-items>div{break-inside:avoid}}</style><link rel="stylesheet" href="/css/reference-public.css?v=3"></head>
 <body class="jr-reference-root font-sans antialiased selection:bg-blue-500 selection:text-white">
 
   <!-- Toast Notification System (Zero alert() policy) -->
@@ -1353,6 +1353,7 @@
     // -------------------------------------------------------------------------
     function navigateTo(viewId) {
       state.currentView = viewId;
+      if(viewId!=="article")document.title="Jhonathan Ribeiro — Software & AI Architect | Full Stack Engineer";
 
       // Update Sections
       document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
@@ -1370,6 +1371,7 @@
         simulator: '/ laboratorio / simulador-arquitetura-3d',
         portfolio: '/ portfolio / estudos-de-caso',
         about: '/ sobre / fluxo-de-engenharia',
+        article: '/ blog / artigo',
         blog: '/ pesquisa / artigos-tecnicos',
         contact: '/ contato / canal-direto'
       };
@@ -1431,67 +1433,17 @@
     let heroMouseX = 0, heroMouseY = 0;
 
     function initHeroThree() {
-      const container = document.getElementById('hero-three-container');
-      if (!container || typeof THREE === 'undefined') return;
-
-      const width = container.clientWidth || 400;
-      const height = container.clientHeight || 320;
-
-      heroScene = new THREE.Scene();
-      heroCamera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-      heroCamera.position.z = 5.4;
-
-      heroRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      heroRenderer.setSize(width, height);
-      heroRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      container.appendChild(heroRenderer.domElement);
-
-      heroGroup = new THREE.Group();
-      heroScene.add(heroGroup);
-
-      // 1. Geodesic Neural Wireframe Sphere
-      const icoGeo = new THREE.IcosahedronGeometry(1.45, 2);
-      const wireMat = new THREE.MeshBasicMaterial({
-        color: 0x3b82f6,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.38
-      });
-      heroInnerMesh = new THREE.Mesh(icoGeo, wireMat);
-      heroGroup.add(heroInnerMesh);
-
-      // 2. Synaptic Vertex Nodes (Glowing Emerald & Purple Dots)
-      const vertices = icoGeo.attributes.position.array;
-      const nodeGeo = new THREE.BufferGeometry();
-      nodeGeo.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
-      const nodeMat = new THREE.PointsMaterial({
-        color: 0x10b981,
-        size: 0.085,
-        transparent: true,
-        opacity: 0.95
-      });
-      heroParticles = new THREE.Points(nodeGeo, nodeMat);
-      heroGroup.add(heroParticles);
-
-      // 3. Computer Vision Orbital Scanning Rings
-      const ringGeo1 = new THREE.TorusGeometry(2.05, 0.015, 16, 100);
-      const ringMat1 = new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.55 });
-      heroOuterRing = new THREE.Mesh(ringGeo1, ringMat1);
-      heroOuterRing.rotation.x = Math.PI / 3;
-      heroGroup.add(heroOuterRing);
-
-      const ringGeo2 = new THREE.TorusGeometry(2.3, 0.01, 16, 100);
-      const ringMat2 = new THREE.MeshBasicMaterial({ color: 0x8b5cf6, transparent: true, opacity: 0.4 });
-      const ring2 = new THREE.Mesh(ringGeo2, ringMat2);
-      ring2.rotation.y = Math.PI / 4;
-      heroGroup.add(ring2);
-
-      // Mouse & Touch Parallax Interaction
-      container.addEventListener('mousemove', (e) => {
-        const rect = container.getBoundingClientRect();
-        heroMouseX = ((e.clientX - rect.left) / rect.width - 0.5) * 1.4;
-        heroMouseY = ((e.clientY - rect.top) / rect.height - 0.5) * 1.4;
-      });
+      const container=document.getElementById('hero-three-container');if(!container||typeof THREE==='undefined')return;
+      heroScene=new THREE.Scene();heroCamera=new THREE.PerspectiveCamera(45,(container.clientWidth||400)/Math.max(container.clientHeight||340,1),.1,100);heroCamera.position.set(0,1.4,6.2);heroCamera.lookAt(0,0,0);
+      heroRenderer=new THREE.WebGLRenderer({antialias:true,alpha:true});heroRenderer.setPixelRatio(Math.min(devicePixelRatio,2));heroRenderer.setSize(container.clientWidth||400,container.clientHeight||340);container.appendChild(heroRenderer.domElement);
+      heroGroup=new THREE.Group();heroScene.add(heroGroup);
+      // Geometry copied from the supplied HTML reference.
+      heroInnerMesh=new THREE.Mesh(new THREE.IcosahedronGeometry(1.45,2),new THREE.MeshBasicMaterial({color:0x3b82f6,wireframe:true,transparent:true,opacity:.42}));heroGroup.add(heroInnerMesh);
+      heroGroup.add(new THREE.Mesh(new THREE.OctahedronGeometry(.75,1),new THREE.MeshBasicMaterial({color:0x10b981,wireframe:true,transparent:true,opacity:.85})));
+      heroOuterRing=new THREE.Mesh(new THREE.TorusGeometry(2.15,.025,16,100),new THREE.MeshBasicMaterial({color:0x10b981,transparent:true,opacity:.65}));heroOuterRing.rotation.x=Math.PI/3;heroGroup.add(heroOuterRing);
+      const ring2=new THREE.Mesh(new THREE.TorusGeometry(2.45,.02,16,100),new THREE.MeshBasicMaterial({color:0x8b5cf6,transparent:true,opacity:.5}));ring2.rotation.y=Math.PI/4;heroGroup.add(ring2);
+      const geo=new THREE.SphereGeometry(.06,12,12);for(let n=0;n<24;n++){const phi=Math.acos(-1+2*n/24),theta=Math.sqrt(24*Math.PI)*phi,m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:n%2===0?0x38bdf8:0x34d399}));m.position.setFromSphericalCoords(1.52,phi,theta);heroGroup.add(m);}
+      let down=false,x=0,y=0;container.addEventListener("pointerdown",e=>{down=true;x=e.clientX;y=e.clientY;container.setPointerCapture?.(e.pointerId);});container.addEventListener("pointerup",()=>down=false);container.addEventListener("pointercancel",()=>down=false);container.addEventListener("pointermove",e=>{if(!down)return;heroGroup.rotation.y+=(e.clientX-x)*.008;heroGroup.rotation.x+=(e.clientY-y)*.008;x=e.clientX;y=e.clientY;});
     }
 
     function toggleHeroRotation() {
@@ -1505,83 +1457,25 @@
     // -------------------------------------------------------------------------
     let simScene, simCamera, simRenderer, simArchGroup;
 
-    function initSimThree() {
-      const container = document.getElementById('sim-three-container');
-      if (!container || typeof THREE === 'undefined') return;
-
-      const width = container.clientWidth || 400;
-      const height = container.clientHeight || 230;
-
-      simScene = new THREE.Scene();
-      simCamera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-      simCamera.position.set(0, 0.4, 5.2);
-
-      simRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      simRenderer.setSize(width, height);
-      simRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      container.appendChild(simRenderer.domElement);
-
-      simArchGroup = new THREE.Group();
-      simScene.add(simArchGroup);
-
-      rebuildSimTopology3D(['frontend', 'backend']);
+    function initSimThree(){
+      const container=document.getElementById("sim-three-container");if(!container||typeof THREE==="undefined")return;
+      simScene=new THREE.Scene();simCamera=new THREE.PerspectiveCamera(42,(container.clientWidth||400)/Math.max(container.clientHeight||230,1),.1,100);simCamera.position.set(4.2,3.1,4.8);simCamera.lookAt(0,.4,0);
+      simRenderer=new THREE.WebGLRenderer({antialias:true,alpha:true});simRenderer.setPixelRatio(Math.min(devicePixelRatio,2));simRenderer.setSize(container.clientWidth||400,container.clientHeight||230);container.appendChild(simRenderer.domElement);
+      simScene.add(new THREE.AmbientLight(0xffffff,.8));const light=new THREE.DirectionalLight(0x60a5fa,1.1);light.position.set(4,8,5);simScene.add(light);const grid=new THREE.GridHelper(6,12,0x2563eb,0x1e293b);grid.position.y=-.8;simScene.add(grid);
+      simArchGroup=new THREE.Group();simScene.add(simArchGroup);rebuildSimTopology3D(["frontend","backend"]);
     }
-
-    function rebuildSimTopology3D(activeLayers) {
-      if (!simArchGroup || typeof THREE === 'undefined') return;
-
-      // Clear previous nodes
-      while (simArchGroup.children.length > 0) {
-        const child=simArchGroup.children[0];child.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});simArchGroup.remove(child);
-      }
-
-      const layerConfigs = {
-        frontend: { pos: [-1.7, 0.5, 0], color: 0x3b82f6, size: 0.36 },
-        backend:  { pos: [0, 0, 0],     color: 0x06b6d4, size: 0.46 },
-        ai:       { pos: [1.7, 0.6, 0.3], color: 0x10b981, size: 0.44 },
-        mobile:   { pos: [0, -0.95, 0.6], color: 0x8b5cf6, size: 0.34 },database:{pos:[-1.2,-1.1,-.2],color:0x06b6d4,size:.27},auth:{pos:[1.2,-1.1,-.2],color:0x8b5cf6,size:.27},integrations:{pos:[-1.8,-.25,.5],color:0x10b981,size:.24},dashboard:{pos:[1.8,-.25,.5],color:0x3b82f6,size:.24},audit:{pos:[0,1.3,-.3],color:0xf59e0b,size:.26},migration:{pos:[0,-1.4,-.3],color:0x06b6d4,size:.24}
-      };
-
-      const points = [];
-
-      activeLayers.forEach((key) => {
-        const cfg = layerConfigs[key];
-        if (!cfg) return;
-
-        const geo = new THREE.OctahedronGeometry(cfg.size, 1);
-        const mat = new THREE.MeshBasicMaterial({
-          color: cfg.color,
-          wireframe: true
-        });
-        const mesh = new THREE.Mesh(geo, mat);
-        mesh.position.set(...cfg.pos);
-
-        // Inner solid core
-        const coreGeo = new THREE.SphereGeometry(cfg.size * 0.42, 16, 16);
-        const coreMat = new THREE.MeshBasicMaterial({ color: cfg.color });
-        const core = new THREE.Mesh(coreGeo, coreMat);
-        mesh.add(core);
-
-        simArchGroup.add(mesh);
-        points.push(new THREE.Vector3(...cfg.pos));
-      });
-
-      // Connect all active architectural nodes with synaptic lines
-      for (let i = 0; i < points.length; i++) {
-        for (let j = i + 1; j < points.length; j++) {
-          const lineGeo = new THREE.BufferGeometry().setFromPoints([points[i], points[j]]);
-          const lineMat = new THREE.LineBasicMaterial({
-            color: 0x64748b,
-            transparent: true,
-            opacity: 0.65
-          });
-          const line = new THREE.Line(lineGeo, lineMat);
-          simArchGroup.add(line);
-        }
-      }
-
-      const counter = document.getElementById('sim-node-counter');
-      if (counter) counter.textContent = `${activeLayers.length} camadas conectadas`;
+    function rebuildSimTopology3D(activeLayers){
+      if(!simArchGroup||typeof THREE==="undefined")return;
+      while(simArchGroup.children.length){const child=simArchGroup.children[0];child.traverse(o=>{o.geometry?.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material?.dispose();});simArchGroup.remove(child);}
+      const active=new Set(activeLayers);const add=(geom,color,x,y,z,basic=false)=>{const mat=basic?new THREE.MeshBasicMaterial({color}):new THREE.MeshStandardMaterial({color,transparent:true,opacity:.85});const m=new THREE.Mesh(geom,mat);m.position.set(x,y,z);simArchGroup.add(m);if(!basic){const edges=new THREE.LineSegments(new THREE.EdgesGeometry(geom),new THREE.LineBasicMaterial({color:0xb7dbff,transparent:true,opacity:.55}));m.add(edges);}return m;};
+      // Literal CAD layer shapes and colors from the provided HTML, with real selected layers.
+      if(active.has("database"))add(new THREE.CylinderGeometry(1.1,1.1,.35,24),0x8b5cf6,0,-.35,0);
+      if(active.has("backend"))add(new THREE.BoxGeometry(2.1,.25,1.5),0x2563eb,0,.25,0);
+      if(active.has("frontend"))add(new THREE.BoxGeometry(2.3,.14,1.7),0x38bdf8,0,.85,0);
+      if(active.has("ai")){const ring=add(new THREE.TorusGeometry(1.65,.05,12,48),0x10b981,0,.45,0,true);ring.rotation.x=Math.PI/2;}
+      if(active.has("mobile"))add(new THREE.BoxGeometry(.45,.8,.12),0xf59e0b,1.75,.65,.4);
+      const satellites=[["auth",0x8b5cf6],["integrations",0x10b981],["dashboard",0x3b82f6],["audit",0xf59e0b],["migration",0x06b6d4]].filter(([k])=>active.has(k));
+      satellites.forEach(([k,c],n)=>{const a=2*Math.PI*n/Math.max(1,satellites.length)+.6,x=1.95*Math.cos(a),z=1.95*Math.sin(a);add(new THREE.BoxGeometry(.43,.35,.43),c,x,.15,z);const link=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,.25,0),new THREE.Vector3(x,.15,z)]),new THREE.LineBasicMaterial({color:c,transparent:true,opacity:.6}));simArchGroup.add(link);});
     }
 
     function updateThreeThemes() {
@@ -1611,9 +1505,7 @@
 
       if (state.currentView==="home" && !document.hidden && heroGroup && state.heroRotating && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         heroGroup.rotation.y += 0.0045;
-        heroGroup.rotation.x += (heroMouseY * 0.4 - heroGroup.rotation.x) * 0.04;
-        heroGroup.rotation.z += (heroMouseX * 0.2 - heroGroup.rotation.z) * 0.04;
-        if (heroOuterRing) heroOuterRing.rotation.z -= 0.008;
+        
       }
 
       if (state.currentView==="home" && !document.hidden && heroRenderer && heroScene && heroCamera) {
@@ -1622,12 +1514,7 @@
 
       if (state.currentView==="simulator" && !document.hidden && simArchGroup && !window.jrSimPaused && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         simArchGroup.rotation.y += 0.007;
-        simArchGroup.children.forEach((child, idx) => {
-          if (child.isMesh) {
-            child.rotation.x += 0.01;
-            child.rotation.y += 0.012 + idx * 0.002;
-          }
-        });
+        
       }
 
       if (state.currentView==="simulator" && !document.hidden && simRenderer && simScene && simCamera) {
@@ -1780,5 +1667,5 @@
     };
   </script>
 <script src="/js/quote-model.js?v=6"></script><script src="/js/reference-integration.js?v=2"></script><script src="/js/software-workflow-3d.js?v=2"></script>
-<script src="/js/reference-public-ui.js?v=2"></script></body>
+<script src="/js/reference-public-ui.js?v=3"></script></body>
 </html>

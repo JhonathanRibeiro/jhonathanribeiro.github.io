@@ -33,3 +33,5 @@ body.jr-reference-details:not(.admin-page) .jr-route-tabs{border-radius:16px!imp
 body.jr-reference-details:not(.admin-page) #jr-return-reference{display:none!important}
 @media(min-width:1280px){body.jr-reference-details:not(.admin-page){--sidew:320px}}
 @media(prefers-reduced-motion:reduce){.jr-blog-cover svg,.jr-cover-orbit{animation:none!important}}
+
+@media print{body.jr-reference-root.jr-printing{display:block!important;min-height:0!important;margin:0!important;background:white!important}body.jr-printing>:not(#printable-proposal){display:none!important}body.jr-printing>#printable-proposal{position:static!important;display:block!important;max-width:none!important;width:auto!important;margin:0!important;padding:12mm!important;border:none!important;box-shadow:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
