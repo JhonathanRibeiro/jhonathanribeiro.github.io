@@ -25,7 +25,7 @@
 <link rel="stylesheet" href="/css/portfolio-premium.css?v=1">
 <link rel="stylesheet" href="/css/portfolio-studio.css?v=1">
 <link rel="stylesheet" href="/css/portfolio-cinematic.css?v=2">
-<link rel="stylesheet" href="/css/reference-public.css?v=6"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/css/jr-brand.css?v=1"><script>(function(){var r=location.hash.replace(/^#\\/?/,"")||"inicio";if(r.split("/")[0]!=="admin")location.replace("/"+location.search+"#/"+r);})();</script></head>
+<link rel="stylesheet" href="/css/reference-public.css?v=6"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/css/jr-brand.css?v=1"><script>(function(){var r=location.hash.slice(1).split("/").filter(Boolean).join("/")||"inicio";if(r.split("/")[0]!=="admin")location.replace("/"+location.search+"#/"+r);})();</script></head>
 <body class="jr-reference-details"><a href="/#/inicio" style="position:fixed;right:18px;bottom:70px;z-index:40;padding:9px 13px;background:#2164d8;color:white;border-radius:9px;font:600 12px Inter,sans-serif" id="jr-return-reference">Voltar ao portfólio</a><style>body.admin-page #jr-return-reference{display:none}</style>
 <div class="layout">
 <aside class="sidebar" id="sidebar" aria-label="Navegação lateral">
@@ -480,11 +480,11 @@
 <script src="/js/vendor/qrcode.js"></script>
 <script src="/js/portfolio-editorial.js?v=5"></script>
 <script src="/js/portfolio-admin-ui.js?v=6"></script>
-<script src="/js/portfolio-admin.js?v=12"></script>
+<script src="/js/portfolio-admin.js?v=13"></script>
 <script src="/js/portfolio-content.js?v=7"></script>
 <script src="/js/portfolio-article-storage.js?v=6"></script>
 <script src="/js/portfolio-git-editorial.js?v=3"></script>
-<script src="/js/portfolio-cms.js?v=8"></script>
+<script src="/js/jr-page-schema.js?v=1"></script><script src="/js/portfolio-cms.js?v=9"></script>
 <script src="/js/portfolio-analytics.js?v=7"></script>
 <script src="/js/portfolio-feedback.js?v=2"></script>
 <script src="/js/portfolio-experience.js?v=4"></script>
@@ -492,6 +492,6 @@
 <script src="/js/quote-model.js?v=5"></script>
 <script src="/js/portfolio-studio.js?v=2"></script>
 <script src="/js/portfolio-cinematic.js?v=4"></script>
-<script src="/js/reference-details.js?v=5"></script><script src="/js/portfolio-bootstrap.js?v=9"></script>
+<script src="/js/reference-details.js?v=6"></script><script src="/js/portfolio-bootstrap.js?v=9"></script>
 </body>
 </html>
