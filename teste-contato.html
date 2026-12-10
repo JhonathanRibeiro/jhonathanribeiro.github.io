@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste temporário — contato do portfólio</title>
+<script src="/js/quote-model.js"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<style>
+body{font-family:system-ui,-apple-system,sans-serif;max-width:720px;margin:32px auto;padding:0 16px;color:#111}
+h1{font-size:22px}h2{font-size:17px;margin-top:28px}
+button{padding:10px 18px;font-size:15px;cursor:pointer;margin:6px 0}
+button:disabled{opacity:.5;cursor:not-allowed}
+pre{background:#f4f4f4;padding:12px;overflow:auto;font-size:13px;white-space:pre-wrap}
+.note{background:#fff8e1;border:1px solid #f0d48a;padding:10px 12px;font-size:14px}
+#challenge{margin:12px 0}
+</style>
+</head>
+<body>
+<h1>Teste temporário — pipeline de contato</h1>
+<p class="note">Página temporária de teste. Será removida do repositório após a verificação. Nenhum dado real de visitante é usado aqui.</p>
+<p id="cfg">Verificando configuração…</p>
+<div id="challenge"></div>
+
+<h2>1. Contato simples</h2>
+<button id="btn-contact" type="button" disabled>Enviar contato de teste</button>
+<pre id="out-contact">Aguardando…</pre>
+
+<h2>2. Proposta (orçamento)</h2>
+<button id="btn-quote" type="button" disabled>Enviar proposta de teste</button>
+<pre id="out-quote">Aguardando…</pre>
+
+<script>
+var API = "https://jr-editorial.rjhonathanribeiro.workers.dev";
+var siteKey = null, widgetId = null;
+var refContact = null, refQuote = null;
+
+function newRef() {
+  return "JR-" + new Date().getFullYear() + "-" +
+    crypto.randomUUID().replaceAll("-", "").slice(0, 16).toUpperCase();
+}
+function nextBusinessDay() {
+  // Data futura (5 dias à frente), caindo em dia útil, no fuso de São Paulo.
+  var parts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+  var y = +parts.find(function (x) { return x.type === "year"; }).value;
+  var m = +parts.find(function (x) { return x.type === "month"; }).value - 1;
+  var d = +parts.find(function (x) { return x.type === "day"; }).value;
+  var dt = new Date(Date.UTC(y, m, d + 5));
+  while (dt.getUTCDay() === 0 || dt.getUTCDay() === 6) dt.setUTCDate(dt.getUTCDate() + 1);
+  return dt.toISOString().slice(0, 10);
+}
+function quoteHours(start) {
+  try {
+    if (window.JRQuote && JRQuote.version === "2026-12-v3") {
+      var est = JRQuote.estimate("web", "mvp", ["api", "database"], 130, 1, null, start);
+      if (est && est.minimum) return est.minimum;
+    }
+  } catch (e) {}
+  return 203; // mínimo calculado para web/mvp + api + database, módulos = 1
+}
+
+async function init() {
+  var cfgEl = document.getElementById("cfg");
+  try {
+    var r = await fetch(API + "/contact-config", { cache: "no-store" });
+    var cfg = await r.json();
+    if (!r.ok || !cfg.enabled || !cfg.siteKey) throw new Error("contato desabilitado");
+    siteKey = cfg.siteKey;
+    cfgEl.textContent = "Contato habilitado. Site key carregada.";
+    await new Promise(function (resolve, reject) {
+      if (window.turnstile) { resolve(); return; }
+      var t = setInterval(function () {
+        if (window.turnstile) { clearInterval(t); resolve(); }
+      }, 200);
+      setTimeout(function () { clearInterval(t); reject(new Error("turnstile não carregou")); }, 15000);
+    });
+    turnstile.ready(function () {
+      widgetId = turnstile.render("#challenge", {
+        sitekey: siteKey,
+        action: "portfolio_contact",
+        callback: function () {
+          document.getElementById("btn-contact").disabled = false;
+          document.getElementById("btn-quote").disabled = false;
+          cfgEl.textContent = "Verificação concluída. Pode enviar os testes.";
+        },
+        "expired-callback": function () {
+          document.getElementById("btn-contact").disabled = true;
+          document.getElementById("btn-quote").disabled = true;
+        },
+        "error-callback": function () {
+          cfgEl.textContent = "Verificação indisponível.";
+        }
+      });
+    });
+  } catch (e) {
+    cfgEl.textContent = "Envio direto ainda não configurado: " + (e && e.message ? e.message : e);
+  }
+}
+
+async function send(kind) {
+  var out = document.getElementById(kind === "quote" ? "out-quote" : "out-contact");
+  var token = turnstile.getResponse(widgetId);
+  if (!token) { out.textContent = "Sem token do Turnstile. Resolva o desafio e tente de novo."; return; }
+  var ref = newRef();
+  if (kind === "quote") refQuote = ref; else refContact = ref;
+  var payload = {
+    kind: kind,
+    reference: ref,
+    name: kind === "quote" ? "Teste Pipeline Proposta" : "Teste Pipeline Contato",
+    company: "Empresa Teste LTDA",
+    email: "teste@exemplo.com",
+    message: kind === "quote"
+      ? "Mensagem de teste do pipeline de proposta do portfólio. Este é um envio de teste, por favor desconsiderar."
+      : "Mensagem de teste do pipeline de contato do portfólio. Este é um envio de teste, por favor desconsiderar.",
+    consent: true,
+    website: "",
+    token: token,
+    version: "2026-12-v3"
+  };
+  if (kind === "quote") {
+    var start = nextBusinessDay();
+    payload.type = "web";
+    payload.level = "mvp";
+    payload.features = ["api", "database"];
+    payload.modules = 1;
+    payload.hours = quoteHours(start);
+    payload.start = start;
+    payload.payment = "marcos";
+  }
+  out.textContent = "Enviando " + kind + " · referência " + ref + " …";
+  try {
+    var r = await fetch(API + "/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    var data = await r.json();
+    out.textContent = "HTTP " + r.status + " · referência " + ref + " · payload horas=" +
+      (payload.hours || "-") + " início=" + (payload.start || "-") + "\n" + JSON.stringify(data, null, 2);
+  } catch (e) {
+    out.textContent = "Falha de rede: " + (e && e.message ? e.message : e);
+  }
+  try { turnstile.reset(widgetId); } catch (e) {}
+  document.getElementById("btn-contact").disabled = false;
+  document.getElementById("btn-quote").disabled = false;
+}
+
+document.getElementById("btn-contact").addEventListener("click", function () { send("contact"); });
+document.getElementById("btn-quote").addEventListener("click", function () { send("quote"); });
+init();
+</script>
+</body>
+</html>
