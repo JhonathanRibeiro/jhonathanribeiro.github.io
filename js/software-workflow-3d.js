@@ -60,8 +60,8 @@
   }
   function buildStation(p,i){
     const g=new THREE.Group();g.position.set(p.pos[0],0,p.pos[1]);scene.add(g);
-    box(g,2.75,.18,2.5,0,.12,0,0x0c2037);
-    const slab=box(g,2.45,.1,2.2,0,.26,0,0x162b45);
+    box(g,2.75,.18,2.5,0,.12,0,0x172d45);
+    const slab=box(g,2.45,.1,2.2,0,.26,0,0x25435c);
     const rim=new THREE.LineSegments(new THREE.EdgesGeometry(slab.geometry),new THREE.LineBasicMaterial({color:p.color,transparent:true,opacity:.9}));rim.position.copy(slab.position);g.add(rim);
     const obj=new THREE.Group();obj.position.y=.33;g.add(obj);
     const c=p.color, dark=0x203a57, bright=0x96b5d8;
@@ -100,7 +100,7 @@
     if(!window.THREE){failed=true;return;}
     try{
       scene=new THREE.Scene();camera=new THREE.OrthographicCamera(-7,7,4,-4,.1,100);
-      camera.position.set(.4,11.5,12);camera.lookAt(0,0,0);
+      camera.position.set(.1,10.4,12.8);camera.lookAt(0,0,0);
       renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power"});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.setClearColor(0x050b17,1);
       renderer.domElement.style.display="block";renderer.domElement.setAttribute("aria-hidden","true");host.appendChild(renderer.domElement);
       scene.add(new THREE.HemisphereLight(0xd8edff,0x15203a,1.45));const key=new THREE.DirectionalLight(0xcce6ff,1.15);key.position.set(-4,10,6);scene.add(key);const fill=new THREE.DirectionalLight(0x409bff,.75);fill.position.set(7,5,-6);scene.add(fill);
@@ -123,13 +123,13 @@
   function resize(){
     if(!renderer||failed||!host.clientWidth)return;
     const w=host.clientWidth,h=host.clientHeight||320,a=w/h;
-    const half=Math.max(4.3,6.9/a);
+    const half=Math.max(4.55,6.9/a);
     camera.left=-half*a;camera.right=half*a;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();renderer.setSize(w,h);draw();
   }
   function draw(){
     if(!renderer||failed||!scene||!camera||!host.clientWidth)return;
     const p=phaseIndex(index);
-    stations.forEach((s,i)=>{const active=i===p;s.rim.material.opacity=active?1:.45;s.light.material.emissiveIntensity=active?1.6:.22;s.obj.position.y=.33+(active&&playing?.055*Math.sin(visualTime*2.2):0);});
+    stations.forEach((s,i)=>{const active=i===p;s.rim.material.opacity=active?1:.85;s.light.material.emissiveIntensity=active?1.6:.22;s.obj.position.y=.33+(active&&playing?.055*Math.sin(visualTime*2.2):0);});
     packets.forEach((m,i)=>{const [a,b]=route[i];const u=playing?(visualTime*.65+i*.17)%1:.5;m.position.copy(a).lerp(b,u);m.position.y=.46;m.rotation.y=visualTime*1.1;m.material.emissiveIntensity=i===p?1.7:.38;});
     renderer.render(scene,camera);
   }

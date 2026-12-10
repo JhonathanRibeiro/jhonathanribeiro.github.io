@@ -32,10 +32,10 @@
           },
           colors: {
             navy: {
-              950: '#050912',
-              900: '#070d19',
-              850: '#0b1324',
-              800: '#0f192e',
+              950: '#050A15',
+              900: '#091122',
+              850: '#0F1A30',
+              800: '#162442',
               700: '#162440',
             },
             electric: '#3b82f6',
@@ -174,8 +174,8 @@
       }
     }
   </style>
-<style>@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}#contact-submit:disabled{opacity:.55;cursor:not-allowed}@media print{#proposal-modal{position:static!important;display:block!important;padding:0!important}#proposal-modal>div:first-child{display:none!important}#proposal-modal>div:nth-child(2){max-height:none!important;overflow:visible!important;box-shadow:none!important;max-width:none!important;padding:0!important}#printable-proposal{position:static!important}body:has(#proposal-modal.flex)>*:not(#proposal-modal){display:none!important}#prop-table-items>div{break-inside:avoid}}</style></head>
-<body class="font-sans antialiased selection:bg-blue-500 selection:text-white">
+<style>@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}#contact-submit:disabled{opacity:.55;cursor:not-allowed}@media print{#proposal-modal{position:static!important;display:block!important;padding:0!important}#proposal-modal>div:first-child{display:none!important}#proposal-modal>div:nth-child(2){max-height:none!important;overflow:visible!important;box-shadow:none!important;max-width:none!important;padding:0!important}#printable-proposal{position:static!important}body:has(#proposal-modal.flex)>*:not(#proposal-modal){display:none!important}#prop-table-items>div{break-inside:avoid}}</style><link rel="stylesheet" href="/css/reference-public.css?v=2"></head>
+<body class="jr-reference-root font-sans antialiased selection:bg-blue-500 selection:text-white">
 
   <!-- Toast Notification System (Zero alert() policy) -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -1054,54 +1054,7 @@
         <!-- =====================================================================
              VIEW 05: BLOG TÉCNICO & PESQUISA CIENTÍFICA
         ====================================================================== -->
-        <section id="view-blog" class="view-section space-y-8">
-          <div class="space-y-2">
-            <span class="font-mono text-xs uppercase tracking-widest text-purple-500 font-semibold">Publicações & Notas Técnicas</span>
-            <h1 class="text-3xl font-extrabold tracking-tight">Artigos sobre Engenharia & Visão Computacional</h1>
-            <p class="text-sm text-slate-600 dark:text-slate-400">Textos sobre o que construí em produção e minha pesquisa em visão computacional.</p>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <article class="glass-panel glass-card-hover rounded-2xl p-6 flex flex-col justify-between space-y-4">
-              <div class="space-y-3">
-                <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Série SoyVision · IA</span>
-                <h3 class="text-lg font-bold leading-snug">SoyVision: IA para classificar grãos no escopo de 14 unidades</h3>
-                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                  O problema real no recebimento de grãos, o pipeline com YOLO e CVAT, e o que a implantação em campo ensinou sobre qualidade de dataset.
-                </p>
-              </div>
-              <button onclick="showToast('Artigo técnico completo disponível no repositório editorial.', 'info')" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1">
-                Ler resumo técnico <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-              </button>
-            </article>
-
-            <article class="glass-panel glass-card-hover rounded-2xl p-6 flex flex-col justify-between space-y-4">
-              <div class="space-y-3">
-                <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-blue-500/15 text-blue-600 dark:text-blue-400">Engenharia de Software</span>
-                <h3 class="text-lg font-bold leading-snug">CooperSoft: do zero a 600 usuários, módulo a módulo</h3>
-                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Por que construir arquitetura própria dentro de casa faz sentido estratégico — e a disciplina necessária para evoluir um ecossistema vivo por anos.
-                </p>
-              </div>
-              <button onclick="showToast('Artigo técnico completo disponível no repositório editorial.', 'info')" class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1">
-                Ler resumo técnico <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-              </button>
-            </article>
-
-            <article class="glass-panel glass-card-hover rounded-2xl p-6 flex flex-col justify-between space-y-4">
-              <div class="space-y-3">
-                <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-purple-500/15 text-purple-600 dark:text-purple-400">Pesquisa Científica · Mestrado</span>
-                <h3 class="text-lg font-bold leading-snug">Nem toda anotação vale o mesmo: seleção adaptativa de instâncias</h3>
-                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                  A ideia central da minha pesquisa em Engenharia Elétrica aplicada à Visão Computacional no Agro, explicada de forma direta e prática.
-                </p>
-              </div>
-              <button onclick="showToast('Artigo técnico completo disponível no repositório editorial.', 'info')" class="text-xs font-semibold text-purple-600 dark:text-purple-400 hover:underline inline-flex items-center gap-1">
-                Ler resumo técnico <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-              </button>
-            </article>
-          </div>
-        </section>
+        <section id="view-blog" class="view-section space-y-6"><div class="glass-panel rounded-3xl p-6 sm:p-8 border-t-4 border-t-purple-500 space-y-2"><span class="font-mono text-xs uppercase tracking-widest text-purple-500 font-bold">Publicações &amp; Notas Técnicas</span><h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Blog</h1><p class="text-sm text-slate-600 dark:text-slate-400">Engenharia de software, arquitetura, IA e pesquisa aplicada.</p></div><div class="glass-panel rounded-3xl p-4 sm:p-6 space-y-3"><label for="blog-search" class="text-xs font-bold">Buscar artigos</label><input id="blog-search" type="search" placeholder="Título, assunto ou tecnologia..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 px-4 py-3 text-sm"><div id="blog-categories" class="flex flex-wrap gap-2"></div></div><p id="blog-status" class="text-xs text-slate-500" role="status"></p><div id="blog-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div></section><section id="view-article" class="view-section space-y-6"><a href="/#/artigos" class="text-sm font-semibold text-blue-500">← Voltar ao Blog</a><article id="article-reader" class="glass-panel rounded-3xl p-6 sm:p-8 lg:p-10 border-t-4 border-t-purple-500 max-w-5xl mx-auto"></article></section>
 
         <!-- =====================================================================
              VIEW 06: CONTATO DIRETO (LIMPO, ENXUTO E SEPARADO DO SIMULADOR)
@@ -1667,7 +1620,7 @@
         heroRenderer.render(heroScene, heroCamera);
       }
 
-      if (simArchGroup && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (state.currentView==="simulator" && !document.hidden && simArchGroup && !window.jrSimPaused && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         simArchGroup.rotation.y += 0.007;
         simArchGroup.children.forEach((child, idx) => {
           if (child.isMesh) {
@@ -1826,6 +1779,6 @@
       window.addEventListener('resize', handleResizeAllCanvases);
     };
   </script>
-<script src="/js/quote-model.js?v=6"></script><script src="/js/reference-integration.js?v=1"></script><script src="/js/software-workflow-3d.js?v=1"></script>
-</body>
+<script src="/js/quote-model.js?v=6"></script><script src="/js/reference-integration.js?v=2"></script><script src="/js/software-workflow-3d.js?v=2"></script>
+<script src="/js/reference-public-ui.js?v=2"></script></body>
 </html>
