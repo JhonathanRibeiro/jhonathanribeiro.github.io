@@ -11,3 +11,4 @@ O Worker valida Turnstile, recalcula o orçamento a R$130/h e encaminha dados es
 7. Teste contato e proposta, confira documento no Firestore, e-mail e PDF. Se a entrega falhar, o documento fica pending ou sending (estado de entrega incerta); não há reenvio automático neste momento. Não exponha credenciais nem dados de visitantes no GitHub.
 
 Cronograma: segunda a sexta, 3h/dia, sem feriados; data solicitada pode cair no fim de semana e a contagem começa no próximo dia útil. Mínimo absoluto 100h, aumentado conforme escopo. Consultoria a combinar.
+Endpoint público validado na página de teste histórica: `https://jr-editorial.rjhonathanribeiro.workers.dev`. O subdomínio inclui o prefixo `r`. Use `GET /contact-config` com Origin do site e `POST /contact`; não exponha os segredos do Apps Script no frontend.
