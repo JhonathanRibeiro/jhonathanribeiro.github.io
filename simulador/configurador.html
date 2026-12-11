@@ -1,0 +1,2390 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Configurador de arquitetura 3D</title><script src="/js/quote-model.js?v=6"></script><script>if(parent===window)location.replace("/#/contato/orcamento");</script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- GSAP para animações suaves -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            gh: {
+              bg: '#0d1117',
+              card: '#161b22',
+              cardHover: '#1c2128',
+              border: '#30363d',
+              text: '#c9d1d9',
+              muted: '#8b949e',
+              emerald: '#3fb950',
+              cyan: '#39c5cf',
+              blue: '#58a6ff'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Fundo técnico Grafite GitHub com grid arquitetural */
+    body {
+      background-color: #0d1117;
+      color: #c9d1d9;
+      background-image:
+        linear-gradient(to right, rgba(48, 54, 61, 0.22) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(48, 54, 61, 0.22) 1px, transparent 1px);
+      background-size: 36px 36px;
+      overflow-x: hidden;
+    }
+
+    body.blueprint-mode {
+      background-color: #081220;
+      background-image:
+        linear-gradient(to right, rgba(88, 166, 255, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(88, 166, 255, 0.14) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d1117;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #30363d;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #484f58;
+    }
+
+    .glow-emerald {
+      box-shadow: 0 0 22px rgba(63, 185, 80, 0.14);
+    }
+
+    /* Etiquetas 3D projetadas sobre o canvas */
+    .node-label-3d {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
+      user-select: none;
+      z-index: 15;
+    }
+    .node-label-3d:hover {
+      transform: translate(-50%, -58%) scale(1.07);
+      z-index: 30;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .pulse-dot {
+      animation: pulseDot 2s infinite ease-in-out;
+    }
+
+    /* Estilos específicos para impressão da proposta (Etapa 04) */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+      aside, header, footer, #proposalModal button {
+        display: none !important;
+      }
+      #proposalModal {
+        position: static !important;
+        background: #ffffff !important;
+        display: block !important;
+      }
+      #proposalModal > div {
+        max-height: none !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+    }
+  </style>
+<style>body{min-height:0!important;background:transparent!important;overflow-x:hidden}body>header,body>aside,body>.flex-1>div:first-child,body>.flex-1>footer{display:none!important}main{max-width:none!important;padding:0!important;margin:0!important}main>div.grid{gap:16px}#threeContainer{height:clamp(330px,34vw,450px)}@media(min-width:850px){main>div.grid{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}main>div.grid>div{grid-column:auto!important}}@media(max-width:849px){main>div.grid{grid-template-columns:1fr}#threeContainer{height:340px}}#jr-calc-note{font-size:11px;color:#8b949e;margin-top:7px}</style></head>
+<body class="font-sans antialiased min-h-screen flex flex-col lg:flex-row selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- MOBILE HEADER -->
+  <header class="lg:hidden flex items-center justify-between px-4 py-3 bg-[#161b22]/95 backdrop-blur border-b border-[#30363d] sticky top-0 z-40">
+    <div class="flex items-center gap-3">
+      <div class="relative">
+        <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-[#3fb950] to-[#58a6ff] p-[1.5px]">
+          <div class="w-full h-full rounded-full bg-[#0d1117] flex items-center justify-center font-mono font-bold text-xs text-[#3fb950]">
+            JR
+          </div>
+        </div>
+        <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-[#3fb950] border-2 border-[#161b22]"></span>
+      </div>
+      <div>
+        <div class="text-sm font-semibold text-white leading-tight">Jhonathan Ribeiro</div>
+        <div class="text-[11px] text-[#3fb950] font-mono">Desenvolvedor Full Stack</div>
+      </div>
+    </div>
+    <button id="mobileMenuBtn" class="p-2 rounded-lg bg-[#0d1117] border border-[#30363d] text-gray-300 hover:text-white">
+      <i data-lucide="menu" class="w-5 h-5"></i>
+    </button>
+  </header>
+
+  <!-- SIDEBAR ESQUERDA DO PORTFÓLIO -->
+  <aside id="sidebar" class="hidden lg:flex flex-col justify-between w-64 shrink-0 bg-[#161b22]/95 backdrop-blur-md border-r border-[#30363d] p-5 sticky top-0 h-screen z-30">
+    <div>
+      <!-- Perfil -->
+      <div class="flex items-center gap-3 mb-4">
+        <div class="relative shrink-0">
+          <div class="w-11 h-11 rounded-full bg-gradient-to-br from-[#3fb950] to-[#58a6ff] p-[1.5px]">
+            <div class="w-full h-full rounded-full bg-[#0d1117] flex items-center justify-center font-mono font-bold text-sm text-white">
+              JR
+            </div>
+          </div>
+          <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-[#3fb950] border-2 border-[#161b22] pulse-dot"></span>
+        </div>
+        <div>
+          <h2 class="text-sm font-bold text-white tracking-tight">Jhonathan Ribeiro</h2>
+          <p class="text-xs text-[#3fb950] font-medium">Desenvolvedor Full Stack</p>
+        </div>
+      </div>
+
+      <p class="text-xs text-[#8b949e] leading-relaxed mb-3">
+        Sistemas web e aplicativos • Desenvolvimento ponta a ponta.
+      </p>
+
+      <div class="flex items-center gap-1.5 text-[11px] text-[#8b949e] mb-2">
+        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#3fb950]"></i>
+        <span>Pato Branco, Paraná, Brasil</span>
+      </div>
+      <div class="text-[10px] font-mono text-[#8b949e] tracking-wider mb-6">
+        <span class="text-white font-semibold">PT</span> / EN / ES
+      </div>
+
+      <!-- Menu Principal -->
+      <nav class="space-y-1.5">
+        <a href="#inicio" onclick="showToast('Seção Início • Portfólio Jhonathan Ribeiro')" class="flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium text-[#8b949e] hover:text-white hover:bg-[#0d1117]/70 transition">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="home" class="w-4 h-4"></i>
+            Início
+          </span>
+          <span class="font-mono text-[10px] text-[#8b949e]">01</span>
+        </a>
+
+        <a href="#orcamento" class="flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-semibold text-[#3fb950] bg-[#3fb950]/10 border border-[#3fb950]/40 glow-emerald transition">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="cpu" class="w-4 h-4 text-[#3fb950]"></i>
+            Orçamento
+          </span>
+          <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#3fb950]/20 text-[#3fb950] border border-[#3fb950]/30">3D</span>
+        </a>
+
+        <a href="#portfolio" onclick="showToast('Portfólio • 36 projetos entregues')" class="flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium text-[#8b949e] hover:text-white hover:bg-[#0d1117]/70 transition">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+            Portfólio
+          </span>
+          <span class="font-mono text-[10px] text-[#8b949e]">36</span>
+        </a>
+
+        <a href="#sobre" onclick="showToast('Sobre mim • Engenharia Full Stack desde 2017')" class="flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium text-[#8b949e] hover:text-white hover:bg-[#0d1117]/70 transition">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="git-branch" class="w-4 h-4"></i>
+            Sobre mim
+          </span>
+        </a>
+
+        <a href="#blog" onclick="showToast('Blog • Artigos de Arquitetura & IA')" class="flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium text-[#8b949e] hover:text-white hover:bg-[#0d1117]/70 transition">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            Blog
+          </span>
+        </a>
+
+        <button onclick="setStep(5)" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium text-[#8b949e] hover:text-white hover:bg-[#0d1117]/70 transition">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            Contato
+          </span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Links Sociais e Alternador Visual -->
+    <div class="space-y-3">
+      <div class="grid grid-cols-3 gap-1.5">
+        <a href="https://linkedin.com" target="_blank" rel="noopener" class="flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-[#0d1117] border border-[#30363d] text-[10px] font-medium text-[#c9d1d9] hover:border-[#3fb950]/50 transition">
+          LinkedIn <i data-lucide="arrow-up-right" class="w-2.5 h-2.5"></i>
+        </a>
+        <a href="https://github.com" target="_blank" rel="noopener" class="flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-[#0d1117] border border-[#30363d] text-[10px] font-medium text-[#c9d1d9] hover:border-[#3fb950]/50 transition">
+          GitHub <i data-lucide="arrow-up-right" class="w-2.5 h-2.5"></i>
+        </a>
+        <a href="https://kaggle.com" target="_blank" rel="noopener" class="flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-[#0d1117] border border-[#30363d] text-[10px] font-medium text-[#c9d1d9] hover:border-[#3fb950]/50 transition">
+          Kaggle <i data-lucide="arrow-up-right" class="w-2.5 h-2.5"></i>
+        </a>
+      </div>
+
+      <div class="p-2.5 rounded-xl bg-[#0d1117] border border-[#30363d] flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="moon" class="w-3.5 h-3.5 text-amber-400"></i>
+          <div class="text-[10px] leading-tight">
+            <div id="themeLabel" class="font-semibold text-white">Modo Escuro (Grafite)</div>
+            <div class="text-[#8b949e]">GitHub Engineering</div>
+          </div>
+        </div>
+        <button id="toggleThemeBtn" class="px-2 py-1 rounded bg-[#161b22] border border-[#30363d] text-[9px] font-mono text-[#3fb950] hover:bg-[#1c2128] transition">
+          ALTERNAR
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ÁREA PRINCIPAL -->
+  <div class="flex-1 flex flex-col min-w-0">
+
+    <!-- TOPBAR -->
+    <div class="px-4 sm:px-8 py-3.5 border-b border-[#30363d]/80 bg-[#0d1117]/85 backdrop-blur-sm flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#3fb950]/10 border border-[#3fb950]/30 text-[#3fb950] font-mono text-[11px] font-medium">
+          <span class="w-2 h-2 rounded-full bg-[#3fb950] pulse-dot"></span>
+          DESENVOLVIMENTO FULL STACK · DESDE 2017
+        </span>
+        <span class="font-mono text-xs text-[#8b949e] hidden sm:inline">
+          / laboratório / <span class="text-white">simulador-arquitetura-3d</span>
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button onclick="resetSimulator()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#3fb950]/10 border border-[#3fb950]/40 text-[#3fb950] text-xs font-medium hover:bg-[#3fb950]/20 transition">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          Simular orçamento
+        </button>
+        <button onclick="setStep(5)" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#1f6feb] hover:bg-[#388bfd] text-white text-xs font-semibold shadow-lg shadow-[#1f6feb]/20 transition">
+          <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+          Iniciar Conversa
+        </button>
+      </div>
+    </div>
+
+    <!-- CONTEÚDO CENTRAL -->
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-8 py-6 space-y-6">
+
+      <!-- CABEÇALHO DO ESTÚDIO -->
+      <section class="rounded-2xl bg-[#161b22]/90 border border-[#30363d] p-5 sm:p-6 shadow-xl relative overflow-hidden">
+        <div class="absolute -right-16 -top-16 w-64 h-64 bg-[#3fb950]/5 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="font-mono text-[11px] font-semibold tracking-widest text-[#3fb950] uppercase mb-1.5">
+              ESTÚDIO INTERATIVO DE ENGENHARIA
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight mb-1.5">
+              Simulador de Arquitetura & Orçamento
+            </h1>
+            <p class="text-xs sm:text-sm text-[#8b949e] max-w-2xl">
+              Personalize seu projeto em cinco etapas. Acompanhe os dispositivos e as peças da arquitetura 3D, o investimento e o prazo real enquanto configura o escopo.
+            </p>
+          </div>
+
+          <!-- BADGES FIXOS E BLOQUEADOS (SOMENTE LEITURA) -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div title="Valor/hora fixado pelo desenvolvedor" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#0d1117] border border-[#58a6ff]/35 text-xs font-mono select-none">
+              <i data-lucide="lock" class="w-3.5 h-3.5 text-[#58a6ff]"></i>
+              <span class="text-[#8b949e]">Referência:</span>
+              <span class="text-[#58a6ff] font-bold">R$ 130,00 / hora</span>
+            </div>
+
+            <div title="Capacidade diária fixada em 3 horas úteis" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#0d1117] border border-[#3fb950]/35 text-xs font-mono select-none">
+              <i data-lucide="clock" class="w-3.5 h-3.5 text-[#3fb950]"></i>
+              <span class="text-[#8b949e]">Dedicação:</span>
+              <span class="text-[#3fb950] font-bold">3h / dia · 15h semanais</span>
+            </div>
+
+            <div class="px-3 py-1.5 rounded-xl bg-[#0d1117] border border-[#30363d] text-xs font-mono text-[#39c5cf]">
+              <span id="connectedLayersCount">4</span> peças conectadas
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GRID PRINCIPAL: ESQUERDA (STEPPER + CONFIGURADOR) | DIREITA (ORÇAMENTO + TOPOLOGIA 3D) -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+        <!-- COLUNA ESQUERDA (7 cols) -->
+        <div class="xl:col-span-7 space-y-5">
+
+          <!-- STEPPER 01 A 05 -->
+          <div class="rounded-2xl bg-[#161b22] border border-[#30363d] p-4">
+            <div class="grid grid-cols-5 gap-1.5 sm:gap-2 relative">
+              <button onclick="setStep(1)" id="stepBtn1" class="step-btn flex flex-col items-center text-center group">
+                <div class="step-circle w-8 h-8 rounded-full flex items-center justify-center font-mono text-xs font-bold bg-[#3fb950] text-[#0d1117] shadow-lg shadow-[#3fb950]/25 transition">01</div>
+                <span class="step-label text-[10px] sm:text-[11px] font-semibold text-white mt-1.5">Solução & Escopo</span>
+              </button>
+
+              <button onclick="setStep(2)" id="stepBtn2" class="step-btn flex flex-col items-center text-center group">
+                <div class="step-circle w-8 h-8 rounded-full flex items-center justify-center font-mono text-xs font-bold bg-[#0d1117] border border-[#30363d] text-[#8b949e] transition">02</div>
+                <span class="step-label text-[10px] sm:text-[11px] font-medium text-[#8b949e] mt-1.5">Camadas & Módulos</span>
+              </button>
+
+              <button onclick="setStep(3)" id="stepBtn3" class="step-btn flex flex-col items-center text-center group">
+                <div class="step-circle w-8 h-8 rounded-full flex items-center justify-center font-mono text-xs font-bold bg-[#0d1117] border border-[#30363d] text-[#8b949e] transition">03</div>
+                <span class="step-label text-[10px] sm:text-[11px] font-medium text-[#8b949e] mt-1.5">Escala & Prazo</span>
+              </button>
+
+              <button onclick="setStep(4)" id="stepBtn4" class="step-btn flex flex-col items-center text-center group">
+                <div class="step-circle w-8 h-8 rounded-full flex items-center justify-center font-mono text-xs font-bold bg-[#0d1117] border border-[#30363d] text-[#8b949e] transition">04</div>
+                <span class="step-label text-[10px] sm:text-[11px] font-medium text-[#8b949e] mt-1.5">Prévia Proposta</span>
+              </button>
+
+              <button onclick="setStep(5)" id="stepBtn5" class="step-btn flex flex-col items-center text-center group">
+                <div class="step-circle w-8 h-8 rounded-full flex items-center justify-center font-mono text-xs font-bold bg-[#0d1117] border border-[#30363d] text-[#8b949e] transition">05</div>
+                <span class="step-label text-[10px] sm:text-[11px] font-medium text-[#8b949e] mt-1.5">Enviar Proposta</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- CARD DE ETAPAS -->
+          <div class="rounded-2xl bg-[#161b22] border border-[#30363d] p-5 sm:p-6 space-y-6">
+
+            <!-- ================= ETAPA 01: SOLUÇÃO & ESCOPO ================= -->
+            <div id="stepContent1" class="space-y-5">
+              <div>
+                <div class="font-mono text-[11px] text-[#58a6ff] uppercase tracking-wider">01 / ARQUITETURA PRINCIPAL & ESCOPO</div>
+                <h2 class="text-lg sm:text-xl font-bold text-white">Qual solução vamos construir?</h2>
+                <p class="text-xs text-[#8b949e] mt-0.5">Escolha uma base predefinida ou monte sua arquitetura peça por peça. Os dispositivos e módulos 3D respondem em tempo real.</p>
+              </div>
+
+              <!-- APENAS DUAS ABAS DE MODO DE CONSTRUÇÃO (SEM DESCREVER COM IA) -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-1.5 rounded-xl bg-[#0d1117] border border-[#30363d]">
+                <button onclick="switchScopeMode('templates')" id="tabModeTemplates" class="mode-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold bg-[#3fb950]/15 text-[#3fb950] border border-[#3fb950]/45 transition">
+                  <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                  Soluções Predefinidas
+                </button>
+                <button onclick="switchScopeMode('modules')" id="tabModeModules" class="mode-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-medium text-[#8b949e] hover:text-white transition">
+                  <i data-lucide="cpu" class="w-4 h-4"></i>
+                  Montar por Módulos (Sob Medida)
+                </button>
+              </div>
+
+              <!-- ABA 1: SOLUÇÕES PREDEFINIDAS (6 CARDS) -->
+              <div id="panelModeTemplates" class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-[#c9d1d9]">Selecione o núcleo do sistema</span>
+                  <span class="text-[11px] font-mono text-[#8b949e]">Estimativa recalculada conforme o modelo comercial vigente</span>
+                </div>
+                <div id="baseSolutionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <!-- Renderizado via JS -->
+                </div>
+              </div>
+
+              <!-- ABA 2: MONTAR POR MÓDULOS (SOB MEDIDA) -->
+              <div id="panelModeModules" class="hidden space-y-4">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between">
+                    <label class="text-xs font-semibold text-[#c9d1d9]">1. Escolha a Plataforma / Dispositivos Alvo:</label>
+                    <span id="robustnessBadge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-[#58a6ff]/15 text-[#58a6ff] border border-[#58a6ff]/30">Arquitetura Modular</span>
+                  </div>
+                  <div id="targetPlatformGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <!-- Renderizado via JS -->
+                  </div>
+                </div>
+
+                <div class="space-y-2 pt-2 border-t border-[#30363d]/70">
+                  <div class="flex items-center justify-between">
+                    <label class="text-xs font-semibold text-[#c9d1d9]">2. Acople as peças técnicas do projeto:</label>
+                    <span id="customModeModulesCount" class="font-mono text-[11px] text-[#3fb950]">0 peças ativas</span>
+                  </div>
+                  <div id="customBuilderModulesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[300px] overflow-y-auto pr-1">
+                    <!-- Renderizado via JS -->
+                  </div>
+                </div>
+              </div>
+
+              <!-- CONTROLES INFERIORES DA ETAPA 01 -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-[#30363d]/80">
+                <div class="flex flex-col justify-between px-3 py-2.5 rounded-xl bg-[#0d1117] border border-[#30363d]">
+                  <span class="text-[10px] font-mono text-[#8b949e] uppercase">Robustez / Escala</span>
+                  <select id="complexitySelect" onchange="updateComplexity(this.value)" class="mt-1 bg-transparent text-xs font-semibold text-white focus:outline-none cursor-pointer">
+                    <option value="0.85" class="bg-[#161b22]">MVP enxuto</option>
+                    <option value="1.0" selected class="bg-[#161b22]">Padrão</option>
+                    <option value="1.25" class="bg-[#161b22]">Profissional</option>
+                    <option value="1.55" class="bg-[#161b22]">Enterprise · alta escala</option>
+                  </select>
+                </div>
+
+                <div class="flex flex-col justify-between px-3 py-2.5 rounded-xl bg-[#0d1117] border border-[#30363d]">
+                  <span class="text-[10px] font-mono text-[#8b949e] uppercase">Nível de Design UI/UX</span>
+                  <select id="designSelect" onchange="updateDesign(this.value)" class="mt-1 bg-transparent text-xs font-semibold text-white focus:outline-none cursor-pointer">
+                    <option value="0" class="bg-[#161b22]">Funcional Base (+0h)</option>
+                    <option value="16" selected class="bg-[#161b22]">Customizado (+16h)</option>
+                    <option value="32" class="bg-[#161b22]">Design System Completo (+32h)</option>
+                  </select>
+                </div>
+
+                <div class="flex flex-col justify-between px-3 py-2.5 rounded-xl bg-[#0d1117] border border-[#30363d]">
+                  <span class="text-[10px] font-mono text-[#8b949e] uppercase">Início Desejado</span>
+                  <input id="startDateInput" type="date" onchange="syncStartDate(this.value)" class="mt-1 bg-transparent text-xs font-mono font-semibold text-[#3fb950] focus:outline-none cursor-pointer" />
+                </div>
+              </div>
+            </div>
+
+            <!-- ================= ETAPA 02: CAMADAS & MÓDULOS TÉCNICOS ================= -->
+            <div id="stepContent2" class="hidden space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="font-mono text-[11px] text-[#3fb950] uppercase tracking-wider">02 / CAMADAS & MÓDULOS TÉCNICOS</div>
+                  <h2 class="text-lg sm:text-xl font-bold text-white">Acople ou remova peças da arquitetura</h2>
+                </div>
+                <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-[#3fb950]/10 border border-[#3fb950]/30 text-[#3fb950]" id="selectedModulesCounter">0 selecionadas</span>
+              </div>
+
+              <div id="detailedModulesContainer" class="space-y-4 max-h-[460px] overflow-y-auto pr-1">
+                <!-- Categorias de módulos renderizadas via JS -->
+              </div>
+            </div>
+
+            <!-- ================= ETAPA 03: ESCALA, INFRAESTRUTURA & PRAZO ================= -->
+            <div id="stepContent3" class="hidden space-y-5">
+              <div>
+                <div class="font-mono text-[11px] text-[#39c5cf] uppercase tracking-wider">03 / ESCALA, INFRAESTRUTURA & PRAZO</div>
+                <h2 class="text-lg sm:text-xl font-bold text-white">Ambiente cloud, suporte e sprints de 15h/semana</h2>
+                <p class="text-xs text-[#8b949e] mt-1">
+                  Desenvolvimento estruturado em <strong class="text-white">3h/dia úteis (15h semanais, Seg a Sex)</strong> a <strong class="text-[#58a6ff]">R$ 130,00/hora</strong>.
+                </p>
+              </div>
+
+              <!-- Volume e Ambiente Cloud -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="p-3.5 rounded-xl bg-[#0d1117] border border-[#30363d] space-y-1.5">
+                  <label class="text-[10px] font-mono text-[#8b949e] uppercase block">Volume de Usuários / Tráfego</label>
+                  <select id="trafficSelect" onchange="updateInfraAndSupport()" class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none">
+                    <option value="0">Até 1.000 usuários ativos (+0h)</option>
+                    <option value="12" selected>1.000 a 10.000 usuários · Cache Redis (+12h)</option>
+                    <option value="24">Alta Concorrência · Auto-Scaling (+24h)</option>
+                  </select>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-[#0d1117] border border-[#30363d] space-y-1.5">
+                  <label class="text-[10px] font-mono text-[#8b949e] uppercase block">Ambiente Cloud Alvo</label>
+                  <select id="cloudEnvSelect" onchange="updateInfraAndSupport()" class="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none">
+                    <option value="0">VPS Gerenciada / Docker Compose (+0h)</option>
+                    <option value="10" selected>AWS / GCP Cloud Escalável (+10h)</option>
+                    <option value="18">On-Premise / Servidor Dedicado Cliente (+18h)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Garantia & Suporte Pós-Entrega -->
+              <div class="p-4 rounded-xl bg-[#0d1117] border border-[#30363d] space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-white">Garantia & Suporte Pós-Entrega</span>
+                  <span class="font-mono text-[11px] text-[#3fb950]" id="supportBadgeLabel">30 dias incluso (+0h)</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <button type="button" onclick="selectSupportPlan(0, '30 dias incluso (+0h)')" id="supBtn0" class="sup-btn p-2.5 rounded-lg border border-[#3fb950]/60 bg-[#3fb950]/10 text-left transition">
+                    <div class="text-xs font-bold text-white">30 dias</div>
+                    <div class="text-[10px] text-[#3fb950] font-mono">Incluso (+0h)</div>
+                  </button>
+                  <button type="button" onclick="selectSupportPlan(16, '90 dias assistido (+16h)')" id="supBtn16" class="sup-btn p-2.5 rounded-lg border border-[#30363d] bg-[#161b22] text-left hover:border-[#484f58] transition">
+                    <div class="text-xs font-bold text-white">90 dias</div>
+                    <div class="text-[10px] text-[#8b949e] font-mono">+16h de suporte</div>
+                  </button>
+                  <button type="button" onclick="selectSupportPlan(32, 'SLA Contínuo (+32h)')" id="supBtn32" class="sup-btn p-2.5 rounded-lg border border-[#30363d] bg-[#161b22] text-left hover:border-[#484f58] transition">
+                    <div class="text-xs font-bold text-white">SLA Contínuo</div>
+                    <div class="text-[10px] text-[#8b949e] font-mono">+32h dedicadas</div>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Resumo de Sprints Semanais de 20h -->
+              <div class="p-4 rounded-xl bg-[#0d1117] border border-[#30363d] space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-white">Cronograma em Sprints Semanais (15h / semana · 3h/dia)</span>
+                  <span id="totalSprintsBadge" class="font-mono text-xs font-bold text-[#39c5cf]">11 Sprints</span>
+                </div>
+                <div id="sprintsBreakdown" class="space-y-2.5">
+                  <!-- Renderizado via JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- ================= ETAPA 04: PRÉVIA DA PROPOSTA TÉCNICA ================= -->
+            <div id="stepContent4" class="hidden space-y-5">
+              <div>
+                <div class="font-mono text-[11px] text-[#3fb950] uppercase tracking-wider">04 / PRÉVIA DA PROPOSTA TÉCNICA</div>
+                <h2 class="text-lg sm:text-xl font-bold text-white">Documento executivo consolidado</h2>
+              </div>
+
+              <div class="p-4 rounded-xl bg-[#0d1117] border border-[#30363d] space-y-3 text-xs">
+                <div class="flex flex-wrap justify-between gap-2 pb-3 border-b border-[#30363d]">
+                  <div>
+                    <span class="text-[#8b949e]">Arquitetura:</span>
+                    <strong id="summaryBaseName" class="text-white ml-1">Sistema Web / Plataforma</strong>
+                  </div>
+                  <div>
+                    <span class="text-[#8b949e]">Investimento Total:</span>
+                    <strong id="summaryTotalPrice" class="text-[#3fb950] font-mono ml-1">R$ 0,00</strong>
+                  </div>
+                </div>
+                <div id="summaryModulesText" class="text-[#c9d1d9] leading-relaxed"></div>
+              </div>
+
+              <div class="flex flex-wrap gap-3">
+                <button onclick="openProposalModal()" class="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#238636] hover:bg-[#2ea043] text-white text-xs font-semibold transition">
+                  <i data-lucide="file-text" class="w-4 h-4"></i>
+                  Abrir Documento Completo / Salvar PDF
+                </button>
+                <button onclick="copySummaryToClipboard()" class="inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#0d1117] border border-[#30363d] hover:border-[#3fb950]/50 text-white text-xs font-medium transition">
+                  <i data-lucide="copy" class="w-4 h-4 text-[#3fb950]"></i>
+                  Copiar Resumo
+                </button>
+              </div>
+            </div>
+
+            <!-- ================= ETAPA 05: ENVIAR PROPOSTA / INICIAR CONVERSA ================= -->
+            <div id="stepContent5" class="hidden space-y-5">
+              <div>
+                <div class="font-mono text-[11px] text-[#58a6ff] uppercase tracking-wider">05 / ENVIAR PROPOSTA & INICIAR CONVERSA</div>
+                <h2 class="text-lg sm:text-xl font-bold text-white">Envie o escopo calculado diretamente para Jhonathan Ribeiro</h2>
+              </div>
+
+              <form onsubmit="submitProposalForm(event)" class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] text-[#8b949e] mb-1">Seu Nome *</label>
+                    <input id="clientNameInput" type="text" required placeholder="Ex: Carlos Mendes"
+                      class="w-full px-3 py-2 rounded-xl bg-[#0d1117] border border-[#30363d] text-xs text-white focus:outline-none focus:border-[#3fb950]" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-[#8b949e] mb-1">Empresa / Projeto *</label>
+                    <input id="clientCompanyInput" type="text" required placeholder="Ex: Startup Logística / App"
+                      class="w-full px-3 py-2 rounded-xl bg-[#0d1117] border border-[#30363d] text-xs text-white focus:outline-none focus:border-[#3fb950]" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] text-[#8b949e] mb-1">WhatsApp ou E-mail de contato *</label>
+                  <input id="clientContactInput" type="text" required placeholder="(46) 99999-9999 ou voce@empresa.com"
+                    class="w-full px-3 py-2 rounded-xl bg-[#0d1117] border border-[#30363d] text-xs text-white focus:outline-none focus:border-[#3fb950]" />
+                </div>
+
+                <div>
+                  <label class="block text-[11px] text-[#8b949e] mb-1">Observações sobre o projeto</label>
+                  <textarea id="clientNotesInput" rows="3" placeholder="Descreva regras específicas, prazos desejados ou dúvidas..."
+                    class="w-full px-3 py-2 rounded-xl bg-[#0d1117] border border-[#30363d] text-xs text-white focus:outline-none focus:border-[#3fb950] resize-none"></textarea>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 pt-2">
+                  <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#238636] hover:bg-[#2ea043] text-white text-xs font-semibold shadow-lg shadow-[#238636]/20 transition">
+                    <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                    Abrir formulário de envio
+                  </button>
+                  <button type="button" onclick="copySummaryToClipboard()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0d1117] border border-[#30363d] hover:border-[#58a6ff]/50 text-xs text-white transition">
+                    <i data-lucide="copy" class="w-3.5 h-3.5 text-[#58a6ff]"></i>
+                    Copiar Proposta
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- RODAPÉ DE NAVEGAÇÃO DO STEPPER -->
+            <div class="flex items-center justify-between pt-4 border-t border-[#30363d]">
+              <button id="prevStepBtn" onclick="prevStep()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0d1117] border border-[#30363d] text-xs font-medium text-[#8b949e] hover:text-white disabled:opacity-40 transition">
+                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                Voltar
+              </button>
+
+              <span id="stepIndicatorText" class="font-mono text-xs text-[#8b949e]">ETAPA 01 / 05</span>
+
+              <button id="nextStepBtn" onclick="nextStep()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1f6feb] hover:bg-[#388bfd] text-white text-xs font-semibold shadow-lg shadow-[#1f6feb]/20 transition">
+                <span id="nextStepLabel">Próxima etapa</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUNA DIREITA (5 cols): INVESTIMENTO ESTIMADO + TOPOLOGIA 3D -->
+        <div class="xl:col-span-5 space-y-5">
+
+          <!-- PAINEL DE INVESTIMENTO ESTIMADO -->
+          <div class="rounded-2xl bg-[#161b22] border border-[#30363d] p-5 shadow-xl space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[11px] font-semibold tracking-wider text-[#8b949e] uppercase">
+                INVESTIMENTO ESTIMADO
+              </span>
+              <span class="font-mono text-xs font-semibold text-[#58a6ff]">
+                R$ 130,00/h
+              </span>
+            </div>
+
+            <div>
+              <div id="activeArchitectureTitle" class="text-xs text-[#8b949e] mb-0.5">
+                Sistema Web / Plataforma
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span class="text-2xl sm:text-3xl font-bold text-[#3fb950] font-mono tracking-tight" id="totalInvestmentDisplay">
+                  R$ 26.390,00
+                </span>
+              </div>
+              <div class="text-[11px] font-mono text-[#8b949e] mt-1">
+                <span id="totalHoursSub" class="text-white font-semibold">203 h</span> •
+                <span id="businessDaysSub" class="text-[#39c5cf]">51 dias úteis</span> •
+                <span class="text-[#3fb950]">3h/dia dedicadas</span>
+              </div>
+            </div>
+
+            <!-- Barra Proporcional por Categoria -->
+            <div class="w-full h-2 rounded-full bg-[#0d1117] overflow-hidden flex gap-0.5 p-[1px] border border-[#30363d]" id="effortDistributionBar"></div>
+
+            <p id="jr-calc-note">As horas das peças são referências técnicas. O total segue o mesmo modelo validado no envio do orçamento (R$ 130/h, 3h por dia útil).</p><!-- Lista Detalhada de Horas e Custos -->
+            <div id="costBreakdownList" class="space-y-1.5 pt-1 border-t border-[#30363d]/70 text-xs max-h-44 overflow-y-auto pr-1"></div>
+
+            <!-- Cards de Esforço & Dias Corridos -->
+            <div class="grid grid-cols-2 gap-3 pt-3 border-t border-[#30363d]">
+              <div class="p-2.5 rounded-xl bg-[#0d1117] border border-[#30363d]">
+                <div class="text-[10px] font-mono text-[#8b949e] uppercase">ESFORÇO ESTIMADO</div>
+                <div id="totalHoursBig" class="text-lg font-bold font-mono text-white mt-0.5">203 h</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-[#0d1117] border border-[#30363d]">
+                <div class="text-[10px] font-mono text-[#8b949e] uppercase">DIAS CORRIDOS · 3H/DIA</div>
+                <div id="calendarDaysBig" class="text-lg font-bold font-mono text-white mt-0.5">71 dias</div>
+              </div>
+            </div>
+
+            <div class="text-[11px] text-[#8b949e] leading-relaxed bg-[#0d1117]/75 px-3 py-2 rounded-lg border border-[#30363d]/60">
+              Início desejado: <span id="startDateFormatted" class="text-white font-mono">10/12/2026</span> •
+              Entrega estimada: <span id="deliveryDateFormatted" class="text-[#3fb950] font-mono font-semibold">19/02/2027</span>
+              (<span id="businessDaysInline">51</span> dias úteis, Seg a Sex, sem feriados).
+            </div>
+          </div>
+
+          <!-- CARD TOPOLOGIA 3D DO PROJETO -->
+          <div class="rounded-2xl bg-[#161b22] border border-[#30363d] p-4 shadow-xl space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-[#3fb950] pulse-dot"></span>
+                <span class="font-mono text-[11px] font-semibold tracking-wider text-[#3fb950] uppercase">
+                  TOPOLOGIA 3D DO PROJETO
+                </span>
+              </div>
+
+              <!-- Controles da Cena 3D -->
+              <div class="flex flex-wrap items-center gap-1">
+                <button onclick="resetFrontCamera()" id="btnCamFront" class="px-2 py-1 rounded bg-[#3fb950]/20 border border-[#3fb950]/40 text-[10px] font-mono text-[#3fb950] transition">
+                  Vista Frontal
+                </button>
+                <button onclick="toggleExplodedView()" id="btnCamExplode" class="px-2 py-1 rounded bg-[#0d1117] border border-[#30363d] text-[10px] font-mono text-[#8b949e] hover:text-white transition">
+                  Vista Explodida
+                </button>
+                <button onclick="toggleWireframeMode()" id="btnCamWire" class="px-2 py-1 rounded bg-[#0d1117] border border-[#30363d] text-[10px] font-mono text-[#8b949e] hover:text-white transition">
+                  Wireframe
+                </button>
+                <button onclick="toggleOrbitPieces()" id="btnCamOrbit" class="px-2 py-1 rounded bg-[#58a6ff]/15 border border-[#58a6ff]/40 text-[10px] font-mono text-[#58a6ff] transition">
+                  Órbita ON
+                </button>
+              </div>
+            </div>
+
+            <!-- VIEWPORT THREE.JS -->
+            <div id="threeContainer" class="relative w-full h-[370px] rounded-xl bg-[#090d13] border border-[#30363d] overflow-hidden select-none">
+              <canvas id="architectureCanvas" class="w-full h-full block"></canvas>
+
+              <!-- Overlay de Etiquetas 3D Projetadas -->
+              <div id="labelsOverlay" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+              <!-- HUD Superior: Hardware Ativo -->
+              <div class="absolute top-2.5 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
+                <span id="hardwareModeHud" class="font-mono text-[10px] text-[#39c5cf] bg-[#0d1117]/90 px-2.5 py-1 rounded-md border border-[#39c5cf]/30 truncate">
+                  WORKSTATION WEB • DE FRENTE PARA VOCÊ
+                </span>
+                <span id="complexityHud" class="font-mono text-[10px] text-[#3fb950] bg-[#0d1117]/90 px-2 py-1 rounded-md border border-[#3fb950]/30 shrink-0">
+                  4 PEÇAS
+                </span>
+              </div>
+
+              <!-- HUD Inferior -->
+              <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between pointer-events-none">
+                <span class="font-mono text-[9px] text-[#8b949e] bg-[#0d1117]/90 px-2 py-0.5 rounded border border-[#30363d]">
+                  HARDWARE FRONTAL FIXO • PEÇAS ORBITAIS
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-mono text-[9px] text-[#3fb950] bg-[#0d1117]/90 px-2 py-0.5 rounded border border-[#3fb950]/30">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#3fb950] animate-ping"></span>
+                  SYNC 3D ATIVO
+                </span>
+              </div>
+            </div>
+
+            <!-- Inspetor Técnico da Peça Selecionada -->
+            <div id="selectedNodeInspector" class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#0d1117] border border-[#30363d] text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <i data-lucide="cpu" class="w-3.5 h-3.5 text-[#39c5cf] shrink-0"></i>
+                <span id="nodeInspectorTitle" class="font-semibold text-white truncate">Passe o mouse ou clique em uma peça 3D</span>
+              </div>
+              <span id="nodeInspectorMeta" class="font-mono text-[11px] text-[#3fb950] shrink-0 ml-2">Inspeção Técnica</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="px-4 sm:px-8 py-4 border-t border-[#30363d]/70 text-[11px] text-[#8b949e] flex flex-wrap items-center justify-between gap-2">
+      <span>© 2026 Jhonathan Ribeiro • Pato Branco, Paraná, Brasil</span>
+      <span class="font-mono">Desenvolvedor Full Stack • Arquitetura & Engenharia de Software</span>
+    </footer>
+  </div>
+
+  <!-- MODAL DE PRÉVIA DA PROPOSTA EXECUTIVA -->
+  <div id="proposalModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#161b22] border border-[#30363d] rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-[#30363d] bg-[#0d1117]">
+        <div class="flex items-center gap-2.5">
+          <div class="p-2 rounded-lg bg-[#3fb950]/15 text-[#3fb950]">
+            <i data-lucide="file-text" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white">Proposta Técnica & Estimativa de Investimento</h3>
+            <p class="text-[11px] text-[#8b949e]">Jhonathan Ribeiro • Desenvolvedor Full Stack • Pato Branco, PR</p>
+          </div>
+        </div>
+        <button onclick="closeProposalModal()" class="p-1.5 rounded-lg text-[#8b949e] hover:text-white hover:bg-[#161b22]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="modalBodyContent" class="p-6 overflow-y-auto space-y-4 text-xs text-[#c9d1d9]">
+        <!-- Preenchido via JS -->
+      </div>
+
+      <div class="px-6 py-4 border-t border-[#30363d] bg-[#0d1117] flex flex-wrap items-center justify-end gap-3">
+        <button onclick="copySummaryToClipboard()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#161b22] border border-[#30363d] hover:border-[#3fb950]/50 text-white text-xs font-medium transition">
+          <i data-lucide="copy" class="w-3.5 h-3.5 text-[#3fb950]"></i>
+          Copiar Proposta
+        </button>
+        <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1f6feb] hover:bg-[#388bfd] text-white text-xs font-semibold transition">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+          Imprimir / Salvar PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#161b22] border border-[#3fb950]/50 text-xs font-medium text-white shadow-2xl">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-[#3fb950]"></i>
+      <span id="toastMessage">Ação concluída!</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. PARÂMETROS FIXOS E BLOQUEADOS DE ENGENHARIA
+    // =========================================================================
+    const VALOR_HORA = 130; // R$ 130,00 / hora (somente leitura)
+    const HORAS_DIA = 3;    // 3h / dia útil (15h semanais, Seg a Sex)
+
+    const BASE_SOLUTIONS = [
+      {
+        id: 'web_saas',
+        title: 'Sistema Web / Plataforma',
+        subtitle: 'ERP modular, portal corporativo, SaaS ou painel completo.',
+        hoursRange: 'Escopo configurável',
+        baseHours: 112,
+        hardwareMode: 'web',
+        defaultModules: ['auth', 'admin_panel', 'database', 'custom_api']
+      },
+      {
+        id: 'mobile_app',
+        title: 'Aplicativo Mobile + Backend',
+        subtitle: 'App Android/iOS sincronizado com APIs e banco na nuvem.',
+        hoursRange: 'Escopo configurável',
+        baseHours: 132,
+        hardwareMode: 'mobile',
+        defaultModules: ['auth', 'payments', 'push_notif', 'database', 'custom_api']
+      },
+      {
+        id: 'web_mobile_ecosystem',
+        title: 'Ecossistema Web + App Mobile',
+        subtitle: 'Aplicativo para clientes + Painel Web administrativo sincronizados.',
+        hoursRange: 'Escopo configurável',
+        baseHours: 168,
+        hardwareMode: 'both',
+        defaultModules: ['auth', 'admin_panel', 'payments', 'push_notif', 'database', 'custom_api']
+      },
+      {
+        id: 'ai_vision',
+        title: 'Projeto com IA & Visão Computacional',
+        subtitle: 'Classificação por imagem, YOLO, RAG corporativo ou agentes.',
+        hoursRange: 'Escopo configurável',
+        baseHours: 104,
+        hardwareMode: 'web',
+        defaultModules: ['ai_generative', 'ai_vision', 'database', 'custom_api']
+      },
+      {
+        id: 'automation',
+        title: 'Automação & Integração de Dados',
+        subtitle: 'Pipelines ETL, webhooks, APIs legadas e BI executivo.',
+        hoursRange: 'Escopo configurável',
+        baseHours: 72,
+        hardwareMode: 'headless',
+        defaultModules: ['custom_api', 'erp_webhooks', 'database', 'bi_reports']
+      },
+      {
+        id: 'consulting',
+        title: 'Consultoria / Arquitetura',
+        subtitle: 'Diagnóstico técnico, planejamento de stack e orientação.',
+        hoursRange: 'Escopo configurável',
+        baseHours: 24,
+        hardwareMode: 'headless',
+        defaultModules: ['deploy_cloud']
+      }
+    ];
+
+    const TARGET_PLATFORMS = [
+      { id: 'web', label: 'Sistema Web Desktop', icon: 'monitor', baseHours: 96 },
+      { id: 'mobile', label: 'App Mobile iOS/Android', icon: 'smartphone', baseHours: 116 },
+      { id: 'both', label: 'Ambos Web + App', icon: 'layers', baseHours: 156 },
+      { id: 'headless', label: 'API / Pipeline / IA', icon: 'terminal', baseHours: 80 }
+    ];
+
+    // Catálogo completo dos 12 módulos técnicos com esculturas 3D exclusivas
+    const MODULES_CATALOG = [
+      { id: 'auth', name: 'Autenticação & Permissões', category: 'Segurança & Núcleo', hours: 16, shape: 'shield', color: '#58a6ff', desc: 'Login seguro, RBAC por perfil, tokens JWT e conformidade LGPD.' },
+      { id: 'database', name: 'Banco de Dados & Modelagem', category: 'Dados & Infraestrutura', hours: 22, shape: 'database', color: '#39c5cf', desc: 'PostgreSQL / Cloud SQL, modelagem relacional, índices e backups.' },
+      { id: 'custom_api', name: 'API Própria / Backend', category: 'Backend & Integrações', hours: 28, shape: 'api_core', color: '#3fb950', desc: 'Arquitetura REST/GraphQL em Node.js ou Python FastAPI.' },
+      { id: 'admin_panel', name: 'Painel Administrativo', category: 'Interfaces & Experiência', hours: 30, shape: 'dashboard', color: '#38bdf8', desc: 'Dashboard gerencial completo com CRUDs, filtros e auditoria.' },
+      { id: 'payments', name: 'Pagamentos Pix / Cartão', category: 'Backend & Integrações', hours: 24, shape: 'payment', color: '#2ea043', desc: 'Checkout transparente, Pix instantâneo, assinaturas e webhooks.' },
+      { id: 'maps_geo', name: 'Geolocalização & Mapas', category: 'Interfaces & Experiência', hours: 20, shape: 'map_pin', color: '#f59e0b', desc: 'Rastreamento GPS em tempo real, cálculo de rotas e cercas.' },
+      { id: 'push_notif', name: 'Notificações Push / WhatsApp', category: 'Backend & Integrações', hours: 14, shape: 'notification', color: '#eab308', desc: 'Alertas push mobile e disparos automatizados via WhatsApp API.' },
+      { id: 'ai_generative', name: 'IA Generativa / RAG / Chat', category: 'Inteligência Artificial', hours: 32, shape: 'neural', color: '#c084fc', desc: 'Assistentes treinados na base da empresa com busca vetorial RAG.' },
+      { id: 'ai_vision', name: 'Visão Computacional / YOLO', category: 'Inteligência Artificial', hours: 44, shape: 'vision_eye', color: '#e879f9', desc: 'Detecção e classificação de objetos/imagens em tempo real.' },
+      { id: 'bi_reports', name: 'Relatórios BI & Exportação PDF/XLSX', category: 'Inteligência & Dados', hours: 18, shape: 'bi_bars', color: '#818cf8', desc: 'Indicadores executivos, gráficos dinâmicos e relatórios exportáveis.' },
+      { id: 'erp_webhooks', name: 'Integração ERP / Webhooks', category: 'Backend & Integrações', hours: 26, shape: 'gears', color: '#fb923c', desc: 'Sincronização bidirecional com ERPs, CRMs e APIs legadas.' },
+      { id: 'deploy_cloud', name: 'Deploy Cloud, CI/CD & Monitoramento', category: 'Dados & Infraestrutura', hours: 16, shape: 'cloud', color: '#60a5fa', desc: 'Pipelines automatizados, containers Docker, SSL e logs.' }
+    ];
+
+    const state = {
+      currentStep: 1,
+      scopeMode: 'templates', // 'templates' | 'modules'
+      selectedSolutionId: 'web_saas',
+      customHardwareMode: 'web',
+      selectedModules: new Set(['auth', 'admin_panel', 'database', 'custom_api']),
+      complexityMultiplier: 1.0,
+      designHours: 16,
+      trafficHours: 12,
+      cloudHours: 10,
+      supportHours: 0,
+      startDate: JRQuote.today(),
+      animatedTotalValue: 0
+    };
+
+    // =========================================================================
+    // 2. INICIALIZAÇÃO
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      document.getElementById('startDateInput').min=JRQuote.today();document.getElementById('startDateInput').value = state.startDate;
+
+      document.getElementById('toggleThemeBtn').addEventListener('click', () => {
+        document.body.classList.toggle('blueprint-mode');
+        const isBlueprint = document.body.classList.contains('blueprint-mode');
+        document.getElementById('themeLabel').textContent = isBlueprint ? 'Modo Blueprint CAD' : 'Modo Escuro (Grafite)';
+        showToast(isBlueprint ? 'Modo Blueprint CAD ativado' : 'Modo Escuro Grafite ativado');
+      });
+
+      document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+        const sb = document.getElementById('sidebar');
+        sb.classList.toggle('hidden');
+        sb.classList.toggle('fixed');
+        sb.classList.toggle('inset-y-0');
+        sb.classList.toggle('left-0');
+      });
+
+      renderBaseSolutions();
+      renderCustomBuilder();
+      renderDetailedModules();
+      initThreeJS();
+      recalculateAll();
+    });
+
+    // =========================================================================
+    // 3. RENDERIZAÇÃO DA ETAPA 01 E ETAPA 02
+    // =========================================================================
+    function renderBaseSolutions() {
+      const container = document.getElementById('baseSolutionsGrid');
+      container.innerHTML = BASE_SOLUTIONS.map(sol => {
+        const isSelected = state.scopeMode === 'templates' && state.selectedSolutionId === sol.id;
+        return `
+          <div onclick="selectBaseSolution('${sol.id}')"
+            class="cursor-pointer rounded-xl p-4 border transition-all duration-200 ${
+              isSelected
+                ? 'bg-[#3fb950]/10 border-[#3fb950]/65 glow-emerald'
+                : 'bg-[#0d1117] border-[#30363d] hover:border-[#484f58] hover:bg-[#1c2128]'
+            }">
+            <div class="flex items-start justify-between gap-2 mb-1.5">
+              <h3 class="text-xs sm:text-sm font-bold ${isSelected ? 'text-[#3fb950]' : 'text-white'} leading-snug">
+                ${sol.title}
+              </h3>
+              ${isSelected ? '<span class="w-2.5 h-2.5 rounded-full bg-[#3fb950] shrink-0 mt-1"></span>' : ''}
+            </div>
+            <p class="text-[11px] text-[#8b949e] mb-3 leading-relaxed">${sol.subtitle}</p>
+            <div class="font-mono text-[11px] font-semibold ${isSelected ? 'text-[#3fb950]' : 'text-[#58a6ff]'}">
+              ${sol.hoursRange}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCustomBuilder() {
+      const platContainer = document.getElementById('targetPlatformGrid');
+      platContainer.innerHTML = TARGET_PLATFORMS.map(p => {
+        const active = state.customHardwareMode === p.id;
+        return `
+          <button type="button" onclick="selectCustomPlatform('${p.id}')"
+            class="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl border text-center transition ${
+              active
+                ? 'bg-[#3fb950]/15 border-[#3fb950]/65 text-[#3fb950] glow-emerald'
+                : 'bg-[#0d1117] border-[#30363d] text-[#8b949e] hover:text-white hover:border-[#484f58]'
+            }">
+            <i data-lucide="${p.icon}" class="w-4 h-4 ${active ? 'text-[#3fb950]' : ''}"></i>
+            <span class="text-[11px] font-semibold leading-tight">${p.label}</span>
+            <span class="font-mono text-[10px] opacity-80">+${p.baseHours}h</span>
+          </button>
+        `;
+      }).join('');
+
+      const modGrid = document.getElementById('customBuilderModulesGrid');
+      modGrid.innerHTML = MODULES_CATALOG.map(mod => {
+        const active = state.selectedModules.has(mod.id);
+        return `
+          <div onclick="toggleModule('${mod.id}')"
+            class="cursor-pointer p-3 rounded-xl border transition flex items-center justify-between gap-2.5 ${
+              active
+                ? 'bg-[#3fb950]/10 border-[#3fb950]/55'
+                : 'bg-[#0d1117] border-[#30363d] hover:border-[#484f58]'
+            }">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-4 h-4 rounded shrink-0 flex items-center justify-center border ${
+                active ? 'bg-[#3fb950] border-[#3fb950] text-[#0d1117]' : 'border-[#484f58]'
+              }">
+                ${active ? '<i data-lucide="check" class="w-3 h-3 stroke-[3]"></i>' : ''}
+              </span>
+              <div class="truncate">
+                <div class="text-xs font-semibold text-white truncate">${mod.name}</div>
+                <div class="text-[10px] text-[#8b949e] truncate">${mod.category}</div>
+              </div>
+            </div>
+            <span class="font-mono text-[11px] font-bold text-[#3fb950] shrink-0">+${mod.hours}h</span>
+          </div>
+        `;
+      }).join('');
+
+      const count = state.selectedModules.size;
+      document.getElementById('customModeModulesCount').textContent = `${count} peças ativas`;
+      const badge = document.getElementById('robustnessBadge');
+      if (count <= 2) {
+        badge.textContent = 'Escopo Enxuto';
+      } else if (count <= 5) {
+        badge.textContent = 'Arquitetura Intermediária';
+      } else {
+        badge.textContent = 'Plataforma Robusta';
+      }
+      lucide.createIcons();
+    }
+
+    function renderDetailedModules() {
+      const container = document.getElementById('detailedModulesContainer');
+      const categories = [...new Set(MODULES_CATALOG.map(m => m.category))];
+
+      container.innerHTML = categories.map(cat => {
+        const mods = MODULES_CATALOG.filter(m => m.category === cat);
+        return `
+          <div class="space-y-2">
+            <div class="text-xs font-mono font-semibold text-[#58a6ff] uppercase tracking-wider">${cat}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${mods.map(mod => {
+                const active = state.selectedModules.has(mod.id);
+                const scaledH = Math.round(mod.hours * state.complexityMultiplier);
+                const modCost = scaledH * VALOR_HORA;
+                return `
+                  <div onclick="toggleModule('${mod.id}')"
+                    class="cursor-pointer p-3 rounded-xl border transition flex items-start justify-between gap-3 ${
+                      active
+                        ? 'bg-[#3fb950]/10 border-[#3fb950]/55'
+                        : 'bg-[#0d1117] border-[#30363d] hover:border-[#484f58]'
+                    }">
+                    <div class="space-y-1">
+                      <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded shrink-0 flex items-center justify-center border ${
+                          active ? 'bg-[#3fb950] border-[#3fb950] text-[#0d1117]' : 'border-[#484f58]'
+                        }">
+                          ${active ? '<i data-lucide="check" class="w-3 h-3 stroke-[3]"></i>' : ''}
+                        </span>
+                        <span class="text-xs font-semibold text-white">${mod.name}</span>
+                      </div>
+                      <p class="text-[11px] text-[#8b949e] leading-snug pl-6">${mod.desc}</p>
+                    </div>
+                    <div class="text-right shrink-0 font-mono">
+                      <div class="text-xs font-bold text-[#3fb950]">+${scaledH}h</div>
+                      <div class="text-[10px] text-[#8b949e]">R$ ${modCost.toLocaleString('pt-BR')}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('selectedModulesCounter').textContent = `${state.selectedModules.size} peças selecionadas`;
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 4. INTERAÇÕES DE ESTADO & STEPPER
+    // =========================================================================
+    function switchScopeMode(mode) {
+      state.scopeMode = mode;
+      const btnTemp = document.getElementById('tabModeTemplates');
+      const btnMod = document.getElementById('tabModeModules');
+      const panelTemp = document.getElementById('panelModeTemplates');
+      const panelMod = document.getElementById('panelModeModules');
+
+      if (mode === 'templates') {
+        btnTemp.className = 'mode-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold bg-[#3fb950]/15 text-[#3fb950] border border-[#3fb950]/45 transition';
+        btnMod.className = 'mode-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-medium text-[#8b949e] hover:text-white transition';
+        panelTemp.classList.remove('hidden');
+        panelMod.classList.add('hidden');
+      } else {
+        btnMod.className = 'mode-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold bg-[#3fb950]/15 text-[#3fb950] border border-[#3fb950]/45 transition';
+        btnTemp.className = 'mode-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-medium text-[#8b949e] hover:text-white transition';
+        panelMod.classList.remove('hidden');
+        panelTemp.classList.add('hidden');
+      }
+
+      renderBaseSolutions();
+      renderCustomBuilder();
+      recalculateAll();
+    }
+
+    function selectBaseSolution(id) {
+      state.scopeMode = 'templates';
+      state.selectedSolutionId = id;
+      const sol = BASE_SOLUTIONS.find(s => s.id === id);
+      if (sol) {
+        state.selectedModules = new Set(sol.defaultModules);
+        state.customHardwareMode = sol.hardwareMode;
+      }
+      renderBaseSolutions();
+      renderCustomBuilder();
+      renderDetailedModules();
+      recalculateAll();
+    }
+
+    function selectCustomPlatform(platId) {
+      state.customHardwareMode = platId;
+      renderCustomBuilder();
+      recalculateAll();
+    }
+
+    function toggleModule(id) {
+      if (state.selectedModules.has(id)) {
+        state.selectedModules.delete(id);
+      } else {
+        state.selectedModules.add(id);
+      }
+      renderCustomBuilder();
+      renderDetailedModules();
+      recalculateAll();
+    }
+
+    function updateComplexity(val) {
+      state.complexityMultiplier = parseFloat(val);
+      renderDetailedModules();
+      recalculateAll();
+    }
+
+    function updateDesign(val) {
+      state.designHours = parseInt(val, 10);
+      recalculateAll();
+    }
+
+    function syncStartDate(val) {
+      if (!val) return;
+      state.startDate = val;
+      document.getElementById('startDateInput').value = val;
+      recalculateAll();
+    }
+
+    function updateInfraAndSupport() {
+      state.trafficHours = parseInt(document.getElementById('trafficSelect').value, 10);
+      state.cloudHours = parseInt(document.getElementById('cloudEnvSelect').value, 10);
+      recalculateAll();
+    }
+
+    function selectSupportPlan(hours, label) {
+      state.supportHours = hours;
+      document.getElementById('supportBadgeLabel').textContent = label;
+      [0, 16, 32].forEach(h => {
+        const btn = document.getElementById(`supBtn${h}`);
+        if (h === hours) {
+          btn.className = 'sup-btn p-2.5 rounded-lg border border-[#3fb950]/65 bg-[#3fb950]/10 text-left transition';
+        } else {
+          btn.className = 'sup-btn p-2.5 rounded-lg border border-[#30363d] bg-[#161b22] text-left hover:border-[#484f58] transition';
+        }
+      });
+      recalculateAll();
+    }
+
+    function setStep(step) {
+      if(step>=4){jrPublish(step);return;}
+      state.currentStep = step;
+      for (let i = 1; i <= 5; i++) {
+        const content = document.getElementById(`stepContent${i}`);
+        const btn = document.getElementById(`stepBtn${i}`);
+        const circle = btn.querySelector('.step-circle');
+        const label = btn.querySelector('.step-label');
+
+        if (i === step) {
+          content.classList.remove('hidden');
+          circle.className = 'step-circle w-8 h-8 rounded-full flex items-center justify-center font-mono text-xs font-bold bg-[#3fb950] text-[#0d1117] shadow-lg shadow-[#3fb950]/25 transition';
+          label.className = 'step-label text-[10px] sm:text-[11px] font-semibold text-white mt-1.5';
+        } else if (i < step) {
+          content.classList.add('hidden');
+          circle.className = 'step-circle w-8 h-8 rounded-full flex items-center justify-center font-mono text-xs font-bold bg-[#3fb950]/20 border border-[#3fb950]/50 text-[#3fb950] transition';
+          label.className = 'step-label text-[10px] sm:text-[11px] font-medium text-[#3fb950] mt-1.5';
+        } else {
+          content.classList.add('hidden');
+          circle.className = 'step-circle w-8 h-8 rounded-full flex items-center justify-center font-mono text-xs font-bold bg-[#0d1117] border border-[#30363d] text-[#8b949e] transition';
+          label.className = 'step-label text-[10px] sm:text-[11px] font-medium text-[#8b949e] mt-1.5';
+        }
+      }
+
+      document.getElementById('stepIndicatorText').textContent = `ETAPA 0${step} / 05`;
+      document.getElementById('prevStepBtn').disabled = step === 1;
+
+      const nextBtn = document.getElementById('nextStepBtn');
+      if (step === 5) {
+        nextBtn.classList.add('hidden');
+      } else {
+        nextBtn.classList.remove('hidden');
+      }
+    }
+
+    function nextStep() {
+      if (state.currentStep < 5) setStep(state.currentStep + 1);
+    }
+
+    function prevStep() {
+      if (state.currentStep > 1) setStep(state.currentStep - 1);
+    }
+
+    function resetSimulator() {
+      state.scopeMode = 'templates';
+      state.selectedSolutionId = 'web_saas';
+      state.customHardwareMode = 'web';
+      state.selectedModules = new Set(['auth', 'admin_panel', 'database', 'custom_api']);
+      state.complexityMultiplier = 1.0;
+      state.designHours = 16;
+      state.trafficHours = 12;
+      state.cloudHours = 10;
+      state.supportHours = 0;
+
+      document.getElementById('complexitySelect').value = '1.0';
+      document.getElementById('designSelect').value = '16';
+      document.getElementById('trafficSelect').value = '12';
+      document.getElementById('cloudEnvSelect').value = '10';
+      selectSupportPlan(0, '30 dias incluso (+0h)');
+
+      switchScopeMode('templates');
+      renderDetailedModules();
+      setStep(1);
+      recalculateAll();
+      showToast('Escopo restaurado para a configuração padrão.');
+    }
+
+    function submitProposalForm(e) { e.preventDefault();jrPublish(5); }
+
+    // =========================================================================
+    // 5. CÁLCULO FINANCEIRO & CRONOGRAMA (FIXO: R$ 130/H e 3H/DIA ÚTIL)
+    // =========================================================================
+    function addBusinessDays(startDateStr, businessDays) {
+      const parts = startDateStr.split('-');
+      const date = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+      let added = 0;
+      let calendarDays = 0;
+      while (added < businessDays) {
+        date.setDate(date.getDate() + 1);
+        calendarDays++;
+        const day = date.getDay();
+        if (day !== 0 && day !== 6) {
+          added++;
+        }
+      }
+      return { deliveryDate: date, calendarDays: Math.max(calendarDays, businessDays) };
+    }
+
+    function formatDateBR(dateObj) {
+      return `${String(dateObj.getDate()).padStart(2, '0')}/${String(dateObj.getMonth() + 1).padStart(2, '0')}/${dateObj.getFullYear()}`;
+    }
+
+    function formatCurrencyBRL(value) {
+      return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function getActiveScopeInfo() {
+      if (state.scopeMode === 'templates') {
+        const sol = BASE_SOLUTIONS.find(s => s.id === state.selectedSolutionId) || BASE_SOLUTIONS[0];
+        return {
+          title: sol.title,
+          baseHours: sol.baseHours,
+          hardwareMode: sol.hardwareMode,
+          isConsulting: sol.id === 'consulting'
+        };
+      } else {
+        const plat = TARGET_PLATFORMS.find(p => p.id === state.customHardwareMode) || TARGET_PLATFORMS[0];
+        return {
+          title: `Sob Medida · ${plat.label}`,
+          baseHours: plat.baseHours,
+          hardwareMode: plat.id,
+          isConsulting: false
+        };
+      }
+    }
+
+    function jrScope(){
+ const scope=getActiveScopeInfo(),active=MODULES_CATALOG.filter(m=>state.selectedModules.has(m.id)),id=state.scopeMode==="templates"?state.selectedSolutionId:state.customHardwareMode;
+ const type=({web_saas:"web",mobile_app:"mobile",web_mobile_ecosystem:"web",ai_vision:"ai",automation:"automation",consulting:"consulting",web:"web",mobile:"mobile",both:"web",headless:"automation"})[id]||"web";
+ const level=state.complexityMultiplier>=1.55?"enterprise":state.complexityMultiplier>=1.25?"advanced":"mvp",map={auth:"auth",database:"database",custom_api:"api",admin_panel:"dashboard",payments:"integrations",maps_geo:"integrations",push_notif:"integrations",ai_generative:"ai",ai_vision:"ai",bi_reports:"dashboard",erp_webhooks:"integrations",deploy_cloud:"audit"};
+ const features=[...new Set(active.map(m=>map[m.id]).filter(Boolean).concat(scope.hardwareMode==="both"?["mobile"]:[]))];
+ const start=state.startDate>=JRQuote.today()?state.startDate:JRQuote.today(),base=JRQuote.estimate(type,level,features,JRQuote.rate,1,null,start);
+ const prototypeHours=Math.round(scope.baseHours*state.complexityMultiplier)+Math.round(active.reduce((a,m)=>a+m.hours,0)*state.complexityMultiplier);
+ const extra=(scope.isConsulting?0:state.designHours)+state.trafficHours+state.cloudHours+state.supportHours;
+ const hours=base?Math.max(base.minimum,prototypeHours)+extra:null,estimate=base?JRQuote.estimate(type,level,features,JRQuote.rate,1,hours,start):null;
+ const stack=[scope.title,...active.map(x=>x.name)];
+ const details="Configuração selecionada: "+stack.join(" · ")+" | Robustez: "+document.getElementById("complexitySelect").selectedOptions[0].textContent+" | Design: "+document.getElementById("designSelect").selectedOptions[0].textContent+" | Tráfego: "+document.getElementById("trafficSelect").selectedOptions[0].textContent+" | Infraestrutura: "+document.getElementById("cloudEnvSelect").selectedOptions[0].textContent+" | Suporte: "+document.getElementById("supportBadgeLabel").textContent;
+ return {type,level,features,modules:1,hours,start,estimate,stack,details,scope,active};}
+function jrPublish(step){try{const q=jrScope();parent.postMessage({kind:"jr-configurator",step,quote:{type:q.type,level:q.level,features:q.features,modules:1,hours:q.hours,start:q.start,stack:q.stack,details:q.details}},location.origin);}catch(e){showToast("Revise as opções do orçamento.");}}
+function recalculateAll(){
+ const q=jrScope(),e=q.estimate,scopeInfo=q.scope,activeModules=q.active,fmt=formatCurrencyBRL,set=(id,v)=>document.getElementById(id).textContent=v;
+ set("activeArchitectureTitle",scopeInfo.title);set("connectedLayersCount",activeModules.length+1);
+ set("totalInvestmentDisplay",e?fmt(e.priceLow):"A combinar");set("totalHoursSub",e?e.low+" h":"A combinar");set("businessDaysSub",e?e.workdays+" dias úteis":"A combinar");set("totalHoursBig",e?e.low+" h":"A combinar");set("calendarDaysBig",e?e.calendarDays+" dias":"A combinar");
+ set("totalSprintsBadge",e?Math.ceil(e.low/15)+" sprints (15h/sem)":"A combinar");set("startDateFormatted",q.start.split("-").reverse().join("/"));set("deliveryDateFormatted",e?e.finish.split("-").reverse().join("/"):"A combinar");set("businessDaysInline",e?e.workdays:"—");
+ const list=document.getElementById("costBreakdownList");list.replaceChildren();const bar=document.getElementById("effortDistributionBar");bar.replaceChildren();
+ if(e)for(const [i,row] of e.rows.entries()){const div=document.createElement("div");div.className="flex items-center justify-between gap-2 py-1";const name=document.createElement("span");name.textContent=row.label;const value=document.createElement("b");value.className="font-mono shrink-0";value.textContent=row.low+"h · "+fmt(row.low*JRQuote.rate);div.append(name,value);list.append(div);const segment=document.createElement("div");segment.style.width=(row.low/e.low*100)+"%";segment.style.background=["#10b981","#0a66c2","#39c5cf","#6e7681"][i%4];bar.append(segment);}else list.textContent="Consultoria: investimento definido após diagnóstico.";
+ const spr=document.getElementById("sprintsBreakdown");spr.replaceChildren();if(e){const groups=[["Arquitetura, UX e dados",.25],["Backend, APIs e telas",.45],["Integrações, IA e segurança",.20],["Testes e entrega",.10]];let remain=e.low;groups.forEach(([name,f],i)=>{const h=i===3?remain:Math.floor(e.low*f);remain-=h;const row=document.createElement("div");row.className="flex justify-between gap-3 text-xs";row.textContent=name+" · "+h+"h";spr.append(row);});}else spr.textContent="Cronograma definido após diagnóstico.";
+ set("summaryBaseName",scopeInfo.title);set("summaryTotalPrice",e?fmt(e.priceLow):"A combinar");set("summaryModulesText",activeModules.map(x=>x.name).join(", "));
+ rebuild3DScene(scopeInfo,activeModules);jrPublish(0);
+}
+
+    // 6. TOPOLOGIA 3D THREE.JS (HARDWARE FIXO DE FRENTE + PEÇAS ORBITAIS)
+    // =========================================================================
+    let scene, camera, renderer;
+    let hardwareRootGroup, orbitalRingsGroup, piecesRootGroup, dynamicLinksGroup, telemetryGroup;
+    let monitorScreenTexture, mobileScreenTexture;
+    let monitorScreenCanvas, mobileScreenCanvas;
+    let interactivePieces = [];
+    let dataPackets = [];
+    let isExploded = false;
+    let isWireframe = false;
+    let isOrbiting = true;
+    let mouseParallax = { x: 0, y: 0 };
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
+    function initThreeJS() {
+      const container = document.getElementById('threeContainer');
+      const canvas = document.getElementById('architectureCanvas');
+
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x090d13, 0.025);
+
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+
+      // Câmera frontal levemente elevada olhando direto para o centro (0, 0.55, 0)
+      camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
+      camera.position.set(0, 1.85, 8.8);
+      camera.lookAt(0, 0.55, 0);
+
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      // Iluminação Rica de Estúdio
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+      scene.add(ambientLight);
+
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.95);
+      dirLight.position.set(3, 8, 7);
+      dirLight.castShadow = true;
+      scene.add(dirLight);
+
+      const emeraldPoint = new THREE.PointLight(0x3fb950, 1.4, 18);
+      emeraldPoint.position.set(-4.5, 3.2, 4.0);
+      scene.add(emeraldPoint);
+
+      const bluePoint = new THREE.PointLight(0x58a6ff, 1.4, 18);
+      bluePoint.position.set(4.5, 3.2, 4.0);
+      scene.add(bluePoint);
+
+      // Piso Tecnológico com Grid Sutil
+      const gridHelper = new THREE.GridHelper(18, 32, 0x21262d, 0x12161d);
+      gridHelper.position.y = -1.25;
+      scene.add(gridHelper);
+
+      const stageGeo = new THREE.CylinderGeometry(4.3, 4.5, 0.08, 64);
+      const stageMat = new THREE.MeshStandardMaterial({
+        color: 0x0d1117,
+        roughness: 0.45,
+        metalness: 0.6,
+        transparent: true,
+        opacity: 0.9
+      });
+      const stage = new THREE.Mesh(stageGeo, stageMat);
+      stage.position.y = -1.24;
+      stage.receiveShadow = true;
+      scene.add(stage);
+
+      // Anel LED na borda da plataforma
+      const stageRing = new THREE.Mesh(
+        new THREE.RingGeometry(4.28, 4.35, 64),
+        new THREE.MeshBasicMaterial({ color: 0x3fb950, side: THREE.DoubleSide, transparent: true, opacity: 0.35 })
+      );
+      stageRing.rotation.x = -Math.PI / 2;
+      stageRing.position.y = -1.19;
+      scene.add(stageRing);
+
+      // Grupos da Cena
+      hardwareRootGroup = new THREE.Group();
+      orbitalRingsGroup = new THREE.Group();
+      piecesRootGroup = new THREE.Group();
+      dynamicLinksGroup = new THREE.Group();
+      telemetryGroup = new THREE.Group();
+
+      scene.add(hardwareRootGroup);
+      scene.add(orbitalRingsGroup);
+      scene.add(piecesRootGroup);
+      scene.add(dynamicLinksGroup);
+      scene.add(telemetryGroup);
+
+      // Canvases dinâmicos para texturas das telas
+      monitorScreenCanvas = document.createElement('canvas');
+      monitorScreenCanvas.width = 768;
+      monitorScreenCanvas.height = 440;
+      monitorScreenTexture = new THREE.CanvasTexture(monitorScreenCanvas);
+
+      mobileScreenCanvas = document.createElement('canvas');
+      mobileScreenCanvas.width = 360;
+      mobileScreenCanvas.height = 720;
+      mobileScreenTexture = new THREE.CanvasTexture(mobileScreenCanvas);
+
+      // Eventos de interação
+      canvas.addEventListener('click', onCanvasClick);
+      canvas.addEventListener('mousemove', onCanvasMouseMove);
+      canvas.addEventListener('mouseleave', () => {
+        mouseParallax.x = 0;
+        mouseParallax.y = 0;
+      });
+
+      window.addEventListener('resize', () => {
+        if (!container) return;
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      });
+
+      animate3D();
+    }
+
+    // Desenha UI dinâmica realista dentro da tela do Monitor Workstation
+    function paintMonitorScreenTexture(scopeInfo, activeModules) {
+      const ctx = monitorScreenCanvas.getContext('2d');
+      const W = monitorScreenCanvas.width;
+      const H = monitorScreenCanvas.height;
+
+      // Fundo escuro GitHub
+      ctx.fillStyle = '#0d1117';
+      ctx.fillRect(0, 0, W, H);
+
+      // Barra Superior
+      ctx.fillStyle = '#161b22';
+      ctx.fillRect(0, 0, W, 38);
+      ctx.fillStyle = '#30363d';
+      ctx.fillRect(0, 38, W, 2);
+
+      // Botões de janela macOS/Linux
+      ['#f85149', '#f0883e', '#3fb950'].forEach((c, idx) => {
+        ctx.fillStyle = c;
+        ctx.beginPath();
+        ctx.arc(20 + idx * 16, 19, 5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.fillStyle = '#8b949e';
+      ctx.font = 'bold 13px monospace';
+      ctx.fillText(`APP.ENTERPRISE // ${scopeInfo.title.toUpperCase()}`, 78, 24);
+
+      // Sidebar esquerda
+      ctx.fillStyle = '#11161d';
+      ctx.fillRect(0, 40, 145, H - 40);
+      ctx.fillStyle = '#30363d';
+      ctx.fillRect(145, 40, 2, H - 40);
+
+      for (let i = 0; i < 6; i++) {
+        ctx.fillStyle = i === 0 ? 'rgba(63, 185, 80, 0.22)' : '#1c2128';
+        ctx.fillRect(14, 58 + i * 34, 116, 22);
+        ctx.fillStyle = i === 0 ? '#3fb950' : '#484f58';
+        ctx.fillRect(22, 65 + i * 34, 65 + (i % 3) * 12, 8);
+      }
+
+      // Cards superiores de KPIs
+      const kpiColors = ['#3fb950', '#58a6ff', '#39c5cf', '#c084fc'];
+      for (let k = 0; k < 4; k++) {
+        const kx = 165 + k * 146;
+        ctx.fillStyle = '#161b22';
+        ctx.fillRect(kx, 56, 134, 68);
+        ctx.strokeStyle = k < activeModules.length ? kpiColors[k] : '#30363d';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(kx, 56, 134, 68);
+
+        ctx.fillStyle = '#8b949e';
+        ctx.fillRect(kx + 12, 70, 54, 7);
+        ctx.fillStyle = kpiColors[k];
+        ctx.fillRect(kx + 12, 88, 86, 16);
+      }
+
+      // Gráfico Principal / Área Analítica
+      ctx.fillStyle = '#161b22';
+      ctx.fillRect(165, 140, 360, 185);
+      ctx.strokeStyle = '#30363d';
+      ctx.strokeRect(165, 140, 360, 185);
+
+      const barCount = Math.min(12, 4 + activeModules.length);
+      for (let b = 0; b < barCount; b++) {
+        const bh = 35 + ((b * 29 + activeModules.length * 17) % 105);
+        const bx = 185 + b * 27;
+        const by = 305 - bh;
+        ctx.fillStyle = b % 2 === 0 ? '#3fb950' : '#58a6ff';
+        ctx.fillRect(bx, by, 16, bh);
+      }
+
+      // Painel lateral direito de Módulos Ativos dentro da Tela
+      ctx.fillStyle = '#161b22';
+      ctx.fillRect(540, 140, 208, 185);
+      ctx.strokeStyle = '#30363d';
+      ctx.strokeRect(540, 140, 208, 185);
+
+      ctx.fillStyle = '#3fb950';
+      ctx.font = 'bold 11px monospace';
+      ctx.fillText(`PEÇAS ATIVAS (${activeModules.length})`, 552, 162);
+
+      activeModules.slice(0, 5).forEach((m, idx) => {
+        ctx.fillStyle = m.color;
+        ctx.beginPath();
+        ctx.arc(558, 184 + idx * 26, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#c9d1d9';
+        ctx.font = '11px sans-serif';
+        ctx.fillText(m.name.slice(0, 22), 570, 188 + idx * 26);
+      });
+
+      // Barra de Status Inferior
+      ctx.fillStyle = '#161b22';
+      ctx.fillRect(165, 340, 583, 78);
+      ctx.strokeStyle = '#30363d';
+      ctx.strokeRect(165, 340, 583, 78);
+
+      // Badges visuais de recursos especiais
+      let badgeX = 180;
+      const drawScreenBadge = (label, color) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(badgeX, 362, 126, 32);
+        ctx.fillStyle = '#0d1117';
+        ctx.font = 'bold 11px monospace';
+        ctx.fillText(label, badgeX + 12, 382);
+        badgeX += 140;
+      };
+
+      if (state.selectedModules.has('auth')) drawScreenBadge('RBAC / LGPD', '#58a6ff');
+      if (state.selectedModules.has('payments')) drawScreenBadge('PIX / GATEWAY', '#3fb950');
+      if (state.selectedModules.has('ai_generative') || state.selectedModules.has('ai_vision')) drawScreenBadge('IA ENGINE ON', '#c084fc');
+      if (state.selectedModules.has('database')) drawScreenBadge('POSTGRES CLOUD', '#39c5cf');
+
+      monitorScreenTexture.needsUpdate = true;
+    }
+
+    // Desenha UI dinâmica dentro da tela do Smartphone Pro
+    function paintMobileScreenTexture(activeModules) {
+      const ctx = mobileScreenCanvas.getContext('2d');
+      const W = mobileScreenCanvas.width;
+      const H = mobileScreenCanvas.height;
+
+      ctx.fillStyle = '#0d1117';
+      ctx.fillRect(0, 0, W, H);
+
+      // Dynamic Island
+      ctx.fillStyle = '#000000';
+      ctx.beginPath();
+      ctx.roundRect(W / 2 - 46, 14, 92, 22, 11);
+      ctx.fill();
+
+      // Header do App Mobile
+      const grad = ctx.createLinearGradient(0, 52, W, 175);
+      grad.addColorStop(0, '#162b22');
+      grad.addColorStop(1, '#13233a');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(20, 54, W - 40, 122, 18);
+      ctx.fill();
+
+      ctx.fillStyle = '#3fb950';
+      ctx.font = 'bold 15px monospace';
+      ctx.fillText('MOBILE APP • ONLINE', 38, 86);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.fillText(`${activeModules.length} Módulos Sync`, 38, 124);
+
+      ctx.fillStyle = '#8b949e';
+      ctx.font = '13px sans-serif';
+      ctx.fillText('iOS & Android Nativo • API Real-Time', 38, 152);
+
+      // Área de Mapa GPS se Geolocalização estiver ativa
+      let curY = 194;
+      if (state.selectedModules.has('maps_geo')) {
+        ctx.fillStyle = '#112233';
+        ctx.beginPath();
+        ctx.roundRect(20, curY, W - 40, 115, 16);
+        ctx.fill();
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Rotas estilizadas
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(45, curY + 85);
+        ctx.bezierCurveTo(120, curY + 25, 210, curY + 95, 305, curY + 35);
+        ctx.stroke();
+
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.arc(210, curY + 62, 9, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 13px monospace';
+        ctx.fillText('GPS & ROTAS ATIVO', 38, curY + 28);
+        curY += 130;
+      }
+
+      // Card de Pagamento Pix se ativo
+      if (state.selectedModules.has('payments')) {
+        ctx.fillStyle = '#14291e';
+        ctx.beginPath();
+        ctx.roundRect(20, curY, W - 40, 84, 16);
+        ctx.fill();
+        ctx.strokeStyle = '#3fb950';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#3fb950';
+        ctx.font = 'bold 15px monospace';
+        ctx.fillText('PIX & CARTÃO INTEGRADO', 38, curY + 34);
+        ctx.fillStyle = '#c9d1d9';
+        ctx.font = '13px sans-serif';
+        ctx.fillText('Checkout instantâneo + Webhook', 38, curY + 58);
+        curY += 98;
+      }
+
+      // Cards dos demais módulos ativos
+      activeModules.slice(0, 4).forEach((m, idx) => {
+        if (curY > H - 95) return;
+        ctx.fillStyle = '#161b22';
+        ctx.beginPath();
+        ctx.roundRect(20, curY, W - 40, 62, 14);
+        ctx.fill();
+        ctx.strokeStyle = '#30363d';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = m.color;
+        ctx.beginPath();
+        ctx.arc(44, curY + 31, 8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 14px sans-serif';
+        ctx.fillText(m.name.slice(0, 24), 64, curY + 36);
+        curY += 74;
+      });
+
+      // Home Indicator inferior
+      ctx.fillStyle = '#484f58';
+      ctx.beginPath();
+      ctx.roundRect(W / 2 - 55, H - 20, 110, 5, 3);
+      ctx.fill();
+
+      mobileScreenTexture.needsUpdate = true;
+    }
+
+    // Constrói o Monitor Workstation 3D SEMPRE DE FRENTE (rotation.y = 0)
+    function createFrontWorkstationMonitor(position, isRobust) {
+      const group = new THREE.Group();
+      group.position.copy(position);
+      group.rotation.set(0, 0, 0); // ESTRITAMENTE DE FRENTE PARA O USUÁRIO
+
+      const metalDark = new THREE.MeshStandardMaterial({
+        color: 0x1c2128,
+        roughness: 0.28,
+        metalness: 0.82,
+        wireframe: isWireframe
+      });
+      const aluminumMat = new THREE.MeshStandardMaterial({
+        color: 0x30363d,
+        roughness: 0.35,
+        metalness: 0.88,
+        wireframe: isWireframe
+      });
+
+      // Base escovada
+      const base = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.08, 0.85), aluminumMat);
+      base.position.set(0, -1.16, 0.05);
+      group.add(base);
+
+      // Coluna traseira ergonômica
+      const neck = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.15, 0.14), aluminumMat);
+      neck.position.set(0, -0.56, -0.14);
+      group.add(neck);
+
+      // Chassi Ultrawide / Studio Display
+      const w = isRobust ? 3.45 : 2.95;
+      const h = isRobust ? 1.98 : 1.72;
+      const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.11), metalDark);
+      body.position.set(0, 0.65, 0);
+      group.add(body);
+
+      // Moldura metálica frontal sutil
+      const bezelEdges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, 0.11)),
+        new THREE.LineBasicMaterial({ color: 0x58a6ff, transparent: true, opacity: 0.45 })
+      );
+      bezelEdges.position.set(0, 0.65, 0);
+      group.add(bezelEdges);
+
+      // Tela com textura CanvasTexture viva voltada para +Z (frente)
+      const screenMat = new THREE.MeshBasicMaterial({
+        map: monitorScreenTexture,
+        wireframe: isWireframe
+      });
+      const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.14, h - 0.14), screenMat);
+      screenMesh.position.set(0, 0.65, 0.06);
+      group.add(screenMesh);
+
+      // LED indicador de energia verde esmeralda
+      const led = new THREE.Mesh(
+        new THREE.SphereGeometry(0.028, 12, 12),
+        new THREE.MeshBasicMaterial({ color: 0x3fb950 })
+      );
+      led.position.set(0, 0.65 - h / 2 + 0.035, 0.062);
+      group.add(led);
+
+      return group;
+    }
+
+    // Constrói o Smartphone Pro 3D SEMPRE DE FRENTE (rotation.y = 0)
+    function createFrontSmartphonePro(position, scale = 1.0) {
+      const group = new THREE.Group();
+      group.position.copy(position);
+      group.scale.set(scale, scale, scale);
+      group.rotation.set(0, 0, 0); // ESTRITAMENTE DE FRENTE PARA O USUÁRIO
+
+      const titaniumMat = new THREE.MeshStandardMaterial({
+        color: 0x21262d,
+        roughness: 0.22,
+        metalness: 0.9,
+        wireframe: isWireframe
+      });
+
+      const phoneW = 1.16;
+      const phoneH = 2.32;
+      const body = new THREE.Mesh(new THREE.BoxGeometry(phoneW, phoneH, 0.11), titaniumMat);
+      body.position.set(0, 0.35, 0);
+      group.add(body);
+
+      // Botões laterais metálicos
+      const sideBtn = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.34, 0.04), titaniumMat);
+      sideBtn.position.set(phoneW / 2 + 0.015, 0.65, 0);
+      group.add(sideBtn);
+
+      // Contorno luminoso esmeralda
+      const edges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(phoneW, phoneH, 0.11)),
+        new THREE.LineBasicMaterial({ color: 0x3fb950, transparent: true, opacity: 0.6 })
+      );
+      edges.position.set(0, 0.35, 0);
+      group.add(edges);
+
+      // Tela frontal com CanvasTexture viva voltada para +Z (frente)
+      const screenMat = new THREE.MeshBasicMaterial({
+        map: mobileScreenTexture,
+        wireframe: isWireframe
+      });
+      const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(phoneW - 0.1, phoneH - 0.1), screenMat);
+      screenMesh.position.set(0, 0.35, 0.06);
+      group.add(screenMesh);
+
+      return group;
+    }
+
+    // Constrói Núcleo de Servidor / IA Headless de frente para o usuário
+    function createFrontHeadlessCore(position) {
+      const group = new THREE.Group();
+      group.position.copy(position);
+      group.rotation.set(0, 0, 0);
+
+      const rackMat = new THREE.MeshStandardMaterial({
+        color: 0x161b22,
+        roughness: 0.3,
+        metalness: 0.85,
+        wireframe: isWireframe
+      });
+
+      // Torre Server Rack frontal
+      const tower = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.2, 1.1), rackMat);
+      tower.position.set(0, 0.35, 0);
+      group.add(tower);
+
+      const edges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(1.8, 2.2, 1.1)),
+        new THREE.LineBasicMaterial({ color: 0x39c5cf, transparent: true, opacity: 0.55 })
+      );
+      edges.position.set(0, 0.35, 0);
+      group.add(edges);
+
+      // Blades luminosos frontais
+      for (let i = 0; i < 5; i++) {
+        const blade = new THREE.Mesh(
+          new THREE.BoxGeometry(1.45, 0.18, 0.06),
+          new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x3fb950 : 0x58a6ff, transparent: true, opacity: 0.75, wireframe: isWireframe })
+        );
+        blade.position.set(0, 1.05 - i * 0.35, 0.56);
+        group.add(blade);
+      }
+
+      return group;
+    }
+
+    // Constrói Esculturas 3D Únicas para cada Peça/Módulo
+    function createSculptedModulePiece(modData) {
+      const group = new THREE.Group();
+      const colorHex = new THREE.Color(modData.color).getHex();
+      const mat = new THREE.MeshStandardMaterial({
+        color: colorHex,
+        emissive: colorHex,
+        emissiveIntensity: 0.32,
+        roughness: 0.25,
+        metalness: 0.75,
+        wireframe: isWireframe,
+        transparent: true,
+        opacity: 0.95
+      });
+
+      let primaryMesh;
+
+      switch (modData.shape) {
+        case 'shield': {
+          // Escudo + Cadeado 3D
+          const shieldGeo = new THREE.CylinderGeometry(0.42, 0.12, 0.78, 6);
+          primaryMesh = new THREE.Mesh(shieldGeo, mat);
+          const lockRing = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.045, 8, 20, Math.PI), mat);
+          lockRing.position.y = 0.42;
+          group.add(lockRing);
+          break;
+        }
+        case 'database': {
+          // Pilha de 3 discos de banco de dados
+          primaryMesh = new THREE.Group();
+          for (let i = 0; i < 3; i++) {
+            const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.2, 24), mat);
+            disc.position.y = -0.24 + i * 0.24;
+            primaryMesh.add(disc);
+          }
+          break;
+        }
+        case 'api_core': {
+          // Núcleo Octaedro com anel orbital
+          primaryMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.46, 0), mat);
+          const ring = new THREE.Mesh(
+            new THREE.TorusGeometry(0.62, 0.03, 8, 32),
+            new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.65 })
+          );
+          ring.rotation.x = Math.PI / 3;
+          group.add(ring);
+          break;
+        }
+        case 'payment': {
+          // Cartão chanfrado + chip dourado
+          primaryMesh = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.48, 0.08), mat);
+          const chip = new THREE.Mesh(
+            new THREE.BoxGeometry(0.16, 0.14, 0.09),
+            new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+          );
+          chip.position.set(-0.18, 0.04, 0);
+          group.add(chip);
+          break;
+        }
+        case 'map_pin': {
+          // Pino de GPS sobre disco radar
+          primaryMesh = new THREE.Group();
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.48, 16), mat);
+          cone.rotation.x = Math.PI;
+          cone.position.y = 0.05;
+          const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), mat);
+          head.position.y = 0.32;
+          const radar = new THREE.Mesh(
+            new THREE.RingGeometry(0.32, 0.44, 24),
+            new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide, transparent: true, opacity: 0.5 })
+          );
+          radar.rotation.x = -Math.PI / 2;
+          radar.position.y = -0.22;
+          primaryMesh.add(cone, head, radar);
+          break;
+        }
+        case 'neural':
+        case 'vision_eye': {
+          // Rede Neural 3D (esfera central + nós conectados)
+          primaryMesh = new THREE.Group();
+          const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.32, 1), mat);
+          primaryMesh.add(core);
+          for (let n = 0; n < 4; n++) {
+            const ang = (n / 4) * Math.PI * 2;
+            const node = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), mat);
+            node.position.set(Math.cos(ang) * 0.52, Math.sin(ang) * 0.35, 0);
+            primaryMesh.add(node);
+          }
+          break;
+        }
+        case 'bi_bars': {
+          // Barras crescentes de BI
+          primaryMesh = new THREE.Group();
+          [0.32, 0.52, 0.74].forEach((bh, idx) => {
+            const bar = new THREE.Mesh(new THREE.BoxGeometry(0.18, bh, 0.18), mat);
+            bar.position.set(-0.24 + idx * 0.24, -0.35 + bh / 2, 0);
+            primaryMesh.add(bar);
+          });
+          break;
+        }
+        case 'gears': {
+          // Engrenagens / Elos entrelaçados
+          primaryMesh = new THREE.Group();
+          const t1 = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.08, 8, 20), mat);
+          const t2 = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.07, 8, 20), mat);
+          t2.position.set(0.25, -0.15, 0.1);
+          t2.rotation.y = Math.PI / 3;
+          primaryMesh.add(t1, t2);
+          break;
+        }
+        case 'cloud': {
+          // Nuvem geométrica facetada
+          primaryMesh = new THREE.Group();
+          const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32, 0), mat);
+          const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 0), mat);
+          c2.position.set(0.28, -0.06, 0);
+          const c3 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.22, 0), mat);
+          c3.position.set(-0.26, -0.08, 0);
+          primaryMesh.add(c1, c2, c3);
+          break;
+        }
+        default: {
+          // Painel / Notificação / Módulo Geométrico
+          primaryMesh = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42, 0), mat);
+        }
+      }
+
+      group.add(primaryMesh);
+
+      // Base energética circular sob cada peça
+      const baseHalo = new THREE.Mesh(
+        new THREE.RingGeometry(0.45, 0.53, 24),
+        new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide, transparent: true, opacity: 0.42 })
+      );
+      baseHalo.rotation.x = -Math.PI / 2;
+      baseHalo.position.y = -0.46;
+      group.add(baseHalo);
+
+      // Armazena referência para raycasting
+      group.traverse(child => {
+        if (child.isMesh) {
+          child.userData = modData;
+        }
+      });
+
+      return group;
+    }
+
+    function rebuild3DScene(scopeInfo, activeModules) {
+      if (!hardwareRootGroup) return;
+
+      while (hardwareRootGroup.children.length > 0) hardwareRootGroup.remove(hardwareRootGroup.children[0]);
+      while (orbitalRingsGroup.children.length > 0) orbitalRingsGroup.remove(orbitalRingsGroup.children[0]);
+      while (piecesRootGroup.children.length > 0) piecesRootGroup.remove(piecesRootGroup.children[0]);
+      while (dynamicLinksGroup.children.length > 0) dynamicLinksGroup.remove(dynamicLinksGroup.children[0]);
+      while (telemetryGroup.children.length > 0) telemetryGroup.remove(telemetryGroup.children[0]);
+
+      interactivePieces = [];
+      dataPackets = [];
+
+      // Atualizar texturas das telas em tempo real
+      paintMonitorScreenTexture(scopeInfo, activeModules);
+      paintMobileScreenTexture(activeModules);
+
+      const mode = scopeInfo.hardwareMode;
+      const isRobust = activeModules.length >= 5 || state.complexityMultiplier > 1.0;
+      const hudLabel = document.getElementById('hardwareModeHud');
+      document.getElementById('complexityHud').textContent = `${activeModules.length} PEÇAS`;
+
+      let deviceAnchors = [];
+
+      // 1. Dispositivos Centrais SEMPRE DE FRENTE PARA O USUÁRIO
+      if (mode === 'both') {
+        hudLabel.textContent = 'ECOSSISTEMA WEB + APP MOBILE • DE FRENTE';
+        const monitor = createFrontWorkstationMonitor(new THREE.Vector3(-0.72, 0, -0.15), isRobust);
+        const smartphone = createFrontSmartphonePro(new THREE.Vector3(1.62, -0.08, 0.55), 0.96);
+        hardwareRootGroup.add(monitor);
+        hardwareRootGroup.add(smartphone);
+
+        deviceAnchors = [
+          new THREE.Vector3(-0.72, 0.55, -0.15),
+          new THREE.Vector3(1.62, 0.35, 0.55)
+        ];
+
+        // Feixe luminoso de sincronização entre Monitor e Smartphone
+        const syncBeamGeo = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(0.65, 0.5, 0.0),
+          new THREE.Vector3(1.05, 0.4, 0.48)
+        ]);
+        dynamicLinksGroup.add(new THREE.Line(syncBeamGeo, new THREE.LineBasicMaterial({ color: 0x3fb950 })));
+      } else if (mode === 'mobile') {
+        hudLabel.textContent = 'SMARTPHONE MOBILE PRO • DE FRENTE';
+        const smartphone = createFrontSmartphonePro(new THREE.Vector3(0, 0, 0.25), 1.12);
+        hardwareRootGroup.add(smartphone);
+        deviceAnchors = [new THREE.Vector3(0, 0.38, 0.25)];
+      } else if (mode === 'headless') {
+        hudLabel.textContent = 'SERVIDOR & PIPELINE BACKEND • DE FRENTE';
+        const serverCore = createFrontHeadlessCore(new THREE.Vector3(0, 0, 0));
+        hardwareRootGroup.add(serverCore);
+        deviceAnchors = [new THREE.Vector3(0, 0.38, 0)];
+      } else {
+        hudLabel.textContent = 'MONITOR WORKSTATION WEB • DE FRENTE';
+        const monitor = createFrontWorkstationMonitor(new THREE.Vector3(0, 0, -0.1), isRobust);
+        hardwareRootGroup.add(monitor);
+        deviceAnchors = [new THREE.Vector3(0, 0.55, -0.1)];
+      }
+
+      // 2. Anéis Orbitais Luminosos ao redor dos dispositivos
+      const orbitRadiusX = mode === 'both' ? 3.55 : 3.05;
+      const orbitRadiusZ = mode === 'both' ? 2.45 : 2.15;
+
+      const ringPts = [];
+      for (let i = 0; i <= 72; i++) {
+        const theta = (i / 72) * Math.PI * 2;
+        ringPts.push(new THREE.Vector3(Math.cos(theta) * orbitRadiusX, -0.25, Math.sin(theta) * orbitRadiusZ));
+      }
+      const ringLine = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(ringPts),
+        new THREE.LineBasicMaterial({ color: 0x30363d, transparent: true, opacity: 0.65 })
+      );
+      orbitalRingsGroup.add(ringLine);
+
+      // 3. Peças 3D Esculpidas orbitando ao redor do computador/mobile
+      const count = activeModules.length;
+      activeModules.forEach((mod, idx) => {
+        const baseAngle = count === 0 ? 0 : (idx / count) * Math.PI * 2;
+        const pieceObj = {
+          id: mod.id,
+          name: mod.name,
+          hours: Math.round(mod.hours * state.complexityMultiplier),
+          color: mod.color,
+          shape: mod.shape,
+          baseAngle,
+          radiusX: orbitRadiusX,
+          radiusZ: orbitRadiusZ,
+          baseY: (idx % 2 === 0 ? -0.15 : 0.45),
+          explodeOffsetY: (idx % 3) * 0.55 + 0.45,
+          anchor: deviceAnchors[idx % deviceAnchors.length]
+        };
+
+        const meshGroup = createSculptedModulePiece(pieceObj);
+        piecesRootGroup.add(meshGroup);
+        pieceObj.group = meshGroup;
+
+        // Linha dinâmica conectando a peça ao dispositivo central
+        const lineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), pieceObj.anchor.clone()]);
+        const lineMat = new THREE.LineBasicMaterial({
+          color: new THREE.Color(mod.color).getHex(),
+          transparent: true,
+          opacity: 0.35
+        });
+        const line = new THREE.Line(lineGeo, lineMat);
+        dynamicLinksGroup.add(line);
+        pieceObj.linkLine = line;
+
+        // Partícula de dados viajando entre a peça orbital e a tela
+        const pkt = new THREE.Mesh(
+          new THREE.SphereGeometry(0.065, 8, 8),
+          new THREE.MeshBasicMaterial({ color: 0x39c5cf })
+        );
+        telemetryGroup.add(pkt);
+        dataPackets.push({
+          mesh: pkt,
+          piece: pieceObj,
+          progress: Math.random(),
+          speed: 0.009 + Math.random() * 0.005
+        });
+
+        interactivePieces.push(pieceObj);
+      });
+
+      render3DLabels();
+    }
+
+    function render3DLabels() {
+      const overlay = document.getElementById('labelsOverlay');
+      overlay.innerHTML = interactivePieces.map(p => `
+        <div id="label3d_${p.id}" onclick="inspect3DPiece('${p.id}')"
+          class="node-label-3d px-2 py-0.5 rounded bg-[#0d1117]/90 border border-[#30363d] hover:border-[#3fb950] text-[10px] font-mono text-white shadow-lg whitespace-nowrap">
+          <span class="inline-block w-1.5 h-1.5 rounded-full mr-1" style="background-color: ${p.color}"></span>
+          ${p.name}
+        </div>
+      `).join('');
+    }
+
+    let orbitAngleOffset = 0;
+    let clockTick = 0;
+
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+      if (!renderer || !scene || !camera) return;
+
+      clockTick += 0.025;
+      if (isOrbiting) {
+        orbitAngleOffset += 0.0045;
+      }
+
+      // Flutuação vertical muito sutil no hardware central, mantendo rotação Y = 0 (SEMPRE DE FRENTE)
+      if (hardwareRootGroup) {
+        hardwareRootGroup.position.y = Math.sin(clockTick * 0.8) * 0.035;
+        hardwareRootGroup.rotation.y = mouseParallax.x * 0.08;
+        hardwareRootGroup.rotation.x = mouseParallax.y * 0.04;
+      }
+
+      // Atualizar posição orbital das peças ao redor do computador e smartphone
+      interactivePieces.forEach((p, idx) => {
+        if (!p.group) return;
+        const currentAngle = p.baseAngle + orbitAngleOffset;
+        const explodeScale = isExploded ? 1.24 : 1.0;
+
+        const targetX = Math.cos(currentAngle) * p.radiusX * explodeScale;
+        const targetZ = Math.sin(currentAngle) * p.radiusZ * explodeScale;
+        const floatY = Math.sin(clockTick + idx) * 0.06;
+        const targetY = (isExploded ? p.baseY + p.explodeOffsetY : p.baseY) + floatY;
+
+        p.group.position.x += (targetX - p.group.position.x) * 0.1;
+        p.group.position.y += (targetY - p.group.position.y) * 0.1;
+        p.group.position.z += (targetZ - p.group.position.z) * 0.1;
+        p.group.rotation.y += 0.012;
+
+        // Atualizar linha de conexão em tempo real
+        if (p.linkLine) {
+          const posAttr = p.linkLine.geometry.attributes.position;
+          posAttr.setXYZ(0, p.group.position.x, p.group.position.y, p.group.position.z);
+          posAttr.setXYZ(1, p.anchor.x, p.anchor.y, p.anchor.z);
+          posAttr.needsUpdate = true;
+        }
+      });
+
+      // Pacotes de dados viajando entre peças orbitais e os dispositivos
+      dataPackets.forEach(pkt => {
+        pkt.progress += pkt.speed;
+        if (pkt.progress > 1) pkt.progress = 0;
+        if (pkt.piece && pkt.piece.group) {
+          pkt.mesh.position.lerpVectors(pkt.piece.group.position, pkt.piece.anchor, pkt.progress);
+        }
+      });
+
+      updateProjectedLabels();
+      renderer.render(scene, camera);
+    }
+
+    function updateProjectedLabels() {
+      const container = document.getElementById('threeContainer');
+      if (!container || !camera) return;
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+
+      const placedBoxes = [];
+
+      interactivePieces.forEach(p => {
+        const el = document.getElementById(`label3d_${p.id}`);
+        if (!el || !p.group) return;
+
+        const worldPos = p.group.position.clone();
+        worldPos.y += 0.62;
+        worldPos.project(camera);
+
+        let x = (worldPos.x * 0.5 + 0.5) * width;
+        let y = (-(worldPos.y * 0.5) + 0.5) * height;
+
+        // Ocultar etiquetas que passam atrás dos dispositivos centrais
+        const isBehindCenter = p.group.position.z < -0.6 && Math.abs(p.group.position.x) < 1.6;
+
+        if (worldPos.z > 1 || isBehindCenter || x < 24 || x > width - 24 || y < 28 || y > height - 26) {
+          el.style.opacity = '0';
+          el.style.pointerEvents = 'none';
+        } else {
+          // Ajuste leve anti-sobreposição vertical
+          for (const box of placedBoxes) {
+            if (Math.abs(x - box.x) < 95 && Math.abs(y - box.y) < 20) {
+              y = box.y - 22;
+            }
+          }
+          placedBoxes.push({ x, y });
+
+          el.style.opacity = '1';
+          el.style.pointerEvents = 'auto';
+          el.style.left = `${x}px`;
+          el.style.top = `${y}px`;
+        }
+      });
+    }
+
+    function getHitPiece(event) {
+      const container = document.getElementById('threeContainer');
+      const rect = container.getBoundingClientRect();
+      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, camera);
+      const meshes = [];
+      interactivePieces.forEach(p => {
+        if (p.group) {
+          p.group.traverse(c => { if (c.isMesh) meshes.push(c); });
+        }
+      });
+      const hits = raycaster.intersectObjects(meshes);
+      return hits.length > 0 ? hits[0].object.userData : null;
+    }
+
+    function onCanvasClick(event) {
+      const data = getHitPiece(event);
+      if (data && data.id) inspect3DPiece(data.id, true);
+    }
+
+    function onCanvasMouseMove(event) {
+      const container = document.getElementById('threeContainer');
+      const rect = container.getBoundingClientRect();
+      mouseParallax.x = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+      mouseParallax.y = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+
+      const data = getHitPiece(event);
+      const canvas = document.getElementById('architectureCanvas');
+      if (data && data.id) {
+        canvas.style.cursor = 'pointer';
+        inspect3DPiece(data.id, false);
+      } else {
+        canvas.style.cursor = 'default';
+      }
+    }
+
+    function inspect3DPiece(pieceId, pulse = true) {
+      const piece = interactivePieces.find(p => p.id === pieceId);
+      if (!piece) return;
+      const cost = piece.hours * VALOR_HORA;
+      document.getElementById('nodeInspectorTitle').textContent = piece.name;
+      document.getElementById('nodeInspectorMeta').textContent = `~${piece.hours}h • ${formatCurrencyBRL(cost)}`;
+
+      if (pulse && piece.group) {
+        gsap.fromTo(piece.group.scale, { x: 1.32, y: 1.32, z: 1.32 }, { x: 1, y: 1, z: 1, duration: 0.4, ease: 'back.out(2)' });
+      }
+    }
+
+    // Controles da Viewport 3D
+    function resetFrontCamera() {
+      isExploded = false;
+      mouseParallax = { x: 0, y: 0 };
+      document.getElementById('btnCamExplode').classList.remove('bg-[#3fb950]/20', 'border-[#3fb950]/40', 'text-[#3fb950]');
+      gsap.to(camera.position, { x: 0, y: 1.85, z: 8.8, duration: 0.7, ease: 'power2.out' });
+      showToast('Vista Frontal restaurada');
+    }
+
+    function toggleExplodedView() {
+      isExploded = !isExploded;
+      const btn = document.getElementById('btnCamExplode');
+      if (isExploded) {
+        btn.classList.add('bg-[#3fb950]/20', 'border-[#3fb950]/40', 'text-[#3fb950]');
+        showToast('Vista Explodida ativada');
+      } else {
+        btn.classList.remove('bg-[#3fb950]/20', 'border-[#3fb950]/40', 'text-[#3fb950]');
+      }
+    }
+
+    function toggleWireframeMode() {
+      isWireframe = !isWireframe;
+      const btn = document.getElementById('btnCamWire');
+      btn.classList.toggle('bg-[#39c5cf]/20');
+      btn.classList.toggle('text-[#39c5cf]');
+      recalculateAll();
+    }
+
+    function toggleOrbitPieces() {
+      isOrbiting = !isOrbiting;
+      const btn = document.getElementById('btnCamOrbit');
+      btn.textContent = isOrbiting ? 'Órbita ON' : 'Órbita OFF';
+    }
+
+    // =========================================================================
+    // 7. MODAL DE PROPOSTA EXECUTIVA & UTILITÁRIOS
+    // =========================================================================
+    function generatePlainTextSummary(clientInfo = null) {
+      const scopeInfo = getActiveScopeInfo();
+      const activeModules = MODULES_CATALOG.filter(m => state.selectedModules.has(m.id));
+      const totalHours = document.getElementById('totalHoursBig').textContent;
+      const totalVal = document.getElementById('totalInvestmentDisplay').textContent;
+      const delivery = document.getElementById('deliveryDateFormatted').textContent;
+      const bizDays = document.getElementById('businessDaysInline').textContent;
+
+      let header = `PROPOSTA TÉCNICA & ESTIMATIVA DE DESENVOLVIMENTO\nEngenheiro Full Stack: Jhonathan Ribeiro (Pato Branco, PR)\n`;
+      if (clientInfo && clientInfo.name) {
+        header += `Cliente: ${clientInfo.name} (${clientInfo.company}) • Contato: ${clientInfo.contact}\n`;
+      }
+
+      return `${header}--------------------------------------------------
+Arquitetura Base: ${scopeInfo.title}
+Módulos / Peças (${activeModules.length}): ${activeModules.map(m => m.name).join(', ')}
+Parâmetros Fixos: R$ 130,00 / hora • Dedicação: 3h / dia útil (15h semanais)
+Esforço Total Estimado: ${totalHours}
+Cronograma: ${bizDays} dias úteis (Entrega estimada: ${delivery})
+Investimento Estimado: ${totalVal}
+${clientInfo && clientInfo.notes ? `Observações: ${clientInfo.notes}\n` : ''}--------------------------------------------------
+*Estimativa preliminar sujeita à validação técnica detalhada.`;
+    }
+
+    function openProposalModal() {
+      const modal = document.getElementById('proposalModal');
+      const body = document.getElementById('modalBodyContent');
+      const scopeInfo = getActiveScopeInfo();
+      const activeModules = MODULES_CATALOG.filter(m => state.selectedModules.has(m.id));
+
+      body.innerHTML = `
+        <div class="p-4 rounded-xl bg-[#0d1117] border border-[#30363d] flex flex-wrap justify-between gap-4">
+          <div>
+            <div class="text-[10px] font-mono text-[#8b949e] uppercase">ARQUITETURA SELECIONADA</div>
+            <div class="text-sm font-bold text-white mt-0.5">${scopeInfo.title}</div>
+          </div>
+          <div>
+            <div class="text-[10px] font-mono text-[#8b949e] uppercase">INVESTIMENTO TOTAL</div>
+            <div class="text-base font-bold font-mono text-[#3fb950] mt-0.5">${document.getElementById('totalInvestmentDisplay').textContent}</div>
+          </div>
+          <div>
+            <div class="text-[10px] font-mono text-[#8b949e] uppercase">ENTREGA ESTIMADA</div>
+            <div class="text-sm font-bold font-mono text-[#39c5cf] mt-0.5">${document.getElementById('deliveryDateFormatted').textContent}</div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="font-semibold text-white">Premissas Fixas de Execução</h4>
+          <ul class="list-disc pl-5 space-y-1 text-[#8b949e]">
+            <li>Valor/hora técnico fixado em <strong class="text-white">R$ 130,00 / hora</strong>.</li>
+            <li>Alocação diária fixada em <strong class="text-white">4 horas por dia útil</strong> (Segunda a Sexta · 15h semanais).</li>
+            <li>Esforço total estimado: <strong class="text-white">${document.getElementById('totalHoursBig').textContent}</strong> (${document.getElementById('businessDaysInline').textContent} dias úteis).</li>
+          </ul>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="font-semibold text-white">Peças & Módulos da Arquitetura (${activeModules.length})</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${activeModules.map(m => {
+              const h = Math.round(m.hours * state.complexityMultiplier);
+              return `
+                <div class="px-3 py-2 rounded-lg bg-[#0d1117] border border-[#30363d] flex justify-between items-center">
+                  <span class="text-[#c9d1d9]">${m.name}</span>
+                  <span class="font-mono text-[#3fb950]">${h}h • ${formatCurrencyBRL(h * VALOR_HORA)}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeProposalModal() {
+      document.getElementById('proposalModal').classList.add('hidden');
+    }
+
+    function copySummaryToClipboard() {
+      const text = generatePlainTextSummary();
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Proposta copiada para a área de transferência!');
+      } catch (err) {
+        showToast('Não foi possível copiar automaticamente.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastNotification');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3000);
+    }
+  </script>
+<script>window.addEventListener("load",()=>{const main=document.querySelector("main");if(main&&window.ResizeObserver)new ResizeObserver(()=>parent.postMessage({kind:"jr-config-size",height:Math.ceil(main.getBoundingClientRect().height)+8},location.origin)).observe(main);});window.addEventListener("message",e=>{if(e.origin!==location.origin||e.source!==parent||e.data?.kind!=="jr-config-step")return;setStep(Math.max(1,Math.min(3,Number(e.data.step)||1)));});</script></body>
+</html>
