@@ -63,7 +63,7 @@ var ADMIN_TABS = [
   ["formacao", "Formação"], ["contatos", "Contatos"], ["solicitacoes","Solicitações"], ["midia", "Mídia"],
   ["indicadores", "Indicadores"], ["comparacoes", "Comparações"],
   ["importar", "Importar / Exportar"], ["versoes", "Versões & Backup"],
-  ["config", "Configurações"], ["paginas","Páginas do site"], ["analytics","Acessos"]
+  ["config", "Configurações"], ["paginas","Editar site"], ["analytics","Acessos"]
 ];
 var SITUACOES = ["Em produção", "Entregue", "Em evolução contínua", "Em desenvolvimento", "Desenvolvido — aguardando validação", "Entregue — aguardando retorno da área", "Em desenvolvimento — aguardando retorno da área", "Planejado", "Incorporado a outra solução"];
 /* 15 artigos sugeridos no briefing (seção 17) — criados como RASCUNHOS
@@ -140,10 +140,10 @@ function seedStore() {
     projects: projects,
     repos: REPOS.map(function (r) { return { nome: r.nome, url: r.url, categoria: r.categoria, tipo: r.tipo, linguagem: r.linguagem || "", stars: r.stars, forks: r.forks, descricao: r.descricao || "", finalidade: r.finalidade || "", visivel: true, destaque: false, descricao_personalizada: "" }; }),
     profile: {
-      nome: "Jhonathan Ribeiro", titulo: "Software & AI Architect | Full Stack Engineer | Computer Vision",
+      nome: "Jhonathan Ribeiro", titulo: "Desenvolvedor Full Stack",
       bio: "Profissional de Engenharia de Software e Inteligência Artificial com experiência na construção de produtos digitais completos, desde a identificação do problema até sua implantação e evolução em produção.",
       resumo: "Da arquitetura à produção, construo soluções que conectam engenharia de software, inteligência artificial e necessidades reais do negócio.",
-      foto: "/assets/profile-cropped.svg", especialidades:"Engenharia de Software · Arquitetura de Sistemas · Liderança Técnica · IA Aplicada", idiomas_sidebar:"PT nativo · EN básico · ES básico", localizacao: "Pato Branco, Paraná, Brasil",
+      foto: "/assets/profile-cropped.svg", especialidades:"Sistemas web e aplicativos · Desenvolvimento ponta a ponta.", idiomas_sidebar:"PT / EN / ES", localizacao: "Pato Branco, Paraná, Brasil",
       competencias: ["Engenharia de Software", "Arquitetura de Sistemas", "Desenvolvimento Full Stack", "Inteligência Artificial Aplicada", "Visão Computacional", "Liderança Técnica", "Estratégia de Produtos Digitais", "Automação de Processos"],
       idiomas: [{ idioma: "Português", nivel: "Nativo" }, { idioma: "Inglês", nivel: "Básico" }, { idioma: "Espanhol", nivel: "Básico" }]
     },
@@ -241,7 +241,7 @@ function adminBanner() {
   return "";
 }
 function adminTabsHtml(){
- var groups=[["VISÃO GERAL",[["dashboard","Visão geral","dashboard"]]],["CADASTROS",[["paginas","Páginas do site","article"],["artigos","Artigos","article"],["projetos","Projetos","folder"],["github","GitHub","code"],["midia","Biblioteca de mídia","image"]]],["PERFIL PROFISSIONAL",[["perfil","Perfil","person"],["experiencia","Experiência","briefcase"],["formacao","Formação","school"],["contatos","Contatos","contact"]]],["GESTÃO",[["solicitacoes","Solicitações recebidas","contact"],["indicadores","Indicadores","chart"],["comparacoes","Comparações","chart"],["importar","Importar / Exportar","folder"],["versoes","Versões & Backup","history"]]],["SISTEMA",[["config","Configurações","settings"],["analytics","Configuração Analytics","chart"]]]];
+ var groups=[["VISÃO GERAL",[["dashboard","Visão geral","dashboard"]]],["CADASTROS",[["paginas","Editar site","article"],["artigos","Artigos","article"],["projetos","Projetos","folder"],["github","GitHub","code"],["midia","Biblioteca de mídia","image"]]],["PERFIL PROFISSIONAL",[["perfil","Perfil","person"],["experiencia","Experiência","briefcase"],["formacao","Formação","school"],["contatos","Contatos","contact"]]],["GESTÃO",[["solicitacoes","Solicitações recebidas","contact"],["indicadores","Indicadores","chart"],["comparacoes","Comparações","chart"],["importar","Importar / Exportar","folder"],["versoes","Versões & Backup","history"]]],["SISTEMA",[["config","Configurações","settings"],["analytics","Configuração Analytics","chart"]]]];
  return '<nav class="pa-nav" aria-label="Menu administrativo">'+groups.map(g=>'<div class="pa-nav-group"><div class="pa-nav-title">'+g[0]+'</div>'+g[1].map(t=>'<button type="button" data-tab="'+t[0]+'" class="pa-nav-item '+(ADMIN.tab===t[0]?"on":"")+'" '+(ADMIN.tab===t[0]?'aria-current="page"':'')+'>'+adminIcon(t[2])+'<span>'+t[1]+'</span></button>').join("")+'</div>').join("")+'</nav>';
 }
 function renderAdmin() {
@@ -896,7 +896,7 @@ async function deleteMedia(id) {
   logAudit("midia-excluir", nome);
   persistDelete("media", id); renderAdmin();
 }
-function saveProfile() {
+async function saveProfile() {
   if (!reqWrite()) return;
   var chosen=profilePhotoValue();if(chosen===null)return adminNotify("Foto inválida ou ainda carregando. Confira a prévia.");
   var p = ADMIN.store.profile;
@@ -911,8 +911,7 @@ function saveProfile() {
   p.idiomas = val("pr-idiomas").split("\n").map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 6).map(function (line) { var parts = line.split("—"); return { idioma: (parts[0] || "").trim(), nivel: (parts[1] || "").trim() || "Básico" }; });
   logVersion("profile", "profile", "Perfil profissional atualizado.");
   logAudit("perfil-salvar", p.nome);
-  ADMIN.notice = "Perfil salvo" + (ADMIN.demo ? " (somente nesta demonstração)." : ".");
-  persist("profile", "profile", p); renderAdmin();
+  await persist("profile", "profile", p);
 }
 function saveIndicators() {
   if (!reqWrite()) return;
@@ -1161,7 +1160,7 @@ function publicProjection(key,value){
   if(key==="repos")return value.filter(x=>x.visivel!==false).map(x=>({nome:x.nome,url:x.url,categoria:x.categoria,tipo:x.tipo,linguagem:x.linguagem,stars:x.stars,forks:x.forks,descricao:x.descricao,descricao_personalizada:x.descricao_personalizada,finalidade:x.finalidade,destaque:x.destaque}));
   if(key==="contacts")return value.filter(x=>x.visivel===true);
   if(key==="media")return value.filter(x=>x.visibilidade==="publico").map(x=>({id:x.id,nome:x.nome,tipo:x.tipo,alt:x.alt,path:x.path||"",url:x.url||""}));
-  if(key==="settings")return {site_titulo:value.site_titulo,site_descricao:value.site_descricao,curriculo_url:value.curriculo_url,idioma_padrao:value.idioma_padrao,tema_padrao:value.tema_padrao,pages:Object.fromEntries(Object.entries(value.pages||{}).map(([id,p])=>[id,{...p,blocks:(p.blocks||[]).filter(b=>b.visible!==false)}])),navigation:value.navigation||null,analytics:/^G-[A-Z0-9]+$/.test(value.analytics||"")?value.analytics:""};
+  if(key==="settings")return {site_titulo:value.site_titulo,site_descricao:value.site_descricao,curriculo_url:value.curriculo_url,idioma_padrao:value.idioma_padrao,tema_padrao:value.tema_padrao,pages:Object.fromEntries(Object.entries(value.pages||{}).map(([id,p])=>[id,{...p,blocks:(p.blocks||[]).filter(b=>b.visible!==false)}])),navigation:value.navigation||null,publicNavigation:value.publicNavigation||null,analytics:/^G-[A-Z0-9]+$/.test(value.analytics||"")?value.analytics:""};
   return value;
 }
 function jsonCopy(v){return JSON.parse(JSON.stringify(v));}

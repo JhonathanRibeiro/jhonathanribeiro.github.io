@@ -181,13 +181,11 @@
   <header class="lg:hidden sticky top-0 z-40 glass-panel border-b px-4 py-3 flex items-center justify-between">
     <div class="flex items-center gap-3">
       <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 via-emerald-500 to-purple-600 p-[2px]">
-        <div class="w-full h-full rounded-[10px] bg-slate-900 flex items-center justify-center font-mono font-bold text-white text-sm">
-          JR
-        </div>
+        <div class="w-full h-full rounded-[10px] bg-slate-900 overflow-hidden flex items-center justify-center"><img data-jr-public-photo src="/assets/profile-cropped.svg" alt="Jhonathan Ribeiro" class="w-full h-full object-cover"></div>
       </div>
       <div>
         <h1 data-jr-public-name class="font-bold text-sm leading-tight">Jhonathan Ribeiro</h1>
-        <p class="text-[11px] text-slate-500 dark:text-slate-400">Desenvolvedor Full Stack</p>
+        <p data-jr-profile="titulo" class="text-[11px] text-slate-500 dark:text-slate-400">Desenvolvedor Full Stack</p>
       </div>
     </div>
     <div class="flex items-center gap-2">
@@ -246,20 +244,20 @@
           </div>
           <div>
             <h2 data-jr-public-name class="font-bold text-base tracking-tight text-slate-900 dark:text-white">Jhonathan Ribeiro</h2>
-            <p class="text-xs font-medium text-blue-600 dark:text-blue-400">Desenvolvedor Full Stack</p>
+            <p data-jr-profile="titulo" class="text-xs font-medium text-blue-600 dark:text-blue-400">Desenvolvedor Full Stack</p>
           </div>
         </div>
 
-        <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-400 mb-3">
+        <p data-jr-profile="especialidades" class="text-xs leading-relaxed text-slate-600 dark:text-slate-400 mb-3">
           Sistemas web e aplicativos · Desenvolvimento ponta a ponta.
         </p>
 
         <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono text-slate-500 dark:text-slate-400 mb-6 pb-5 border-b border-slate-200/80 dark:border-slate-800/80">
           <span class="inline-flex items-center gap-1">
-            <i data-lucide="map-pin" class="w-3 h-3 text-emerald-500"></i> Pato Branco, PR
+            <i data-lucide="map-pin" class="w-3 h-3 text-emerald-500"></i> <span data-jr-profile="localizacao">Pato Branco, PR</span>
           </span>
           <span>·</span>
-          <span>PT / EN / ES</span>
+          <span data-jr-profile="idiomas_sidebar">PT / EN / ES</span>
         </div>
 
         <!-- Primary Navigation -->
@@ -908,7 +906,7 @@
 
         <!-- Footer -->
         <footer class="pt-8 border-t border-slate-200/70 dark:border-slate-800/70 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-          <div>© 2026 Jhonathan Ribeiro · Pato Branco, PR, Brasil</div>
+          <div data-jr-profile-footer>© 2026 Jhonathan Ribeiro · Pato Branco, PR, Brasil</div>
           <div class="font-mono text-[11px]">Desenvolvedor Full Stack</div>
         </footer>
 
@@ -1369,5 +1367,5 @@
     };
   </script>
 <script src="/js/quote-model.js?v=6"></script><script src="/js/reference-integration.js?v=6"></script><script src="/js/software-workflow-3d.js?v=3"></script>
-<script src="/js/software-diorama.js?v=2"></script><script src="/js/reference-public-ui.js?v=5"></script><script src="/js/reference-profile.js?v=1"></script><script src="/js/jr-page-schema.js?v=1"></script><script src="/js/jr-public-content.js?v=1"></script></body>
+<script src="/js/software-diorama.js?v=2"></script><script src="/js/reference-public-ui.js?v=5"></script><script src="/js/reference-profile.js?v=3"></script><script src="/js/jr-page-schema.js?v=3"></script><script src="/js/jr-public-content.js?v=3"></script></body>
 </html>

@@ -1,8 +1,7 @@
-/* Same public profile projection as the data-driven pages; no admin credentials. */
-(async function(){try{
-const res=await fetch("https://firestore.googleapis.com/v1/projects/portfolio-jhonathan-ribe-3e374/databases/(default)/documents/publicContent/profile");
-if(!res.ok)return;const data=await res.json();const fields=data.fields?.value?.mapValue?.fields;if(!fields)return;
-const name=fields.nome?.stringValue,photo=fields.foto?.stringValue;
-if(name&&name.length<=160)document.querySelectorAll("[data-jr-public-name]").forEach(e=>e.textContent=name);
-if(photo){const u=new URL(photo,location.origin);if(u.protocol==="https:"||u.origin===location.origin){document.querySelectorAll("[data-jr-public-photo]").forEach(e=>{e.src=u.href; if(name)e.alt=name;});}}
-}catch{ /* Keep local profile image if public content is unavailable. */ }})();
+/* Accept the same image formats as the authenticated profile editor. */
+(function(){
+const old={titulo:"Software & AI Architect | Full Stack Engineer | Computer Vision",especialidades:"Engenharia de Software · Arquitetura de Sistemas · Liderança Técnica · IA Aplicada",idiomas_sidebar:"PT nativo · EN básico · ES básico"};
+function photo(v){if(typeof v!=="string"||!v)return "";if(v==="/assets/profile.png")return "/assets/profile-cropped.svg";if(/^data:image\/(?:webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v)&&v.length<=110000)return v;try{const u=new URL(v,location.origin);return u.protocol==="https:"||u.origin===location.origin?u.href:"";}catch{return "";}}
+function apply(p){if(!p)return;const name=p.nome,src=photo(p.foto);if(name)document.querySelectorAll("[data-jr-public-name]").forEach(e=>e.textContent=name);if(src)document.querySelectorAll("[data-jr-public-photo]").forEach(e=>{e.onload=()=>{e.style.display="";if(e.nextElementSibling)e.nextElementSibling.style.display="none";};e.onerror=()=>{e.onerror=null;e.src="/assets/profile-cropped.svg";};e.src=src;if(name)e.alt="Foto de "+name;});for(const e of document.querySelectorAll("[data-jr-profile]")){const k=e.dataset.jrProfile;if(typeof p[k]==="string"&&p[k]!==old[k])e.textContent=p[k];}const foot=document.querySelector("[data-jr-profile-footer]");if(foot&&name)foot.textContent="© "+new Date().getFullYear()+" "+name+" · "+(p.localizacao||"Pato Branco, PR, Brasil");}
+window.JRPublicProfile={apply,photo};
+})();
