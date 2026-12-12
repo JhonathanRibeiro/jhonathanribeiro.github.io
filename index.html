@@ -374,34 +374,21 @@
             <div class="pointer-events-none absolute top-1/4 -right-16 w-72 h-72 rounded-full bg-purple-600/15 blur-3xl"></div>
 
             <div class="jr-home-hero relative z-10 grid grid-cols-1 xl:grid-cols-12 gap-7 p-6 sm:p-8 lg:p-9 items-center">
-              <!-- Left Column: commercial value proposition -->
+              <!-- Left Column: professional positioning -->
               <div class="xl:col-span-7 space-y-5">
-                <div class="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
-                  <span class="relative flex h-2 w-2"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span></span>
-                  Projetos sob demanda · Freelance · Contratos PJ
-                </div>
-                <h1 class="text-3xl sm:text-4xl lg:text-[2.85rem] font-extrabold tracking-tight leading-[1.12] text-slate-900 dark:text-white">
-                  Transformo ideias em <span class="bg-gradient-to-r from-emerald-500 via-emerald-400 to-emerald-500 bg-clip-text text-transparent">software</span> que resolve problemas reais.
-                </h1>
-                <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
-                  Sou desenvolvedor Full Stack. Construo sistemas e aplicativos completos, da interface ao banco de dados, com foco em qualidade, segurança e evolução do produto.
-                </p>
-                <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl">
-                  Posso tirar seu projeto do papel ou integrar sua equipe em contratos freelance e PJ de médio e longo prazo.
-                </p>
+                <div id="home-professional-identity" class="text-xs sm:text-sm font-semibold tracking-widest uppercase text-blue-600 dark:text-blue-400">Jhonathan Ribeiro — Desenvolvedor Full Stack</div>
+                <h1 id="home-professional-headline" class="text-3xl sm:text-4xl lg:text-[2.85rem] font-extrabold tracking-tight leading-[1.12] text-slate-900 dark:text-white">Engenharia de software. Da arquitetura à produção.</h1>
+                <p id="home-professional-intro" class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">Desenvolvo sistemas, aplicações e soluções de inteligência artificial que integram tecnologia, dados e operações empresariais.</p>
+                <p id="home-professional-experience" class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl">Minha experiência abrange todo o ciclo de desenvolvimento de software, da definição da arquitetura à implantação, com foco em desempenho, segurança, escalabilidade e evolução contínua.</p>
                 <div class="flex flex-wrap items-center gap-3 pt-2">
-                  <button type="button" onclick="navigateTo('simulator')" class="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl font-semibold text-sm bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-lg shadow-emerald-500/25 hover:brightness-110 transition-all">
-                    <i data-lucide="cpu" class="w-4 h-4 transition-transform group-hover:rotate-12"></i> Simular orçamento <i data-lucide="arrow-right" class="w-4 h-4 transition-transform group-hover:translate-x-1"></i>
+                  <button type="button" onclick="navigateTo('portfolio')" class="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl font-semibold text-sm bg-blue-600 text-white shadow-lg shadow-blue-950/20 hover:bg-blue-700 transition-all">
+                    <i data-lucide="layers" class="w-4 h-4"></i> Conheça meus projetos <i data-lucide="arrow-right" class="w-4 h-4 transition-transform group-hover:translate-x-1"></i>
                   </button>
                   <button type="button" onclick="navigateTo('contact')" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl font-semibold text-sm glass-panel hover:border-blue-500/50 text-slate-800 dark:text-white transition-all">
                     <i data-lucide="send" class="w-4 h-4 text-blue-500"></i> Vamos conversar
                   </button>
                 </div>
-                <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-500 dark:text-slate-400">
-                  <span class="inline-flex gap-1.5 items-center"><i data-lucide="code-2" class="w-3.5 h-3.5 text-blue-500"></i> Frontend e backend</span>
-                  <span class="inline-flex gap-1.5 items-center"><i data-lucide="scan-eye" class="w-3.5 h-3.5 text-emerald-500"></i> APIs e integrações</span>
-                  <span class="inline-flex gap-1.5 items-center"><i data-lucide="layers" class="w-3.5 h-3.5 text-purple-500"></i> Banco de dados</span>
-                </div>
+
               </div>
 
               <!-- Right Column: Interactive 3D Three.js Neural & Computer Vision Core -->
@@ -441,6 +428,23 @@
                 </div>
               </div>
             </div>
+          </div>
+
+          <!-- Professional experience and corporate impact -->
+          <div id="home-impact" class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col gap-1">
+              <span class="font-mono text-xs uppercase tracking-widest text-blue-600 dark:text-blue-400 font-semibold">Experiência e impacto</span>
+              <p id="home-impact-context" class="text-sm text-slate-600 dark:text-slate-400">Trajetória profissional e resultados de soluções desenvolvidas para a Cooperativa Agroindustrial Tradição.</p>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-6 gap-3">
+              <div class="min-w-0 rounded-xl border border-slate-200 dark:border-slate-700/70 bg-white/60 dark:bg-navy-900/50 p-3 sm:p-4"><strong class="block text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">9+</strong><span class="block mt-1 text-xs sm:text-sm leading-snug text-slate-600 dark:text-slate-400">Anos de experiência profissional</span></div>
+              <div class="min-w-0 rounded-xl border border-slate-200 dark:border-slate-700/70 bg-white/60 dark:bg-navy-900/50 p-3 sm:p-4"><strong class="block text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">600+</strong><span class="block mt-1 text-xs sm:text-sm leading-snug text-slate-600 dark:text-slate-400">Colaboradores impactados pelo CooperSoft</span></div>
+              <div class="min-w-0 rounded-xl border border-slate-200 dark:border-slate-700/70 bg-white/60 dark:bg-navy-900/50 p-3 sm:p-4"><strong class="block text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">86+</strong><span class="block mt-1 text-xs sm:text-sm leading-snug text-slate-600 dark:text-slate-400">Projetos mapeados</span></div>
+              <div class="min-w-0 rounded-xl border border-slate-200 dark:border-slate-700/70 bg-white/60 dark:bg-navy-900/50 p-3 sm:p-4"><strong class="block text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">63</strong><span class="block mt-1 text-xs sm:text-sm leading-snug text-slate-600 dark:text-slate-400">Projetos entregues e em produção</span></div>
+              <div class="min-w-0 rounded-xl border border-slate-200 dark:border-slate-700/70 bg-white/60 dark:bg-navy-900/50 p-3 sm:p-4"><strong class="block text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">R$ 2 mi+</strong><span class="block mt-1 text-xs sm:text-sm leading-snug text-slate-600 dark:text-slate-400">Economia anual estimada em produção</span></div>
+              <div class="min-w-0 rounded-xl border border-slate-200 dark:border-slate-700/70 bg-white/60 dark:bg-navy-900/50 p-3 sm:p-4"><strong class="block text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">R$ 10 mi+</strong><span class="block mt-1 text-xs sm:text-sm leading-snug text-slate-600 dark:text-slate-400">Economia potencial estimada em licenças de terceiros</span></div>
+            </div>
+            <p id="home-impact-note" class="text-xs leading-relaxed text-slate-500 dark:text-slate-400">Os valores representam estimativas: mais de R$ 2 milhões de economia anual para as 63 soluções em produção e mais de R$ 10 milhões de potencial de economia em licenças de software de terceiros para o portfólio completo. As estimativas não são somadas.</p>
           </div>
 
           <div class="jr-home-links glass-panel rounded-2xl p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-3 gap-3" aria-label="Explore minha experiência"><button type="button" onclick="navigateTo('portfolio')" class="jr-home-link"><i data-lucide="layers" class="w-5 h-5 text-blue-500"></i><span><strong>Projetos reais</strong><small>Conheça o que já construí</small></span><i data-lucide="arrow-up-right" class="w-4 h-4"></i></button><button type="button" onclick="navigateTo('method')" class="jr-home-link"><i data-lucide="git-merge" class="w-5 h-5 text-emerald-500"></i><span><strong>Como trabalho</strong><small>Da ideia à entrega</small></span><i data-lucide="arrow-up-right" class="w-4 h-4"></i></button><a href="/curriculo/" class="jr-home-link"><i data-lucide="file-text" class="w-5 h-5 text-purple-500"></i><span><strong>Currículo</strong><small>Experiência e formação</small></span><i data-lucide="arrow-up-right" class="w-4 h-4"></i></a></div></section>
