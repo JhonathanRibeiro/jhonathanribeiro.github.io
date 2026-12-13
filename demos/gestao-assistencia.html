@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestão para Loja de Usados e Assistência Técnica — Demo | Jhonathan Ribeiro</title>
+<meta name="description" content="Demonstração interativa de sistema de gestão: estoque, oficina, custo e lucratividade automáticos e divisão de lucros configurável. Por Jhonathan Ribeiro.">
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card2:#16213a;--txt:#e2e8f0;--mut:#94a3b8;--acc:#38bdf8;--grn:#34d399;--amb:#fbbf24;--red:#f87171;--bd:#334155}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5}
+a{color:var(--acc);text-decoration:none}
+header{padding:28px 20px 8px;max-width:1100px;margin:auto}
+.tag{display:inline-block;background:#0c2a3f;color:var(--acc);border:1px solid #155e75;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.04em}
+h1{font-size:clamp(24px,4vw,36px);margin:12px 0 8px}
+.sub{color:var(--mut);max-width:780px}
+main{max-width:1100px;margin:auto;padding:20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}
+.kpi small{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.kpi b{display:block;font-size:24px;margin-top:4px}
+.kpi .d{font-size:12px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:1.7fr 1fr;gap:14px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;margin-bottom:14px;overflow-x:auto}
+.card h2{font-size:16px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
+th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--bd);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mut);font-weight:600;font-size:11.5px;text-transform:uppercase}
+.st{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px}
+.st-disp{background:#0c3f2a;color:var(--grn)}.st-ofi{background:#3f2d0c;color:var(--amb)}
+.st-vend{background:#0c2a3f;color:var(--acc)}.st-diag{background:#2d1b4e;color:#c4b5fd}
+.pos{color:var(--grn)}.neg{color:var(--red)}
+label{font-size:13px;color:var(--mut);display:block;margin:10px 0 4px}
+input,select{width:100%;background:var(--card2);color:var(--txt);border:1px solid var(--bd);border-radius:10px;padding:9px 12px;font-size:14px}
+button{background:var(--acc);color:#082f49;border:0;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer;font-size:14px;width:100%;margin-top:14px}
+button:hover{filter:brightness(1.1)}
+.calc{background:var(--card2);border:1px dashed var(--bd);border-radius:12px;padding:14px;margin-top:14px;font-size:14px}
+.calc div{display:flex;justify-content:space-between;padding:3px 0}
+.calc .tot{border-top:1px solid var(--bd);margin-top:8px;padding-top:8px;font-weight:700}
+.note{color:var(--mut);font-size:13px;margin-top:10px}
+.cta{background:linear-gradient(135deg,#0c2a3f,#16213a);border:1px solid #155e75;border-radius:14px;padding:22px;text-align:center;margin:22px 0}
+.cta p{color:var(--mut);margin:8px 0 14px}
+footer{max-width:1100px;margin:auto;padding:10px 20px 40px;color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<span class="tag">DEMONSTRAÇÃO INTERATIVA · DADOS DE EXEMPLO</span>
+<h1>Gestão para loja de usados e assistência técnica</h1>
+<p class="sub">Estoque, oficina, custo e lucratividade calculados automaticamente, com divisão de lucros configurável. Adicione um aparelho no formulário e veja margem, preço sugerido e a divisão do lucro na hora. É o mesmo padrão de sistema modular que construí em produção para uma cooperativa com 576 usuários.</p>
+</header>
+<main>
+<section class="kpis">
+<div class="kpi"><small>Aparelhos em estoque</small><b id="kEst">–</b><span class="d" id="kEstD"></span></div>
+<div class="kpi"><small>Capital em estoque</small><b id="kCap">–</b><span class="d">custo total imobilizado</span></div>
+<div class="kpi"><small>Vendidos no mês</small><b id="kVend">–</b><span class="d" id="kVendD"></span></div>
+<div class="kpi"><small>Lucro do mês</small><b id="kLuc">–</b><span class="d" id="kLucD"></span></div>
+</section>
+
+<div class="grid">
+<div class="card">
+<h2>Estoque e oficina</h2>
+<table><thead><tr><th>Aparelho</th><th>Status</th><th>Aquisição</th><th>Peças+frete</th><th>Custo total</th><th>Preço venda</th><th>Lucro</th><th>Margem</th></tr></thead>
+<tbody id="tb"></tbody></table>
+<p class="note">Clique em um aparelho disponível para simular a venda e ver a divisão do lucro.</p>
+</div>
+
+<div>
+<div class="card">
+<h2>Adicionar aparelho</h2>
+<label>Nome</label><input id="fNome" value="Geladeira Frost Free 375L">
+<label>Custo de aquisição (R$)</label><input id="fAq" type="number" value="650" min="0">
+<label>Peças e frete (R$)</label><input id="fPc" type="number" value="180" min="0">
+<label>Preço de venda (R$)</label><input id="fPv" type="number" value="1399" min="0">
+<label>Houve recuperação técnica?</label>
+<select id="fRec"><option value="1">Sim — divisão 10/45/45</option><option value="0">Não — 100% empresa</option></select>
+<button id="btnAdd">Adicionar ao estoque</button>
+<div class="calc" id="calc"></div>
+</div>
+</div>
+</div>
+
+<div class="cta">
+<h2>Sua loja ainda controla isso em planilha?</h2>
+<p>Construo sistemas de gestão sob medida (React, Node.js, MySQL): estoque, oficina, vendas, financeiro e dashboard, do tamanho da sua operação.</p>
+<a href="https://jhonathanribeiro.github.io/" style="display:inline-block;background:var(--acc);color:#082f49;padding:10px 18px;border-radius:10px;font-weight:700">Ver portfólio e pedir orçamento</a>
+</div>
+</main>
+<footer>Demo criada por <a href="https://jhonathanribeiro.github.io/">Jhonathan Ribeiro</a> — Desenvolvedor Full Stack Sênior | Automação e IA. Dados fictícios.</footer>
+
+<script>
+const fmt=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const pct=v=>(v*100).toFixed(0)+'%';
+let items=[
+ {nome:'Geladeira Consul 340L',status:'Disponível',aq:700,pc:210,pv:1499,rec:1},
+ {nome:'Máquina de lavar 11kg',status:'Na oficina',aq:450,pc:160,pv:1199,rec:1},
+ {nome:'Fogão 5 bocas inox',status:'Disponível',aq:380,pc:60,pv:899,rec:0},
+ {nome:'Ar-condicionado 12.000 BTU',status:'Diagnóstico',aq:800,pc:0,pv:1899,rec:1},
+ {nome:'Freezer horizontal 310L',status:'Vendido',aq:600,pc:140,pv:1399,rec:1},
+ {nome:'Micro-ondas 32L',status:'Vendido',aq:150,pc:45,pv:449,rec:1},
+ {nome:'TV Smart 50"',status:'Disponível',aq:900,pc:90,pv:1699,rec:1},
+ {nome:'Lavadora de alta pressão',status:'Vendido',aq:220,pc:70,pv:649,rec:0},
+];
+const stClass=s=>s==='Disponível'?'st-disp':s==='Na oficina'?'st-ofi':s==='Vendido'?'st-vend':'st-diag';
+function split(it){
+  const custo=it.aq+it.pc,lucro=it.pv-custo;
+  if(!it.rec||lucro<=0)return{empresa:lucro,tecnico:0,reserva:0,custo,lucro};
+  return{empresa:lucro*.45,tecnico:lucro*.45,reserva:lucro*.10,custo,lucro};
+}
+function render(){
+  const est=items.filter(i=>i.status!=='Vendido'),vend=items.filter(i=>i.status==='Vendido');
+  const cap=est.reduce((s,i)=>s+i.aq+i.pc,0);
+  const fat=vend.reduce((s,i)=>s+i.pv,0),luc=vend.reduce((s,i)=>s+(i.pv-i.aq-i.pc),0);
+  document.getElementById('kEst').textContent=est.length;
+  document.getElementById('kEstD').textContent=est.filter(i=>i.status==='Disponível').length+' prontos para venda';
+  document.getElementById('kCap').textContent=fmt(cap);
+  document.getElementById('kVend').textContent=vend.length;
+  document.getElementById('kVendD').textContent=fmt(fat)+' de faturamento';
+  document.getElementById('kLuc').textContent=fmt(luc);
+  document.getElementById('kLucD').textContent=fat?'margem de '+pct(luc/fat):'';
+  document.getElementById('tb').innerHTML=items.map((i,ix)=>{
+    const s=split(i),margem=i.pv?s.lucro/i.pv:0;
+    return `<tr ${i.status==='Disponível'?`style="cursor:pointer" onclick="sell(${ix})" title="Clique para simular a venda"`:''}>
+    <td>${i.nome}</td><td><span class="st ${stClass(i.status)}">${i.status}</span></td>
+    <td>${fmt(i.aq)}</td><td>${fmt(i.pc)}</td><td>${fmt(s.custo)}</td><td>${fmt(i.pv)}</td>
+    <td class="${s.lucro>=0?'pos':'neg'}">${fmt(s.lucro)}</td><td>${pct(margem)}</td></tr>`;}).join('');
+  calc();
+}
+function calc(){
+  const it={aq:+document.getElementById('fAq').value||0,pc:+document.getElementById('fPc').value||0,
+            pv:+document.getElementById('fPv').value||0,rec:+document.getElementById('fRec').value};
+  const s=split(it),min=s.custo*1.25,sug=s.custo*1.7;
+  document.getElementById('calc').innerHTML=`
+    <div><span>Custo total</span><b>${fmt(s.custo)}</b></div>
+    <div><span>Preço mínimo (margem 20%)</span><span>${fmt(min)}</span></div>
+    <div><span>Preço sugerido</span><span>${fmt(sug)}</span></div>
+    <div><span>Lucro na venda</span><b class="${s.lucro>=0?'pos':'neg'}">${fmt(s.lucro)}</b></div>
+    ${it.rec?`<div><span>→ Empresa (45%)</span><span>${fmt(s.empresa)}</span></div>
+    <div><span>→ Técnico (45%)</span><span>${fmt(s.tecnico)}</span></div>
+    <div><span>→ Reserva (10%)</span><span>${fmt(s.reserva)}</span></div>`
+    :`<div><span>→ Empresa (100%)</span><span>${fmt(s.empresa)}</span></div>`}
+    <div class="tot"><span>Margem</span><span>${it.pv?pct(s.lucro/it.pv):'–'}</span></div>`;
+}
+function sell(ix){
+  const i=items[ix];if(i.status!=='Disponível')return;
+  i.status='Vendido';render();
+}
+document.getElementById('btnAdd').onclick=()=>{
+  const nome=document.getElementById('fNome').value.trim()||'Aparelho sem nome';
+  items.unshift({nome,status:'Disponível',aq:+document.getElementById('fAq').value||0,
+    pc:+document.getElementById('fPc').value||0,pv:+document.getElementById('fPv').value||0,
+    rec:+document.getElementById('fRec').value});
+  render();
+};
+['fAq','fPc','fPv','fRec'].forEach(id=>document.getElementById(id).addEventListener('input',calc));
+render();
+</script>
+</body>
+</html>
