@@ -1,5 +1,5 @@
 /* Reference HTML is the public design; existing editorial data and admin remain intact. */
-const Q=globalThis.JRQuote,byId=id=>document.getElementById(id),coreMap={web_platform:"web",ai_vision:"ai",automation_bi:"automation",mobile_ecosystem:"mobile",consulting:"consulting"},routeMap={home:"inicio",simulator:"contato/orcamento",portfolio:"projetos",about:"sobre",method:"metodo",blog:"artigos",contact:"contato"};
+const Q=globalThis.JRQuote,byId=id=>document.getElementById(id),coreMap={web_platform:"web",ai_vision:"ai",automation_bi:"automation",mobile_ecosystem:"mobile",consulting:"consulting"},routeMap={home:"inicio",simulator:"contato/orcamento",portfolio:"projetos",demos:"demos",about:"sobre",method:"metodo",blog:"artigos",contact:"contato"};
 
 const extraLayers=[["database","Banco de dados e modelagem","Persistência e estrutura dos dados"],["auth","Gestão de usuários e permissões","Autenticação e controle de acesso"],["integrations","Integrações / WhatsApp","Serviços externos e conectores"],["dashboard","Dashboards e relatórios","Indicadores e visualização"],["audit","Auditoria e segurança","Rastreabilidade e controles"],["migration","Migração de dados","Importação de dados existentes"]];
 let requestedHours=null,currentQuote=null,quoteForContact=null,contactWidget=null,contactBusy=false,reference=newRef(),lastRoute="",contactInitialized=false;
