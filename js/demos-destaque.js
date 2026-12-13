@@ -58,15 +58,20 @@
 
   function insertSection() {
     if (document.getElementById('demos-destaque')) return true;
-    var anchor = null;
-    var headings = document.querySelectorAll('h2,h3');
-    for (var i = 0; i < headings.length; i++) {
-      if (/Ecossistema de Projetos/i.test(headings[i].textContent)) { anchor = headings[i]; break; }
-    }
     var sec = buildSection();
-    if (anchor) {
-      var host = anchor.closest('section') || anchor.parentElement;
-      if (host && host.parentNode) { host.parentNode.insertBefore(sec, host.nextSibling); return true; }
+    /* Âncora preferida: logo após o bloco do catálogo/ecossistema de projetos. */
+    var probes = [/Cat[áa]logo completo de projetos/i, /Ecossistema de Projetos/i, /Cases Reais/i];
+    var all = document.querySelectorAll('h2,h3,h4,p,span,div');
+    for (var p = 0; p < probes.length; p++) {
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].children.length === 0 && probes[p].test(all[i].textContent)) {
+          var host = all[i].closest('section') || all[i].parentElement;
+          if (host && host.parentNode && host !== document.body) {
+            host.parentNode.insertBefore(sec, host.nextSibling);
+            return true;
+          }
+        }
+      }
     }
     var footer = document.querySelector('footer');
     if (footer && footer.parentNode) { footer.parentNode.insertBefore(sec, footer); return true; }
@@ -76,13 +81,14 @@
 
   function insertNavLink() {
     if (document.getElementById('demos-nav-link')) return;
-    var links = document.querySelectorAll('nav a, header a, aside a');
+    var links = document.querySelectorAll('a, button');
     for (var i = 0; i < links.length; i++) {
-      if (/portf[óo]lio|projetos/i.test(links[i].textContent) && links[i].parentNode) {
+      var t = links[i].textContent.trim();
+      if (/^portf[óo]lio$/i.test(t) && links[i].parentNode) {
         var a = document.createElement('a');
         a.id = 'demos-nav-link';
         a.href = '/demos/';
-        a.textContent = 'Demos interativas';
+        a.textContent = 'Demos';
         a.className = links[i].className;
         links[i].parentNode.insertBefore(a, links[i].nextSibling);
         return;
