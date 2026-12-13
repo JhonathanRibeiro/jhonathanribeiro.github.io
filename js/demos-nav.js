@@ -8,9 +8,11 @@
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
       if (el.children.length !== 0) continue;
-      if (!/^portf[óo]lio$/i.test(el.textContent.trim())) continue;
+      var t = el.textContent.trim();
+      if (t.length > 30 || !/portf[óo]lio/i.test(t)) continue;
+      if (/demos/i.test(t)) continue;
       var host = el.closest('a, button, li') || el;
-      if (!host.parentNode) continue;
+      if (!host.parentNode || host === document.body) continue;
       var a = document.createElement('a');
       a.id = 'demos-nav-link';
       a.href = '/demos/';
@@ -23,12 +25,11 @@
     return false;
   }
   function run() {
-    if (insertNavLink()) return;
-    var tries = 0;
-    var timer = setInterval(function () {
-      tries++;
-      if (insertNavLink() || tries > 20) clearInterval(timer);
-    }, 500);
+    insertNavLink();
+    /* Menu pode ser montado depois ou remontado ao abrir a gaveta: observa e reinsere. */
+    var obs = new MutationObserver(function () { insertNavLink(); });
+    if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+    setTimeout(function () { obs.disconnect(); }, 60000);
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', run);
