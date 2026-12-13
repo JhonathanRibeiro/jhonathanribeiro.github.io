@@ -286,6 +286,13 @@
             <span class="text-[10px] font-mono opacity-75">86</span>
           </button>
 
+          <button type="button" onclick="navigateTo('demos')" data-view="demos" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-navy-800/70 transition-all">
+            <span class="flex items-center gap-3">
+              <i data-lucide="flask-conical" class="w-4 h-4"></i>
+              Demos
+            </span>
+          </button>
+
           <button onclick="navigateTo('about')" data-view="about" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-navy-800/70 transition-all">
             <span class="flex items-center gap-3">
               <i data-lucide="git-branch" class="w-4 h-4"></i>
@@ -518,6 +525,71 @@
         <!-- =====================================================================
              VIEW 03: PORTFÓLIO & ESTUDOS DE CASO
         ====================================================================== -->
+        <section id="view-demos" class="view-section space-y-5">
+  <div class="glass-panel rounded-3xl p-6 sm:p-8 border-t-4 border-t-purple-500 space-y-6">
+    <div class="space-y-2">
+      <span class="font-mono text-xs uppercase tracking-widest text-purple-500 font-bold">Portfólio vivo · Projetos funcionais</span>
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Demos interativas</h1>
+      <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-3xl">Explore soluções desenvolvidas a partir de demandas de negócio. Teste os recursos, interaja com dados de exemplo e veja os resultados na prática, sem cadastro.</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5" id="demos-grid">
+      <article class="portfolio-card glass-panel glass-card-hover rounded-3xl p-6 flex flex-col justify-between gap-5 min-w-0">
+  <div class="space-y-4">
+    <div class="flex items-center justify-between flex-wrap gap-2">
+      <span class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[10px] font-mono font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400"><i data-lucide="chart-no-axes-combined" class="w-4 h-4"></i>DADOS · BI</span>
+    </div>
+    <h2 class="text-xl font-extrabold tracking-tight">Dashboard de vendas a partir de planilha</h2>
+    <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Transforme uma planilha CSV de vendas em indicadores e gráficos interativos, diretamente no navegador.</p>
+    <ul class="space-y-2 text-xs text-slate-600 dark:text-slate-400"><li class="flex items-start gap-2"><i data-lucide="check-circle" class="w-4 h-4 shrink-0 text-emerald-500"></i><span>Faturamento, lucro, margem e ticket médio</span></li><li class="flex items-start gap-2"><i data-lucide="check-circle" class="w-4 h-4 shrink-0 text-emerald-500"></i><span>Evolução mensal e ranking de produtos</span></li><li class="flex items-start gap-2"><i data-lucide="check-circle" class="w-4 h-4 shrink-0 text-emerald-500"></i><span>Filtros por canal e categoria</span></li></ul>
+  </div>
+  <div class="space-y-4">
+    <div class="flex flex-wrap gap-1.5 font-mono text-[10px]"><span class="px-2 py-1 rounded bg-slate-200/70 dark:bg-navy-800">JavaScript</span><span class="px-2 py-1 rounded bg-slate-200/70 dark:bg-navy-800">CSV</span><span class="px-2 py-1 rounded bg-slate-200/70 dark:bg-navy-800">Visualização de dados</span></div>
+    <a href="/demos/dashboard-vendas.html" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-colors"><i data-lucide="play" class="w-4 h-4"></i>Abrir demonstração</a>
+  </div>
+</article>
+<article class="portfolio-card glass-panel glass-card-hover rounded-3xl p-6 flex flex-col justify-between gap-5 min-w-0">
+  <div class="space-y-4">
+    <div class="flex items-center justify-between flex-wrap gap-2">
+      <span class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"><i data-lucide="message-circle" class="w-4 h-4"></i>IA · WHATSAPP</span>
+    </div>
+    <h2 class="text-xl font-extrabold tracking-tight">Painel de atendimento no WhatsApp com IA</h2>
+    <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Explore uma simulação de atendimento automatizado: acompanhe a qualificação de contatos, agendamentos e a transferência para um atendente.</p>
+    <ul class="space-y-2 text-xs text-slate-600 dark:text-slate-400"><li class="flex items-start gap-2"><i data-lucide="check-circle" class="w-4 h-4 shrink-0 text-emerald-500"></i><span>Qualificação e agendamento simulados</span></li><li class="flex items-start gap-2"><i data-lucide="check-circle" class="w-4 h-4 shrink-0 text-emerald-500"></i><span>Acompanhamento do funil de atendimento</span></li><li class="flex items-start gap-2"><i data-lucide="check-circle" class="w-4 h-4 shrink-0 text-emerald-500"></i><span>Transferência para atendimento humano</span></li></ul>
+  </div>
+  <div class="space-y-4">
+    <div class="flex flex-wrap gap-1.5 font-mono text-[10px]"><span class="px-2 py-1 rounded bg-slate-200/70 dark:bg-navy-800">Simulação</span><span class="px-2 py-1 rounded bg-slate-200/70 dark:bg-navy-800">Automação</span><span class="px-2 py-1 rounded bg-slate-200/70 dark:bg-navy-800">WhatsApp</span></div>
+    <a href="/demos/atendimento-whatsapp-ia.html" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-colors"><i data-lucide="play" class="w-4 h-4"></i>Abrir demonstração</a>
+  </div>
+</article>
+<article class="portfolio-card glass-panel glass-card-hover rounded-3xl p-6 flex flex-col justify-between gap-5 min-w-0">
+  <div class="space-y-4">
+    <div class="flex items-center justify-between flex-wrap gap-2">
+      <span class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[10px] font-mono font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400"><i data-lucide="package-check" class="w-4 h-4"></i>SISTEMAS · GESTÃO</span>
+    </div>
+    <h2 class="text-xl font-extrabold tracking-tight">Gestão para loja de usados e assistência técnica</h2>
+    <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Experimente um protótipo de controle de estoque, oficina e lucratividade com cálculos automáticos.</p>
+    <ul class="space-y-2 text-xs text-slate-600 dark:text-slate-400"><li class="flex items-start gap-2"><i data-lucide="check-circle" class="w-4 h-4 shrink-0 text-emerald-500"></i><span>Estoque e status da oficina</span></li><li class="flex items-start gap-2"><i data-lucide="check-circle" class="w-4 h-4 shrink-0 text-emerald-500"></i><span>Lucro e margem por aparelho</span></li><li class="flex items-start gap-2"><i data-lucide="check-circle" class="w-4 h-4 shrink-0 text-emerald-500"></i><span>Divisão de lucros configurável</span></li></ul>
+  </div>
+  <div class="space-y-4">
+    <div class="flex flex-wrap gap-1.5 font-mono text-[10px]"><span class="px-2 py-1 rounded bg-slate-200/70 dark:bg-navy-800">JavaScript</span><span class="px-2 py-1 rounded bg-slate-200/70 dark:bg-navy-800">Gestão de estoque</span><span class="px-2 py-1 rounded bg-slate-200/70 dark:bg-navy-800">Indicadores</span></div>
+    <a href="/demos/gestao-assistencia.html" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-colors"><i data-lucide="play" class="w-4 h-4"></i>Abrir demonstração</a>
+  </div>
+</article>
+    </div>
+    <div class="flex items-start gap-3 rounded-2xl border border-blue-500/25 bg-blue-500/10 p-4">
+      <i data-lucide="info" class="w-5 h-5 text-blue-500 shrink-0"></i>
+      <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">As demonstrações são protótipos executados no navegador. Use dados fictícios ou anonimizados. Integrações externas e fluxos automatizados são simulados quando aplicável; versões de produção podem ser desenvolvidas sob medida.</p>
+    </div>
+    <div class="glass-panel rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1"><h2 class="text-lg font-extrabold">Quer uma solução assim na sua empresa?</h2><p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">Conheça o investimento estimado ou converse comigo sobre o seu projeto.</p></div>
+      <div class="flex flex-wrap gap-2 shrink-0">
+        <button type="button" onclick="navigateTo('contact')" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl glass-panel text-xs font-bold"><i data-lucide="send" class="w-4 h-4"></i>Contato</button>
+        <button type="button" onclick="navigateTo('simulator')" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold"><i data-lucide="cpu" class="w-4 h-4"></i>Orçamento</button>
+      </div>
+    </div>
+  </div>
+</section>
+
         <section id="view-portfolio" class="view-section space-y-5"><div class="glass-panel rounded-3xl p-6 sm:p-8 border-t-4 border-t-purple-500 space-y-6"><div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4"><div class="space-y-2"><span class="font-mono text-xs uppercase tracking-widest text-purple-500 font-bold">Experiência aplicada · Projetos reais</span><h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Ecossistema de Projetos &amp; Cases Reais</h1><p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-3xl">Minha experiência inclui a construção e evolução de um ecossistema de <strong class="text-slate-900 dark:text-white">86 projetos estruturados</strong>, com soluções em produção que geram valor para o negócio.</p></div><div class="flex flex-wrap gap-2"><button type="button" onclick="filterPortfolio('all')" data-filter="all" class="pf-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white border border-blue-500 transition-all">Todos</button><button type="button" onclick="filterPortfolio('ai')" data-filter="ai" class="pf-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold glass-panel transition-all">IA & Visão Computacional</button><button type="button" onclick="filterPortfolio('platform')" data-filter="platform" class="pf-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold glass-panel transition-all">Sistemas & ERP</button><button type="button" onclick="filterPortfolio('bi')" data-filter="bi" class="pf-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold glass-panel transition-all">Dados & BI</button></div></div><div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><div class="p-4 rounded-2xl bg-blue-500/10 border border-blue-500/25"><div class="font-mono text-2xl font-black text-blue-600 dark:text-blue-400">86</div><div class="text-xs font-bold mt-1">Projetos estruturados</div><div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Ecossistema de inovação e software</div></div><div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25"><div class="font-mono text-2xl font-black text-emerald-600 dark:text-emerald-400">63</div><div class="text-xs font-bold mt-1">Entregas em um ano</div><div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">8 módulos, 34 dashboards e 21 relatórios</div></div><div class="p-4 rounded-2xl bg-purple-500/10 border border-purple-500/25"><div class="font-mono text-2xl font-black text-purple-600 dark:text-purple-400">~600</div><div class="text-xs font-bold mt-1">Usuários ativos</div><div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Plataforma corporativa CooperSoft</div></div></div><div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5" id="portfolio-grid"><article data-category="platform" class="pf-card portfolio-card glass-panel rounded-3xl p-6 flex flex-col justify-between space-y-5"><div class="space-y-3"><div class="flex items-center justify-between flex-wrap gap-1.5"><span class="px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400">PLATAFORMA CORPORATIVA</span><span class="font-mono text-[11px] text-slate-500 dark:text-slate-400">~600 usuários</span></div><h3 class="text-xl font-extrabold">CooperSoft</h3><p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Ecossistema corporativo modular construído do zero para o agronegócio: 8 módulos em produção, cerca de 600 usuários ativos e alcance potencial de mais de 1.000 colaboradores.</p></div><div class="space-y-4"><div class="flex flex-wrap gap-1.5 font-mono text-[10px]"><span class="px-2 py-0.5 rounded bg-slate-200/70 dark:bg-navy-800">Full Stack</span><span class="px-2 py-0.5 rounded bg-slate-200/70 dark:bg-navy-800">8 módulos</span><span class="px-2 py-0.5 rounded bg-slate-200/70 dark:bg-navy-800">SQL & APIs</span></div><button type="button" onclick="location.hash='/projeto/coopersoft'" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-colors">Explorar arquitetura &amp; case →</button></div></article><article data-category="ai" class="pf-card portfolio-card glass-panel rounded-3xl p-6 flex flex-col justify-between space-y-5"><div class="space-y-3"><div class="flex items-center justify-between flex-wrap gap-1.5"><span class="px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">IA · VISÃO COMPUTACIONAL</span><span class="font-mono text-[11px] text-slate-500 dark:text-slate-400">339.645 instâncias</span></div><h3 class="text-xl font-extrabold">SoyVision</h3><p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Pipeline de visão computacional com captura padronizada, segmentação de instâncias (YOLO/CVAT), inferência em 2–3s e implantação em 7 unidades, com outras 7 em expansão.</p></div><div class="space-y-4"><div class="flex flex-wrap gap-1.5 font-mono text-[10px]"><span class="px-2 py-0.5 rounded bg-slate-200/70 dark:bg-navy-800">YOLO / PyTorch</span><span class="px-2 py-0.5 rounded bg-slate-200/70 dark:bg-navy-800">CVAT</span><span class="px-2 py-0.5 rounded bg-slate-200/70 dark:bg-navy-800">Agro-Tech</span></div><button type="button" onclick="location.hash='/projeto/soyvision'" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors">Explorar arquitetura &amp; case →</button></div></article><article data-category="platform" class="pf-card portfolio-card glass-panel rounded-3xl p-6 flex flex-col justify-between space-y-5"><div class="space-y-3"><div class="flex items-center justify-between flex-wrap gap-1.5"><span class="px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold bg-purple-500/15 text-purple-600 dark:text-purple-400">EDUCAÇÃO CORPORATIVA</span><span class="font-mono text-[11px] text-slate-500 dark:text-slate-400">202 endpoints</span></div><h3 class="text-xl font-extrabold">Universidade Tradição</h3><p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Plataforma de aprendizagem integrada ao CooperSoft. Backend com 202 endpoints, 21 domínios funcionais, testes automatizados e frontend em evolução.</p></div><div class="space-y-4"><div class="flex flex-wrap gap-1.5 font-mono text-[10px]"><span class="px-2 py-0.5 rounded bg-slate-200/70 dark:bg-navy-800">21 domínios</span><span class="px-2 py-0.5 rounded bg-slate-200/70 dark:bg-navy-800">1.000+ colaboradores potenciais</span><span class="px-2 py-0.5 rounded bg-slate-200/70 dark:bg-navy-800">Testes automatizados</span></div><button type="button" onclick="location.hash='/projeto/universidade'" class="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition-colors">Explorar arquitetura &amp; case →</button></div></article><article data-category="bi" class="pf-card portfolio-card glass-panel rounded-3xl p-6 flex flex-col justify-between space-y-5"><div class="space-y-3"><div class="flex items-center justify-between flex-wrap gap-1.5"><span class="px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold bg-cyan-500/15 text-cyan-600 dark:text-cyan-400">DADOS · BI</span><span class="font-mono text-[11px] text-slate-500 dark:text-slate-400">34 dashboards</span></div><h3 class="text-xl font-extrabold">Business Intelligence Corporativo</h3><p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">63 entregas entre nov/2025 e nov/2026: 8 módulos, 34 dashboards interativos e 21 relatórios estratégicos para 12 áreas da organização.</p></div><div class="space-y-4"><div class="flex flex-wrap gap-1.5 font-mono text-[10px]"><span class="px-2 py-0.5 rounded bg-slate-200/70 dark:bg-navy-800">12 áreas</span><span class="px-2 py-0.5 rounded bg-slate-200/70 dark:bg-navy-800">Dashboards</span><span class="px-2 py-0.5 rounded bg-slate-200/70 dark:bg-navy-800">Data Engineering</span></div><button type="button" onclick="location.hash='/projeto/bi'" class="w-full py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition-colors">Explorar arquitetura &amp; case →</button></div></article><div class="md:col-span-2 glass-panel rounded-3xl p-6 border-l-4 border-l-blue-500 flex flex-col justify-center gap-4"><div><span class="font-mono text-[10px] text-blue-500 font-bold">EXPLORE O ECOSSISTEMA</span><h3 class="text-xl font-extrabold mt-1">Catálogo completo de projetos</h3><p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Conheça outras soluções, os detalhes técnicos e a metodologia de impacto econômico.</p></div><div class="flex flex-wrap gap-2"><a href="/#/catalogo-completo" class="bg-blue-600 text-white px-4 py-2.5 rounded-xl text-xs font-bold">Catálogo completo →</a><a href="/#/solucoes" class="glass-panel px-4 py-2.5 rounded-xl text-xs font-bold">Soluções</a><a href="/#/impacto" class="glass-panel px-4 py-2.5 rounded-xl text-xs font-bold">Impacto econômico</a></div></div></div></div></section>
 
         <!-- =====================================================================
@@ -1073,6 +1145,7 @@
         home: '/ inicio / visao-estrategica',
         simulator: '/ laboratorio / simulador-arquitetura',
         portfolio: '/ portfolio / estudos-de-caso',
+        demos: '/ demos / projetos-funcionais',
         about: '/ sobre / trajetória',
         method: '/ sobre / método-de-desenvolvimento',
         article: '/ blog / artigo',
@@ -1370,8 +1443,7 @@
       window.addEventListener('resize', handleResizeAllCanvases);
     };
   </script>
-<script src="/js/quote-model.js?v=6"></script><script src="/js/reference-integration.js?v=11"></script><script src="/js/software-workflow-3d.js?v=3"></script>
-<script src="/js/software-diorama.js?v=2"></script><script src="/js/reference-public-ui.js?v=5"></script><script src="/js/reference-profile.js?v=3"></script><script src="/js/jr-page-schema.js?v=5"></script><script src="/js/jr-public-content.js?v=6"></script><script src="/js/jr-configurator-bridge.js?v=5"></script>
-<script src="/js/demos-nav.js?v=3" defer></script>
+<script src="/js/quote-model.js?v=6"></script><script src="/js/reference-integration.js?v=12"></script><script src="/js/software-workflow-3d.js?v=3"></script>
+<script src="/js/software-diorama.js?v=2"></script><script src="/js/reference-public-ui.js?v=5"></script><script src="/js/reference-profile.js?v=3"></script><script src="/js/jr-page-schema.js?v=6"></script><script src="/js/jr-public-content.js?v=7"></script><script src="/js/jr-configurator-bridge.js?v=5"></script>
 </body>
 </html>
