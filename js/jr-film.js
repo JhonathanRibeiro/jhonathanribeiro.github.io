@@ -41,7 +41,7 @@ root.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||reduced.matc
 root.addEventListener('pointerleave',()=>{tx=ty=0});
 function color(base,k,add=0){return 'rgb('+base.map(v=>Math.round(clamp(v*k+add,0,255))).join(',')+')'}
 function render(){
-const mobile=W<640, cx=mobile?W*.50:W*.755,cy=mobile?Math.min(W*.38,200):H*.50,scale=mobile?Math.min(W*.143,H*.079):Math.min(W*.108,H*.142);
+const mobile=matchMedia('(max-width: 767px)').matches||W<640, cx=mobile?W*.50:W*.755,cy=mobile?Math.min(W*.38,200):H*.50,scale=mobile?Math.min(W*.143,H*.079):Math.min(W*.108,H*.142);
 const cycle=clock%(period*4),phase=Math.floor(cycle/period),local=cycle-phase*period,next=(phase+1)%4;
 const raw=clamp((local-hold)/transition,0,1),p=ease(raw);
 if(phase!==previousPhase){previousPhase=phase;label.textContent=labels[phase];number.textContent='0'+(phase+1)+' / 04'}
