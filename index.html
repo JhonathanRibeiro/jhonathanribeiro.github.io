@@ -171,7 +171,7 @@
       }
     }
   </style>
-<style>@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}#contact-submit:disabled{opacity:.55;cursor:not-allowed}@media print{#proposal-modal{position:static!important;display:block!important;padding:0!important}#proposal-modal>div:first-child{display:none!important}#proposal-modal>div:nth-child(2){max-height:none!important;overflow:visible!important;box-shadow:none!important;max-width:none!important;padding:0!important}#printable-proposal{position:static!important}body:has(#proposal-modal.flex)>*:not(#proposal-modal){display:none!important}#prop-table-items>div{break-inside:avoid}}</style><link rel="stylesheet" href="/css/reference-public.css?v=6"><script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script><link rel="stylesheet" href="/css/jr-brand.css?v=1"><style>#view-simulator.jr-config-active > :not(#jr-new-configurator){display:none!important}#view-simulator #jr-new-configurator[hidden],#jr-config-frame[hidden],#jr-config-loading[hidden]{display:none!important}#view-simulator.jr-config-review .jr-sim-side>div:last-child:not(:first-child){display:none!important}</style><style>#jr-arcade-dialog{border:0;padding:0;background:transparent;color:var(--text-primary);max-width:min(960px,calc(100vw - 24px));width:100%;max-height:calc(100dvh - 24px);overflow:auto;border-radius:18px}#jr-arcade-dialog::backdrop{background:rgba(0,0,0,.68);backdrop-filter:blur(3px)}#jr-arcade-dialog .jr-arcade-dialog-inner{background:var(--bg-secondary);padding:clamp(14px,3vw,26px);border:1px solid var(--border-subtle);border-radius:18px}#jr-arcade-dialog [hidden]{display:none!important}@media print{#jr-arcade-dialog{display:none!important}}</style></head>
+<style>@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}#contact-submit:disabled{opacity:.55;cursor:not-allowed}@media print{#proposal-modal{position:static!important;display:block!important;padding:0!important}#proposal-modal>div:first-child{display:none!important}#proposal-modal>div:nth-child(2){max-height:none!important;overflow:visible!important;box-shadow:none!important;max-width:none!important;padding:0!important}#printable-proposal{position:static!important}body:has(#proposal-modal.flex)>*:not(#proposal-modal){display:none!important}#prop-table-items>div{break-inside:avoid}}</style><link rel="stylesheet" href="/css/reference-public.css?v=6"><script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script><link rel="stylesheet" href="/css/jr-brand.css?v=1"><link rel="stylesheet" href="/css/jr-cinematic.css?v=1"><style>#view-simulator.jr-config-active > :not(#jr-new-configurator){display:none!important}#view-simulator #jr-new-configurator[hidden],#jr-config-frame[hidden],#jr-config-loading[hidden]{display:none!important}#view-simulator.jr-config-review .jr-sim-side>div:last-child:not(:first-child){display:none!important}</style><style>#jr-arcade-dialog{border:0;padding:0;background:transparent;color:var(--text-primary);max-width:min(960px,calc(100vw - 24px));width:100%;max-height:calc(100dvh - 24px);overflow:auto;border-radius:18px}#jr-arcade-dialog::backdrop{background:rgba(0,0,0,.68);backdrop-filter:blur(3px)}#jr-arcade-dialog .jr-arcade-dialog-inner{background:var(--bg-secondary);padding:clamp(14px,3vw,26px);border:1px solid var(--border-subtle);border-radius:18px}#jr-arcade-dialog [hidden]{display:none!important}@media print{#jr-arcade-dialog{display:none!important}}</style></head>
 <body class="jr-reference-root font-sans antialiased selection:bg-blue-500 selection:text-white">
 
   <!-- Toast Notification System (Zero alert() policy) -->
@@ -374,7 +374,7 @@
         <section id="view-home" class="view-section active space-y-5">
 
           <!-- STRATEGIC HERO SECTION WITH INTERACTIVE THREE.JS NEURAL CANVAS -->
-          <div class="relative rounded-3xl overflow-hidden border border-slate-200/90 dark:border-slate-800/90 bg-gradient-to-br from-white via-slate-50 to-blue-50/60 dark:from-navy-850 dark:via-navy-900 dark:to-[#09182e] shadow-2xl shadow-blue-950/10 dark:shadow-black/40">
+          <div id="jr-cinematic-hero" class="relative rounded-3xl overflow-hidden border border-slate-200/90 dark:border-slate-800/90 bg-gradient-to-br from-white via-slate-50 to-blue-50/60 dark:from-navy-850 dark:via-navy-900 dark:to-[#09182e] shadow-2xl shadow-blue-950/10 dark:shadow-black/40">
             <!-- Ambient Glowing Orbs -->
             <div class="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-blue-600/15 blur-3xl"></div>
             <div class="pointer-events-none absolute -bottom-24 right-1/3 w-80 h-80 rounded-full bg-emerald-500/15 blur-3xl"></div>
@@ -454,7 +454,59 @@
             <p id="home-impact-note" class="text-xs leading-relaxed text-slate-500 dark:text-slate-400">Os valores representam estimativas: mais de R$ 2 milhões de economia anual para as 63 soluções em produção e mais de R$ 10 milhões de potencial de economia em licenças de software de terceiros para o portfólio completo. As estimativas não são somadas.</p>
           </div>
 
-          <div class="jr-home-links glass-panel rounded-2xl p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-3 gap-3" aria-label="Explore minha experiência"><button type="button" onclick="navigateTo('portfolio')" class="jr-home-link"><i data-lucide="layers" class="w-5 h-5 text-blue-500"></i><span><strong>Projetos reais</strong><small>Conheça o que já construí</small></span><i data-lucide="arrow-up-right" class="w-4 h-4"></i></button><button type="button" onclick="navigateTo('method')" class="jr-home-link"><i data-lucide="git-merge" class="w-5 h-5 text-emerald-500"></i><span><strong>Como trabalho</strong><small>Da ideia à entrega</small></span><i data-lucide="arrow-up-right" class="w-4 h-4"></i></button><a href="/curriculo/" class="jr-home-link"><i data-lucide="file-text" class="w-5 h-5 text-purple-500"></i><span><strong>Currículo</strong><small>Experiência e formação</small></span><i data-lucide="arrow-up-right" class="w-4 h-4"></i></a></div></section>
+          <div class="jr-home-links glass-panel rounded-2xl p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-3 gap-3" aria-label="Explore minha experiência"><button type="button" onclick="navigateTo('portfolio')" class="jr-home-link"><i data-lucide="layers" class="w-5 h-5 text-blue-500"></i><span><strong>Projetos reais</strong><small>Conheça o que já construí</small></span><i data-lucide="arrow-up-right" class="w-4 h-4"></i></button><button type="button" onclick="navigateTo('method')" class="jr-home-link"><i data-lucide="git-merge" class="w-5 h-5 text-emerald-500"></i><span><strong>Como trabalho</strong><small>Da ideia à entrega</small></span><i data-lucide="arrow-up-right" class="w-4 h-4"></i></button><a href="/curriculo/" class="jr-home-link"><i data-lucide="file-text" class="w-5 h-5 text-purple-500"></i><span><strong>Currículo</strong><small>Experiência e formação</small></span><i data-lucide="arrow-up-right" class="w-4 h-4"></i></a></div>
+          <section id="jr-cinematic-story" aria-label="Do problema à solução" class="jr-cine-story">
+            <div class="jr-cine-sticky">
+              <div class="jr-cine-stage" data-phase="0">
+                <div class="jr-cine-stage-grid" aria-hidden="true"></div>
+                <div class="jr-cine-art" aria-hidden="true">
+                  <svg viewBox="0 0 640 520" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                      <linearGradient id="cineLine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#63afe8"/><stop offset="1" stop-color="#10b981"/></linearGradient>
+                      <radialGradient id="cineGlow"><stop stop-color="#0a66c2" stop-opacity=".42"/><stop offset="1" stop-color="#0a66c2" stop-opacity="0"/></radialGradient>
+                      <pattern id="cineGrid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#6c9ac5" stroke-opacity=".12"/></pattern>
+                    </defs>
+                    <circle cx="320" cy="255" r="250" fill="url(#cineGlow)"/>
+                    <g class="jr-cine-orbit" fill="none" stroke="#77b7e6" stroke-opacity=".3">
+                      <circle cx="320" cy="260" r="192" stroke-dasharray="2 9"/><circle cx="320" cy="260" r="155"/><ellipse cx="320" cy="260" rx="255" ry="91" transform="rotate(-32 320 260)"/><ellipse cx="320" cy="260" rx="255" ry="91" transform="rotate(32 320 260)"/>
+                    </g>
+                    <g class="jr-cine-wires" fill="none" stroke="url(#cineLine)" stroke-width="2"><path d="M320 260L118 104M320 260L526 104M320 260L108 411M320 260L538 411M118 104L526 104M108 411L538 411" stroke-dasharray="5 8"/></g>
+                    <g class="jr-cine-node jr-cine-node-a" transform="translate(64 66)">
+                      <rect width="148" height="91" rx="12" fill="#101d2b" stroke="#63afe8"/><path d="M0 25H148" stroke="#385472"/><circle cx="14" cy="13" r="3" fill="#10b981"/><circle cx="25" cy="13" r="3" fill="#63afe8"/><path d="M20 47H120M20 60H102M20 73H79" stroke="#63afe8" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+                    </g>
+                    <g class="jr-cine-node jr-cine-node-b" transform="translate(445 61)">
+                      <rect width="130" height="100" rx="12" fill="#101d2b" stroke="#63afe8"/><path d="M19 75L43 49L64 61L87 30L111 39" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round"/><path d="M18 19H63M18 84H111" stroke="#526e8a" stroke-width="2"/>
+                    </g>
+                    <g class="jr-cine-node jr-cine-node-c" transform="translate(57 365)">
+                      <rect width="140" height="99" rx="12" fill="#101d2b" stroke="#10b981"/><ellipse cx="70" cy="27" rx="33" ry="11" fill="#1b4151" stroke="#34d399"/><path d="M37 27V66C37 80 103 80 103 66V27M37 46C37 60 103 60 103 46" fill="none" stroke="#34d399" stroke-width="2"/>
+                    </g>
+                    <g class="jr-cine-node jr-cine-node-d" transform="translate(453 361)">
+                      <rect width="126" height="105" rx="12" fill="#101d2b" stroke="#10b981"/><path d="M24 69L43 45L61 63L91 31" fill="none" stroke="#63afe8" stroke-width="3"/><circle cx="91" cy="31" r="5" fill="#34d399"/><path d="M24 84H104" stroke="#526e8a"/>
+                    </g>
+                    <g class="jr-cine-core" transform="translate(320 260)">
+                      <path d="M0 -88L88 -44V44L0 88L-88 44V-44Z" fill="#102b3d" stroke="url(#cineLine)" stroke-width="2"/><path d="M0 -88V0L88 44M0 0L-88 44M-88 -44L0 0L88 -44" fill="none" stroke="#63afe8" stroke-opacity=".6"/>
+                      <path d="M0 -60L60 -30V30L0 60L-60 30V-30Z" fill="none" stroke="#10b981" stroke-dasharray="3 7"/><text y="6" text-anchor="middle" fill="#f0f6fc" font-size="26" font-family="monospace" font-weight="700">&lt;/&gt;</text>
+                    </g>
+                    <g fill="#7dffe3" class="jr-cine-packets"><circle cx="220" cy="181" r="4"/><circle cx="420" cy="183" r="4"/><circle cx="214" cy="338" r="4"/><circle cx="429" cy="340" r="4"/></g>
+                  </svg>
+                </div>
+                <div class="jr-cine-content">
+                  <span class="jr-cine-eyebrow">DA IDEIA À PRODUÇÃO</span>
+                  <div class="jr-cine-chapter" data-cine-chapter="0"><span>01 / 03</span><h2>Todo projeto começa com um problema.</h2><p>Entender a rotina, os dados e as necessidades do negócio é o primeiro passo para construir uma solução útil.</p></div>
+                  <div class="jr-cine-chapter" data-cine-chapter="1"><span>02 / 03</span><h2>Transformo requisitos em software.</h2><p>Interface, API, banco de dados e integrações trabalham juntos. A experiência visual faz parte da solução, não é apenas decoração.</p></div>
+                  <div class="jr-cine-chapter" data-cine-chapter="2"><span>03 / 03</span><h2>O resultado precisa funcionar.</h2><p>Da primeira interação à operação real, o objetivo é entregar software que resolva problemas e possa evoluir.</p></div>
+                  <div class="jr-cine-controls" aria-label="Capítulos da experiência">
+                    <button type="button" data-cine-jump="0" aria-label="Capítulo 1: problema" aria-pressed="true">01</button>
+                    <button type="button" data-cine-jump="1" aria-label="Capítulo 2: desenvolvimento" aria-pressed="false">02</button>
+                    <button type="button" data-cine-jump="2" aria-label="Capítulo 3: resultado" aria-pressed="false">03</button>
+                    <span class="jr-cine-progress" aria-hidden="true"><span></span></span>
+                  </div>
+                </div>
+              </div>
+              <div class="jr-cine-foot"><span>Experiência controlada pela rolagem</span><span>01 — 03</span></div>
+            </div>
+          </section>
+          </section>
 
         <!-- =====================================================================
              VIEW 02: SIMULADOR INTELIGENTE DE ARQUITETURA & ORÇAMENTO 3D
@@ -532,8 +584,36 @@
       <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Demos interativas</h1>
       <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-3xl">Explore soluções desenvolvidas a partir de demandas de negócio. Teste os recursos, interaja com dados de exemplo e veja os resultados na prática, sem cadastro.</p>
     </div>
-    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5" id="demos-grid">
-      <article class="portfolio-card glass-panel glass-card-hover rounded-3xl p-6 flex flex-col justify-between gap-5 min-w-0">
+    <div class="jr-demo-filters flex flex-wrap gap-2" role="group" aria-label="Filtrar demonstrações"><button type="button" data-demo-filter="all" aria-pressed="true">Todos</button><button type="button" data-demo-filter="site" aria-pressed="false">Sites cinematográficos</button><button type="button" data-demo-filter="system" aria-pressed="false">Sistemas e SaaS</button></div><div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5" id="demos-grid">
+      <article data-demo-category="site" class="portfolio-card glass-panel rounded-3xl overflow-hidden flex flex-col min-w-0">
+  <div class="jr-demo-cover jr-demo-cover-self" aria-hidden="true"><span>JH</span><i data-lucide="code-2" class="w-12 h-12"></i><small>PORTFÓLIO DIGITAL</small></div>
+  <div class="p-5 flex flex-col gap-3 flex-1"><span class="font-mono text-[10px] font-bold text-blue-600 dark:text-blue-400">SITE CINEMATOGRÁFICO</span><h2 id="demo-site-self-title" class="text-lg font-extrabold">O próprio portfólio</h2><p id="demo-site-self-description" class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed flex-1">Abertura 3D, narrativa por rolagem e identidade visual integrada.</p><button type="button" onclick="navigateTo('home')" class="w-full py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">Explorar experiência</button></div>
+</article>
+<article data-demo-category="site" class="portfolio-card glass-panel rounded-3xl overflow-hidden flex flex-col min-w-0">
+  <div class="jr-demo-cover jr-demo-cover-restaurant" aria-hidden="true"><span>BR</span><i data-lucide="utensils" class="w-12 h-12"></i><small>CONCEITO · SITE INTERATIVO</small></div>
+  <div class="p-5 flex flex-col gap-3 flex-1"><span class="font-mono text-[10px] font-bold text-blue-600 dark:text-blue-400">SITE CINEMATOGRÁFICO</span><h2 id="demo-site-restaurant-title" class="text-lg font-extrabold">Restaurante · Brasa</h2><p id="demo-site-restaurant-description" class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed flex-1">Cardápio, apresentação dos pratos e simulação de reserva.</p><a href="/demos/sites/?site=restaurant" class="w-full text-center py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">Abrir site de demonstração</a></div>
+</article>
+<article data-demo-category="site" class="portfolio-card glass-panel rounded-3xl overflow-hidden flex flex-col min-w-0">
+  <div class="jr-demo-cover jr-demo-cover-auto" aria-hidden="true"><span>VE</span><i data-lucide="car" class="w-12 h-12"></i><small>CONCEITO · SITE INTERATIVO</small></div>
+  <div class="p-5 flex flex-col gap-3 flex-1"><span class="font-mono text-[10px] font-bold text-blue-600 dark:text-blue-400">SITE CINEMATOGRÁFICO</span><h2 id="demo-site-auto-title" class="text-lg font-extrabold">Automotivo · Vértice</h2><p id="demo-site-auto-description" class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed flex-1">Catálogo de veículos e seleção de modelos.</p><a href="/demos/sites/?site=auto" class="w-full text-center py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">Abrir site de demonstração</a></div>
+</article>
+<article data-demo-category="site" class="portfolio-card glass-panel rounded-3xl overflow-hidden flex flex-col min-w-0">
+  <div class="jr-demo-cover jr-demo-cover-realestate" aria-hidden="true"><span>HO</span><i data-lucide="house" class="w-12 h-12"></i><small>CONCEITO · SITE INTERATIVO</small></div>
+  <div class="p-5 flex flex-col gap-3 flex-1"><span class="font-mono text-[10px] font-bold text-blue-600 dark:text-blue-400">SITE CINEMATOGRÁFICO</span><h2 id="demo-site-realestate-title" class="text-lg font-extrabold">Imobiliária · Horizonte</h2><p id="demo-site-realestate-description" class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed flex-1">Catálogo de imóveis com filtros por tipo.</p><a href="/demos/sites/?site=realestate" class="w-full text-center py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">Abrir site de demonstração</a></div>
+</article>
+<article data-demo-category="site" class="portfolio-card glass-panel rounded-3xl overflow-hidden flex flex-col min-w-0">
+  <div class="jr-demo-cover jr-demo-cover-gym" aria-hidden="true"><span>IM</span><i data-lucide="dumbbell" class="w-12 h-12"></i><small>CONCEITO · SITE INTERATIVO</small></div>
+  <div class="p-5 flex flex-col gap-3 flex-1"><span class="font-mono text-[10px] font-bold text-blue-600 dark:text-blue-400">SITE CINEMATOGRÁFICO</span><h2 id="demo-site-gym-title" class="text-lg font-extrabold">Academia · Impulso</h2><p id="demo-site-gym-description" class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed flex-1">Apresentação de treinos e seleção de planos.</p><a href="/demos/sites/?site=gym" class="w-full text-center py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">Abrir site de demonstração</a></div>
+</article>
+<article data-demo-category="site" class="portfolio-card glass-panel rounded-3xl overflow-hidden flex flex-col min-w-0">
+  <div class="jr-demo-cover jr-demo-cover-coffee" aria-hidden="true"><span>OR</span><i data-lucide="coffee" class="w-12 h-12"></i><small>CONCEITO · SITE INTERATIVO</small></div>
+  <div class="p-5 flex flex-col gap-3 flex-1"><span class="font-mono text-[10px] font-bold text-blue-600 dark:text-blue-400">SITE CINEMATOGRÁFICO</span><h2 id="demo-site-coffee-title" class="text-lg font-extrabold">Cafeteria · Origem</h2><p id="demo-site-coffee-description" class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed flex-1">Experiência sensorial e montagem de pedido de exemplo.</p><a href="/demos/sites/?site=coffee" class="w-full text-center py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">Abrir site de demonstração</a></div>
+</article>
+<article data-demo-category="site" class="portfolio-card glass-panel rounded-3xl overflow-hidden flex flex-col min-w-0">
+  <div class="jr-demo-cover jr-demo-cover-agro" aria-hidden="true"><span>SA</span><i data-lucide="sprout" class="w-12 h-12"></i><small>CONCEITO · SITE INTERATIVO</small></div>
+  <div class="p-5 flex flex-col gap-3 flex-1"><span class="font-mono text-[10px] font-bold text-blue-600 dark:text-blue-400">SITE CINEMATOGRÁFICO</span><h2 id="demo-site-agro-title" class="text-lg font-extrabold">Agronegócio · Safra</h2><p id="demo-site-agro-description" class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed flex-1">Apresentação institucional, soluções e seleção de serviço.</p><a href="/demos/sites/?site=agro" class="w-full text-center py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">Abrir site de demonstração</a></div>
+</article>
+<article data-demo-category="system" class="portfolio-card glass-panel glass-card-hover rounded-3xl p-6 flex flex-col justify-between gap-5 min-w-0">
   <div class="space-y-4">
     <div class="flex items-center justify-between flex-wrap gap-2">
       <span class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[10px] font-mono font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400"><i data-lucide="chart-no-axes-combined" class="w-4 h-4"></i>DADOS · BI</span>
@@ -547,7 +627,7 @@
     <a href="/demos/dashboard-vendas.html" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-colors"><i data-lucide="play" class="w-4 h-4"></i>Abrir demonstração</a>
   </div>
 </article>
-<article class="portfolio-card glass-panel glass-card-hover rounded-3xl p-6 flex flex-col justify-between gap-5 min-w-0">
+<article data-demo-category="system" class="portfolio-card glass-panel glass-card-hover rounded-3xl p-6 flex flex-col justify-between gap-5 min-w-0">
   <div class="space-y-4">
     <div class="flex items-center justify-between flex-wrap gap-2">
       <span class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"><i data-lucide="message-circle" class="w-4 h-4"></i>IA · WHATSAPP</span>
@@ -561,7 +641,7 @@
     <a href="/demos/atendimento-whatsapp-ia.html" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-colors"><i data-lucide="play" class="w-4 h-4"></i>Abrir demonstração</a>
   </div>
 </article>
-<article class="portfolio-card glass-panel glass-card-hover rounded-3xl p-6 flex flex-col justify-between gap-5 min-w-0">
+<article data-demo-category="system" class="portfolio-card glass-panel glass-card-hover rounded-3xl p-6 flex flex-col justify-between gap-5 min-w-0">
   <div class="space-y-4">
     <div class="flex items-center justify-between flex-wrap gap-2">
       <span class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[10px] font-mono font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400"><i data-lucide="package-check" class="w-4 h-4"></i>SISTEMAS · GESTÃO</span>
@@ -1445,5 +1525,6 @@
   </script>
 <script src="/js/quote-model.js?v=6"></script><script src="/js/reference-integration.js?v=12"></script><script src="/js/software-workflow-3d.js?v=3"></script>
 <script src="/js/software-diorama.js?v=2"></script><script src="/js/reference-public-ui.js?v=5"></script><script src="/js/reference-profile.js?v=3"></script><script src="/js/jr-page-schema.js?v=6"></script><script src="/js/jr-public-content.js?v=7"></script><script src="/js/jr-configurator-bridge.js?v=5"></script>
+<script src="/js/jr-cinematic.js?v=1" defer></script>
 </body>
 </html>
