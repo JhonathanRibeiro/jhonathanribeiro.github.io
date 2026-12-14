@@ -174,14 +174,14 @@
       }
     }
   </style>
-<style>@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}#contact-submit:disabled{opacity:.55;cursor:not-allowed}@media print{#proposal-modal{position:static!important;display:block!important;padding:0!important}#proposal-modal>div:first-child{display:none!important}#proposal-modal>div:nth-child(2){max-height:none!important;overflow:visible!important;box-shadow:none!important;max-width:none!important;padding:0!important}#printable-proposal{position:static!important}body:has(#proposal-modal.flex)>*:not(#proposal-modal){display:none!important}#prop-table-items>div{break-inside:avoid}}</style><link rel="stylesheet" href="/css/reference-public.css?v=6"><script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script><link rel="stylesheet" href="/css/jr-brand.css?v=1"><link rel="stylesheet" href="/css/jr-cinematic.css?v=8"><style>#view-simulator.jr-config-active > :not(#jr-new-configurator){display:none!important}#view-simulator #jr-new-configurator[hidden],#jr-config-frame[hidden],#jr-config-loading[hidden]{display:none!important}#view-simulator.jr-config-review .jr-sim-side>div:last-child:not(:first-child){display:none!important}</style><style>#jr-arcade-dialog{border:0;padding:0;background:transparent;color:var(--text-primary);max-width:min(960px,calc(100vw - 24px));width:100%;max-height:calc(100dvh - 24px);overflow:auto;border-radius:18px}#jr-arcade-dialog::backdrop{background:rgba(0,0,0,.68);backdrop-filter:blur(3px)}#jr-arcade-dialog .jr-arcade-dialog-inner{background:var(--bg-secondary);padding:clamp(14px,3vw,26px);border:1px solid var(--border-subtle);border-radius:18px}#jr-arcade-dialog [hidden]{display:none!important}@media print{#jr-arcade-dialog{display:none!important}}</style></head>
+<style>@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}#contact-submit:disabled{opacity:.55;cursor:not-allowed}@media print{#proposal-modal{position:static!important;display:block!important;padding:0!important}#proposal-modal>div:first-child{display:none!important}#proposal-modal>div:nth-child(2){max-height:none!important;overflow:visible!important;box-shadow:none!important;max-width:none!important;padding:0!important}#printable-proposal{position:static!important}body:has(#proposal-modal.flex)>*:not(#proposal-modal){display:none!important}#prop-table-items>div{break-inside:avoid}}</style><link rel="stylesheet" href="/css/reference-public.css?v=6"><script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script><link rel="stylesheet" href="/css/jr-brand.css?v=1"><link rel="stylesheet" href="/css/jr-cinematic.css?v=9"><style>#view-simulator.jr-config-active > :not(#jr-new-configurator){display:none!important}#view-simulator #jr-new-configurator[hidden],#jr-config-frame[hidden],#jr-config-loading[hidden]{display:none!important}#view-simulator.jr-config-review .jr-sim-side>div:last-child:not(:first-child){display:none!important}</style><style>#jr-arcade-dialog{border:0;padding:0;background:transparent;color:var(--text-primary);max-width:min(960px,calc(100vw - 24px));width:100%;max-height:calc(100dvh - 24px);overflow:auto;border-radius:18px}#jr-arcade-dialog::backdrop{background:rgba(0,0,0,.68);backdrop-filter:blur(3px)}#jr-arcade-dialog .jr-arcade-dialog-inner{background:var(--bg-secondary);padding:clamp(14px,3vw,26px);border:1px solid var(--border-subtle);border-radius:18px}#jr-arcade-dialog [hidden]{display:none!important}@media print{#jr-arcade-dialog{display:none!important}}</style></head>
 <body class="jr-reference-root font-sans antialiased selection:bg-blue-500 selection:text-white">
 
   <!-- Toast Notification System (Zero alert() policy) -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- Mobile Top Header -->
-  <header class="lg:hidden sticky top-0 z-40 glass-panel border-b px-4 py-3 flex items-center justify-between">
+  <header id="jr-mobile-header" class="lg:hidden sticky top-0 z-40 glass-panel border-b px-4 py-3 flex items-center justify-between">
     <div class="flex items-center gap-3">
       <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 via-emerald-500 to-purple-600 p-[2px]">
         <div class="w-full h-full rounded-[10px] bg-slate-900 overflow-hidden flex items-center justify-center"><img data-jr-public-photo src="/assets/profile-cropped.svg" alt="Jhonathan Ribeiro" class="w-full h-full object-cover"></div>
@@ -227,7 +227,7 @@
   <div class="min-h-screen flex">
 
     <!-- Desktop Fixed Sidebar -->
-    <aside class="hidden lg:flex lg:w-72 xl:w-80 lg:fixed lg:inset-y-0 lg:left-0 z-30 flex-col justify-between bg-white/90 dark:bg-navy-950/90 backdrop-blur-xl border-r border-slate-200/80 dark:border-slate-800/80 p-6">
+    <aside id="jr-desktop-sidebar" class="hidden lg:flex lg:w-72 xl:w-80 lg:fixed lg:inset-y-0 lg:left-0 z-30 flex-col justify-between bg-white/90 dark:bg-navy-950/90 backdrop-blur-xl border-r border-slate-200/80 dark:border-slate-800/80 p-6">
       <!-- Profile Identity Block -->
       <div>
         <div class="flex items-center gap-3.5 mb-5">
@@ -346,10 +346,10 @@
     </aside>
 
     <!-- Main Workspace Area -->
-    <main class="flex-1 lg:pl-72 xl:pl-80 min-w-0 blueprint-bg">
+    <main id="jr-desktop-main" class="flex-1 lg:pl-72 xl:pl-80 min-w-0 blueprint-bg">
 
       <!-- Top Executive Status Bar -->
-      <div class="hidden lg:flex items-center justify-between px-8 py-4 border-b border-slate-200/70 dark:border-slate-800/70 bg-white/60 dark:bg-navy-900/60 backdrop-blur-md sticky top-0 z-20">
+      <div id="jr-desktop-topbar" class="hidden lg:flex items-center justify-between px-8 py-4 border-b border-slate-200/70 dark:border-slate-800/70 bg-white/60 dark:bg-navy-900/60 backdrop-blur-md sticky top-0 z-20">
         <div class="flex items-center gap-3">
           <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
@@ -1441,6 +1441,6 @@
   </script>
 <script src="/js/quote-model.js?v=6"></script><script src="/js/reference-integration.js?v=13"></script><script src="/js/software-workflow-3d.js?v=3"></script>
 <script src="/js/software-diorama.js?v=2"></script><script src="/js/reference-public-ui.js?v=5"></script><script src="/js/reference-profile.js?v=3"></script><script src="/js/jr-page-schema.js?v=6"></script><script src="/js/jr-public-content.js?v=7"></script><script src="/js/jr-configurator-bridge.js?v=5"></script>
-<script src="/js/jr-cinematic.js?v=2" defer></script><script src="/js/jr-pipeline-3d.js?v=1" defer></script><script src="/js/jr-film.js?v=8" defer></script>
+<script src="/js/jr-cinematic.js?v=2" defer></script><script src="/js/jr-pipeline-3d.js?v=1" defer></script><script src="/js/jr-film.js?v=9" defer></script>
 </body>
 </html>
