@@ -19,7 +19,22 @@ function applyCaseStudies(cases){if(!cases)return;for(const [slug,c] of Object.e
 function applyCase(slug){const root=document.querySelector('[data-jr-legacy="projeto-'+slug+'"]');if(root)document.title=(root.querySelector("h1")?.textContent||"Estudo de caso")+" | Jhonathan Ribeiro";}
 window.JRPublic={renderProject,applyCase};
  function applyNavigation(list){if(!Array.isArray(list))return;const d=document.getElementById("desktop-nav"),m=document.getElementById("mobile-nav-list"),buttons=[...d.querySelectorAll("button[data-view]")];for(const n of list){const b=buttons.find(x=>x.dataset.view===n.view);if(!b)continue;const txt=[...b.firstElementChild.childNodes].find(x=>x.nodeType===3&&x.nodeValue.trim());if(txt&&n.label)txt.nodeValue=" "+n.label+" ";b.hidden=n.visible===false;b.style.display=n.visible===false?"none":"";d.append(b);}if(!list.some(n=>n.view==="demos")){const portfolio=buttons.find(b=>b.dataset.view==="portfolio"),demos=buttons.find(b=>b.dataset.view==="demos");if(portfolio&&demos)portfolio.after(demos);}if(m)m.innerHTML=d.innerHTML;if(window.lucide)lucide.createIcons();}
-ready.then(data=>{const {profile,experiences,education,projects,contacts,settings,indicators}=data;window.JRPublicProfile?.apply(profile);
+// The animated dashboard consumes the existing public indicator records.
+// Years remain editable through the Impacto page's existing CMS text field.
+function applyPipelineIndicators(indicators){
+ const root=document.querySelector('#jr-film svg.jr-pipeline-film');if(!root)return;
+ const fallback=[...document.querySelectorAll('#home-impact .grid > div > strong')].map(e=>e.textContent.trim());
+ const keys=['years','usuarios_recorrentes','projetos_portfolio','entregas_12m','economia_estimada_anual','potencial_portfolio'];
+ const formatCount=v=>new Intl.NumberFormat('pt-BR',{maximumFractionDigits:0}).format(v);
+ const formatMoney=v=>v>=1e9?'R$ '+new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2}).format(v/1e9)+' bi':v>=1e6?'R$ '+new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2}).format(v/1e6)+' mi':v>=1e3?'R$ '+new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2}).format(v/1e3)+' mil':'R$ '+formatCount(v);
+ keys.forEach((k,i)=>{const e=root.querySelector('[data-jr-indicator="'+k+'"]');if(!e)return;const raw=indicators?.[k];const n=raw==null||raw===''?NaN:Number(raw);const original=e.textContent.trim();let next=fallback[i]||original;
+ if(k!=='years'&&Number.isFinite(n)&&n>=0){const formatted=i>=4?formatMoney(n):formatCount(n);next=formatted+(original===formatted+'+'?'+':'');}
+ e.textContent=next;
+ // A longer edited number must stay within the dashboard tile.
+ const limit=135;try{if(e.getComputedTextLength()>limit){e.setAttribute('textLength',String(limit));e.setAttribute('lengthAdjust','spacingAndGlyphs');}}catch{}
+ });
+}
+window.JRPublic.contentReady=ready.then(data=>{const {profile,experiences,education,projects,contacts,settings,indicators}=data;window.JRPublicProfile?.apply(profile);
 if(profile){const old=document.querySelector('[data-jr-legacy="sobre"] .lead');if(old&&profile.bio)old.textContent=profile.bio;}
 const timeline=document.querySelector('[data-jr-legacy="experiencia"] .timeline');if(timeline&&Array.isArray(experiences)){timeline.replaceChildren();for(const e of experiences){const row=node("div",null,"tl");row.append(node("time",e.periodo),node("h3",e.cargo),node("div",e.empresa,"co"),node("p",e.descricao));timeline.append(row);}}
 const edu=document.querySelector('[data-jr-legacy="formacao"] .grid2');if(edu&&Array.isArray(education)){edu.replaceChildren();for(const e of education){if(/PPGEEC/i.test(e.curso||"")&&/ingresso a confirmar|pesquisa de mestrado/i.test(e.curso||""))e.curso="Mestrado em Engenharia Elétrica e de Computação — PPGEEC";if(/PPGEEC/i.test(e.curso||"")&&/ingresso previsto/i.test(e.periodo||""))e.periodo="Em andamento · matriculado";const card=node("article",null,"card mini");card.append(node("span",e.periodo,"tag"),node("h3",e.curso),node("p",e.instituicao),node("p",e.descricao));edu.append(card);}}
@@ -29,5 +44,6 @@ if(settings){if(settings.site_descricao){const m=document.querySelector('meta[na
 if(Array.isArray(contacts)){const links=document.querySelectorAll('a[href*="linkedin.com"],a[href*="github.com"],a[href*="kaggle.com"]');for(const a of links){const service=["linkedin","github","kaggle"].find(x=>a.href.includes(x));const c=contacts.find(x=>String(x.canal).toLowerCase().includes(service));const u=c&&url(c.valor);if(u)a.href=u;}}
 for(const el of document.querySelectorAll("#view-pesquisa p,#view-formacao p,#view-about p,#view-perfil p")){if(el.textContent.includes("Proposta de pesquisa em preparação; ingresso e modalidade acadêmica sujeitos à confirmação institucional.")){for(const n of el.childNodes)if(n.nodeType===3)n.nodeValue=n.nodeValue.replace("Proposta de pesquisa em preparação; ingresso e modalidade acadêmica sujeitos à confirmação institucional.","Mestrado em andamento, com matrícula oficial no PPGEEC.");}}
 if(indicators){const vals=document.querySelectorAll("#view-portfolio .font-mono.text-2xl.font-black");[indicators.projetos_portfolio,indicators.entregas_12m,indicators.usuarios_recorrentes].forEach((v,i)=>{if(v!=null&&vals[i])vals[i].textContent=v;});}
- }).catch(e=>console.warn("Conteúdo público indisponível",e));
+ applyPipelineIndicators(indicators);return data;
+ }).catch(e=>{console.warn("Conteúdo público indisponível",e);});
 })();
