@@ -153,3 +153,7 @@
 #jr-film .jr-film-timeline{display:block;max-width:70px}
 #jr-film .jr-optic-live{font-size:8px}
 }
+
+#jr-film .jr-film-visual{background:radial-gradient(ellipse at 55% 50%,#183645 0%,#101c28 35%,#0b1017 72%)}
+#jr-film[data-renderer="webgl"] .jr-film-fallback{animation-play-state:paused}
+#jr-film[data-renderer="webgl"] :is(.jr-optic-layer,.jr-optic-iris,.jr-optic-axis){animation-play-state:paused}
