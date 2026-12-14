@@ -103,3 +103,44 @@ body:has(#view-home.active) .jr-main-content>#view-home{display:block;min-height
  #jr-desktop-main{padding-left:0!important}
 }
 @media(min-width:768px) and (max-height:520px){#jr-film.jr-pipeline-home{height:auto;min-height:350px}}
+
+/* Desktop hero follows available content width, never the full viewport height.
+   Phone layout (below 768px) is deliberately untouched. */
+@media(min-width:768px){
+ body.jr-reference-root #jr-desktop-main:has(#view-home.active) .jr-main-content{max-width:1800px!important;padding:clamp(20px,3vw,48px)!important;container-type:inline-size}
+ body.jr-reference-root #view-home.active{display:block!important;min-height:0!important;height:auto!important;justify-content:flex-start!important}
+ #jr-film.jr-pipeline-home{height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;grid-template-columns:minmax(0,.82fr) minmax(0,1.48fr);grid-template-rows:auto;align-items:center;gap:clamp(20px,3vw,48px)}
+ #jr-film .jr-pipeline-copy{grid-row:1;grid-column:1;align-self:center;min-width:0}
+ #jr-film .jr-pipeline-stage{grid-row:1;grid-column:2;align-self:start;width:100%;height:auto;min-width:0;margin:0}
+ #jr-film .jr-pipeline-visual{aspect-ratio:12/7;height:auto}
+ .jr-reference-root #jr-film #home-professional-headline{font-size:clamp(28px,3.15vw,58px)!important;max-width:15ch}
+ #jr-film #home-professional-intro{font-size:clamp(14px,1.18vw,19px);line-height:1.6}
+ #jr-film .jr-pipeline-copy .grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:460px;gap:10px}
+ #jr-film .jr-pipeline-copy button{min-height:44px;font-size:clamp(11px,.95vw,14px)}
+ @container (max-width:880px){
+  #jr-film.jr-pipeline-home{grid-template-columns:1fr;grid-template-rows:auto auto;gap:clamp(18px,2.5vw,32px)}
+  #jr-film .jr-pipeline-copy{grid-row:1;grid-column:1;align-self:start}
+  #jr-film .jr-pipeline-stage{grid-row:2;grid-column:1;width:100%;max-width:880px}
+  .jr-reference-root #jr-film #home-professional-headline{font-size:clamp(30px,4vw,46px)!important;max-width:23ch}
+  #jr-film #home-professional-intro{max-width:65ch}
+  #jr-film .jr-pipeline-copy .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ }
+}
+/* Desktop mode on a phone, and older browsers without container queries. */
+@media(min-width:768px) and (max-width:1200px){
+ #jr-film.jr-pipeline-home{grid-template-columns:1fr;grid-template-rows:auto auto;gap:22px}
+ #jr-film .jr-pipeline-copy{grid-row:1;grid-column:1;align-self:start}
+ #jr-film .jr-pipeline-stage{grid-row:2;grid-column:1;width:100%;max-width:880px}
+ .jr-reference-root #jr-film #home-professional-headline{font-size:clamp(30px,3.8vw,44px)!important;max-width:23ch}
+ #jr-film .jr-pipeline-copy .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* Keep the strategic hero on one screen on ordinary laptops with short displays. */
+@media(min-width:768px) and (max-height:800px) and (orientation:landscape){
+ body.jr-reference-root #jr-desktop-main:has(#view-home.active) .jr-main-content{padding:clamp(12px,1.8vw,26px)!important}
+ #jr-film.jr-pipeline-home{grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);grid-template-rows:auto;gap:clamp(12px,2vw,30px)}
+ #jr-film .jr-pipeline-copy{grid-row:1;grid-column:1;align-self:center}
+ #jr-film .jr-pipeline-stage{grid-row:1;grid-column:2;align-self:start}
+ .jr-reference-root #jr-film #home-professional-headline{font-size:clamp(24px,2.75vw,45px)!important;max-width:15ch}
+ #jr-film #home-professional-intro{font-size:clamp(12px,1.12vw,16px)}
+ #jr-film .jr-pipeline-copy .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
