@@ -69,6 +69,37 @@ body:has(#view-home.active) .jr-main-content>#view-home{display:block;min-height
 #jr-film .jr-pipeline-copy .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 #jr-film .jr-pipeline-copy button{white-space:normal}
 #jr-film .jr-live{color:#75e9cf;font-size:9px;letter-spacing:.1em}
-@media(min-width:1024px) and (orientation:landscape){.jr-reference-root #jr-film #home-professional-headline{font-size:clamp(28px,3.1vw,58px)!important;max-width:15ch}#jr-film .jr-pipeline-stage{border-radius:18px}}
-@media(max-width:1023px),(orientation:portrait){#jr-film.jr-pipeline-home{min-height:0;height:auto;grid-template-columns:1fr;grid-template-rows:auto auto;gap:clamp(12px,2vh,24px);padding:0;max-width:720px;margin:auto}#jr-film .jr-pipeline-stage{grid-row:1}#jr-film .jr-pipeline-copy{grid-row:2;padding:0 4px}#jr-film .jr-pipeline-visual{aspect-ratio:12/7}#jr-film[data-renderer="webgl"] .jr-pipeline-film{visibility:visible}#jr-film[data-renderer="webgl"] canvas{display:none}.jr-reference-root #jr-film #home-professional-headline{font-size:clamp(24px,5.5vw,38px)!important;max-width:none}#jr-film #home-professional-experience{display:none}#jr-film .jr-pipeline-copy .grid{margin-top:12px!important}}
+@media(min-width:768px){.jr-reference-root #jr-film #home-professional-headline{font-size:clamp(28px,3.1vw,58px)!important;max-width:15ch}#jr-film .jr-pipeline-stage{border-radius:18px}}
+@media(max-width:767px){#jr-film.jr-pipeline-home{min-height:0;height:auto;grid-template-columns:1fr;grid-template-rows:auto auto;gap:clamp(12px,2vh,24px);padding:0;max-width:720px;margin:auto}#jr-film .jr-pipeline-stage{grid-row:1}#jr-film .jr-pipeline-copy{grid-row:2;padding:0 4px}#jr-film .jr-pipeline-visual{aspect-ratio:12/7}#jr-film[data-renderer="webgl"] .jr-pipeline-film{visibility:visible}#jr-film[data-renderer="webgl"] canvas{display:none}.jr-reference-root #jr-film #home-professional-headline{font-size:clamp(24px,5.5vw,38px)!important;max-width:none}#jr-film #home-professional-experience{display:none}#jr-film .jr-pipeline-copy .grid{margin-top:12px!important}}
 @media(max-height:650px) and (max-width:767px){#jr-film .jr-pipeline-visual{aspect-ratio:1.95}#jr-film .jr-pipeline-stage-top,#jr-film .jr-pipeline-status{padding:6px 10px}}
+
+/* Explicit responsive shell. Desktop browser mode commonly uses a 980px viewport,
+   including on a portrait phone. Width alone selects the shell; orientation does not. */
+#view-home .jr-pipeline-metrics,#view-home #home-impact{display:none!important}
+@media(min-width:768px){
+ body.jr-reference-root{--jr-sidebar-width:clamp(210px,23vw,288px)}
+ #jr-desktop-sidebar{display:flex!important;position:fixed!important;inset:0 auto 0 0!important;width:var(--jr-sidebar-width)!important;max-width:none!important;flex-direction:column!important;overflow-y:auto;z-index:30;padding:clamp(14px,1.65vw,24px)!important}
+ #jr-desktop-main{padding-left:var(--jr-sidebar-width)!important;min-width:0!important;width:100%}
+ #jr-mobile-header,#mobile-drawer{display:none!important}
+ #jr-desktop-topbar{display:flex!important;gap:8px;padding:12px clamp(12px,2vw,32px)!important}
+ #jr-desktop-topbar #breadcrumb-text{display:none}
+ #jr-film.jr-pipeline-home{width:100%;max-width:none;margin:0;min-height:0;height:calc(100dvh - 94px);grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);grid-template-rows:minmax(0,1fr);align-items:center;gap:clamp(12px,1.8vw,28px);padding:0}
+ #jr-film .jr-pipeline-stage{grid-row:1;grid-column:2;align-self:center}
+ #jr-film .jr-pipeline-copy{grid-row:1;grid-column:1;padding:0}
+ .jr-reference-root #jr-film #home-professional-headline{font-size:clamp(24px,2.65vw,48px)!important;max-width:15ch}
+ #jr-film .jr-pipeline-copy .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:1280px){body.jr-reference-root{--jr-sidebar-width:320px}}
+@media(min-width:768px) and (max-width:1100px){
+ #jr-desktop-topbar{padding:8px 12px!important}
+ #jr-desktop-topbar>div:first-child>span:first-child{font-size:9px;letter-spacing:-.04em;padding:5px 7px}
+ #jr-desktop-topbar>div:last-child{gap:5px}
+ #jr-desktop-topbar>div:last-child>button{font-size:10px;padding:6px 8px}
+ #jr-film .jr-pipeline-copy .grid{grid-template-columns:1fr}
+ #jr-film #home-professional-experience{display:none}
+}
+@media(max-width:767px){
+ #jr-desktop-sidebar{display:none!important}
+ #jr-desktop-main{padding-left:0!important}
+}
+@media(min-width:768px) and (max-height:520px){#jr-film.jr-pipeline-home{height:auto;min-height:350px}}
