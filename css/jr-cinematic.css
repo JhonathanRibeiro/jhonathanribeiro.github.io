@@ -56,3 +56,7 @@ body:has(#view-home.active) .jr-main-content>#view-home{display:block;min-height
 .jr-pipeline-home[data-renderer="webgl"] .jr-pipeline-film{visibility:hidden}
 @media(max-width:767px){.jr-pipeline-home{height:var(--pipeline-height,calc(100dvh - 88px))}.jr-pipeline-home[data-renderer="webgl"] .jr-pipeline-film{visibility:visible}.jr-pipeline-home[data-renderer="webgl"] canvas{display:none}.jr-pipeline-metrics>a{grid-column:1/-1}}
 @media(max-width:320px),(max-height:480px) and (orientation:landscape){.jr-pipeline-home{height:auto}}
+
+/* Preserve compact first fold, including smaller laptop and phone viewports. */
+@media(max-width:767px){#jr-film .jr-pipeline-metrics>div:nth-child(3n){border-right:0}.jr-pipeline-stage-top,.jr-pipeline-status{min-width:0}.jr-pipeline-status #jr-film-shot{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.jr-pipeline-progress{min-width:16px}.jr-pipeline-stage-top #jr-film-pause{min-height:28px}}
+@media(min-width:768px) and (max-height:600px){.jr-pipeline-home{min-height:410px;max-height:none}.jr-pipeline-copy{padding:6px}#jr-film #home-professional-experience{display:none}}
