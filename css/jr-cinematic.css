@@ -49,3 +49,5 @@ body:has(#view-home.active) .jr-main-content>#view-home{display:block;min-height
 @media(max-height:480px) and (orientation:landscape){.jr-pipeline-home{height:auto;min-height:350px}}
 /* Keep all content accessible if text is zoomed or the viewport is exceptionally short. */
 @media(max-width:320px){.jr-pipeline-home{height:auto;min-height:calc(100dvh - 90px)}.jr-pipeline-stage{height:185px}}
+
+.jr-pipeline-film{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
