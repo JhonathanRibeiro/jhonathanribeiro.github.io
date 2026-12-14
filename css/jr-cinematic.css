@@ -1,6 +1,6 @@
 /* Cinematic enhancement: public shell, CMS and existing Three.js scene stay intact. */
 #jr-cinematic-hero{isolation:isolate;min-height:clamp(430px,65vh,780px);display:grid;align-items:center;position:relative}
-#jr-cinematic-hero:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 78% 38%,#0a66c224,transparent 62%),linear-gradient(120deg,transparent 35%,#63afe80c 50%,transparent 65%);background-size:100% 100%,200% 100%;animation:jr-cine-sweep 10s ease-in-out infinite alternate}
+#jr-cinematic-hero:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 78% 38%,#0a66c224,transparent 62%),linear-gradient(120deg,transparent 35%,#63afe80c 50%,transparent 65%);background-size:100% 100%,200% 100%;animation:jr-cine-sweep 4s ease-in-out both}
 #jr-cinematic-hero .jr-home-hero{z-index:1;align-items:center}
 .jr-reference-root #jr-cinematic-hero h1{font-size:clamp(2rem,3.4vw,4.6rem);line-height:1.04;letter-spacing:-.055em;max-width:16ch}
 #jr-cinematic-hero #hero-three-container{height:clamp(280px,49vh,600px)!important;touch-action:pan-y}
@@ -24,7 +24,7 @@
 .jr-cine-stage[data-phase="2"] .jr-cine-node{opacity:1;filter:drop-shadow(0 0 8px #10b98155)}
 .jr-cine-stage[data-phase="0"] .jr-cine-wires,.jr-cine-stage[data-phase="0"] .jr-cine-packets{opacity:.18}
 .jr-cine-wires,.jr-cine-packets{transition:opacity .4s}
-.jr-cine-stage[data-phase="2"] .jr-cine-wires{stroke-dasharray:none}
+.jr-cine-stage[data-phase="2"] .jr-cine-wires path{stroke-dasharray:none}
 .jr-cine-content{width:min(54%,590px);position:relative;z-index:1}
 .jr-cine-eyebrow{font:600 .72rem/1.5 'JetBrains Mono',monospace;color:#63afe8;letter-spacing:.17em}
 .jr-cine-chapter{margin-top:20px}
