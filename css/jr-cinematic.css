@@ -76,3 +76,39 @@
 @media(max-width:767px){.jr-film{height:175vh;--film-sticky-top:64px}.jr-film-pin{min-height:500px}.jr-film-shade{background:linear-gradient(0deg,#05090ffa 0%,#05090fe8 20%,#05090f93 52%,transparent 82%)}.jr-film-copy{width:100%;align-items:flex-end;padding:52px 20px 87px}.jr-film-top{top:15px}.jr-film-top span:last-child{font-size:8px}.jr-film-copy-inner{max-width:100%}.jr-reference-root #jr-cinematic-hero #home-professional-headline{font-size:clamp(2rem,8vw,3.8rem)!important;max-width:17ch}.jr-film-copy-inner>*{margin-top:10px!important}#jr-film #home-professional-intro{font-size:.92rem;line-height:1.45}#jr-film #home-professional-experience{font-size:.75rem;line-height:1.45}.jr-film-copy button{padding-block:10px!important}.jr-film-bottom{bottom:15px;gap:8px}.jr-film-scroll{display:none}.jr-film-timeline{max-width:70px}.jr-film-bottom strong{font-size:9px}}
 @media(max-height:600px){.jr-film{height:auto}.jr-film-pin{position:relative;top:auto;height:auto;min-height:580px}.jr-reference-root #jr-cinematic-hero.jr-film-stage{min-height:580px}.jr-film-copy{min-height:580px}}
 @media(prefers-reduced-motion:reduce){.jr-film{height:auto}.jr-film-pin{position:relative;top:auto}.jr-film-timeline,.jr-film-scroll{display:none}}
+
+/* Kinetic sculpture: one normal-flow hero, autoplay, no sticky scroll track. */
+.jr-reference-root .jr-main-content:has(#view-home.active){max-width:1680px;padding-top:clamp(12px,2vh,24px)}
+.jr-reference-root #view-home.active{display:block}
+#jr-film.jr-film{height:auto;min-height:0;position:relative;--film-progress:0}
+#jr-film .jr-film-pin{position:relative;top:auto;height:auto;min-height:0}
+.jr-reference-root #jr-cinematic-hero.jr-film-stage{height:auto;min-height:clamp(560px,76svh,760px);border:1px solid #30363d;border-radius:24px;display:grid;align-items:center;background:#0b1017}
+#jr-film .jr-film-copy{height:auto;min-height:0;width:min(53%,660px);padding:78px 0 92px clamp(24px,4vw,65px);display:block}
+#jr-film .jr-film-copy-inner{max-width:100%}
+.jr-reference-root #jr-cinematic-hero #home-professional-headline{font-size:clamp(2.25rem,4vw,4.65rem)!important;line-height:1.04;max-width:15ch;letter-spacing:-.05em!important}
+#jr-film #home-professional-intro{font-size:clamp(.95rem,1.2vw,1.1rem);line-height:1.6}
+#jr-film #home-professional-experience{font-size:.87rem;line-height:1.55;color:#9ba9b8!important}
+#jr-film .jr-film-shade{background:linear-gradient(90deg,#0b1017 0%,#0b1017ed 22%,#0b1017b0 35%,#0b101715 57%,transparent 72%),linear-gradient(0deg,#0b1017d9,transparent 17%)}
+#jr-film .jr-film-fallback{background:radial-gradient(ellipse at 75% 48%,#153a4a 0%,#101c28 27%,#0b1017 65%);overflow:hidden}
+#jr-film .jr-film-fallback span{position:absolute;width:35%;aspect-ratio:1;right:7%;top:50%;transform:translateY(-50%);border-radius:50%;border:1px solid #63afe87a;background:repeating-radial-gradient(circle at 45% 45%,#63afe800 0 15px,#63afe855 16px 18px,#10b98120 19px 24px);box-shadow:0 0 85px #0a66c240,inset 0 0 50px #10b98133}
+#jr-film .jr-film-bottom{bottom:23px}
+#jr-film .jr-film-motion-label{font-size:9px;color:#8b9bac;white-space:nowrap}
+#jr-film .jr-film-timeline{max-width:160px}
+#jr-film .jr-film-bottom button{min-height:36px}
+#jr-film .jr-film-copy-inner>div:first-child{animation:jr-motion-enter .65s .05s both cubic-bezier(.2,.8,.2,1)}
+#jr-film .jr-film-copy-inner>h1{animation:jr-motion-enter .9s .12s both cubic-bezier(.2,.8,.2,1)}
+#jr-film .jr-film-copy-inner>p{animation:jr-motion-enter .9s .24s both cubic-bezier(.2,.8,.2,1)}
+#jr-film .jr-film-copy-inner>div:last-child{animation:jr-motion-enter .9s .35s both cubic-bezier(.2,.8,.2,1)}
+@keyframes jr-motion-enter{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}
+@media(max-width:767px){
+.jr-reference-root #jr-cinematic-hero.jr-film-stage{min-height:0;border-radius:18px;display:block}
+#jr-film .jr-film-copy{width:100%;padding:clamp(245px,72vw,385px) 20px 85px;min-height:0}
+#jr-film .jr-film-shade{background:linear-gradient(0deg,#0b1017 0%,#0b1017 43%,#0b1017d9 58%,#0b101710 76%,transparent 90%)}
+#jr-film .jr-film-fallback span{width:66%;right:17%;top:17%;transform:none}
+.jr-reference-root #jr-cinematic-hero #home-professional-headline{font-size:clamp(2rem,8.2vw,3.2rem)!important;max-width:17ch}
+#jr-film #home-professional-identity{font-size:.63rem}
+#jr-film #home-professional-experience{font-size:.8rem}
+#jr-film .jr-film-motion-label{display:none}
+#jr-film .jr-film-bottom{bottom:18px}
+}
+@media(prefers-reduced-motion:reduce){#jr-film .jr-film-copy-inner>*{animation:none!important}}
