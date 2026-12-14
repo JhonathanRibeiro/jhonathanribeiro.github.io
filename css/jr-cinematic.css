@@ -144,3 +144,7 @@ body:has(#view-home.active) .jr-main-content>#view-home{display:block;min-height
  #jr-film #home-professional-intro{font-size:clamp(12px,1.12vw,16px)}
  #jr-film .jr-pipeline-copy .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* The cinematic stage contains only its title and film. No status/progress chrome. */
+#jr-film .jr-pipeline-stage{grid-template-rows:auto auto}
+#jr-film .jr-pipeline-stage-top{justify-content:flex-start}
