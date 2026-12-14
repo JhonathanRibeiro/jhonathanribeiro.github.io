@@ -51,3 +51,8 @@ body:has(#view-home.active) .jr-main-content>#view-home{display:block;min-height
 @media(max-width:320px){.jr-pipeline-home{height:auto;min-height:calc(100dvh - 90px)}.jr-pipeline-stage{height:185px}}
 
 .jr-pipeline-film{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+.jr-pipeline-home{height:var(--pipeline-height,calc(100dvh - 105px))}
+.jr-pipeline-home[data-renderer="webgl"] .jr-pipeline-film{visibility:hidden}
+@media(max-width:767px){.jr-pipeline-home{height:var(--pipeline-height,calc(100dvh - 88px))}.jr-pipeline-home[data-renderer="webgl"] .jr-pipeline-film{visibility:visible}.jr-pipeline-home[data-renderer="webgl"] canvas{display:none}.jr-pipeline-metrics>a{grid-column:1/-1}}
+@media(max-width:320px),(max-height:480px) and (orientation:landscape){.jr-pipeline-home{height:auto}}
