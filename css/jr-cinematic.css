@@ -112,3 +112,44 @@
 #jr-film .jr-film-bottom{bottom:18px}
 }
 @media(prefers-reduced-motion:reduce){#jr-film .jr-film-copy-inner>*{animation:none!important}}
+
+/* Optical instrument — self-playing SVG fallback, enhanced with WebGL/Anime.js. */
+#jr-film .jr-film-visual{position:absolute;right:0;top:0;bottom:0;width:59%;isolation:isolate;overflow:hidden;pointer-events:none}
+#jr-film .jr-film-fallback,#jr-film #jr-film-canvas{position:absolute;inset:0;width:100%;height:100%;background:none}
+#jr-film .jr-film-fallback{display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 52% 50%,#153444,transparent 65%)}
+#jr-film .jr-film-fallback span{display:none}
+.jr-optic-svg{width:100%;height:100%;max-height:760px;display:block}
+#jr-film #jr-film-canvas[hidden]{display:none!important}
+#jr-film[data-renderer="webgl"] .jr-film-fallback{visibility:hidden}
+.jr-film-visual-vignette{position:absolute;inset:0;background:linear-gradient(90deg,#0b1017,transparent 12%),linear-gradient(0deg,#0b1017,transparent 8%);pointer-events:none}
+.jr-optic-layer{animation:jr-optic-open 7.2s cubic-bezier(.65,0,.35,1) infinite;--travel:0px}
+.jr-optic-0{--travel:-103px}.jr-optic-1{--travel:-73px}.jr-optic-2{--travel:-35px}.jr-optic-3{--travel:0px}.jr-optic-4{--travel:35px}.jr-optic-5{--travel:65px}.jr-optic-6{--travel:98px}
+@keyframes jr-optic-open{0%,100%{transform:translateX(0)}40%,60%{transform:translateX(var(--travel))}}
+.jr-optic-iris{animation:jr-optic-spin 9.6s linear infinite;transform-origin:0 0}
+@keyframes jr-optic-spin{to{transform:rotate(360deg)}}
+.jr-optic-axis{animation:jr-optic-flow 1.4s linear infinite}
+@keyframes jr-optic-flow{to{stroke-dashoffset:-28}}
+#jr-film .jr-film-top{z-index:5}
+#jr-film #jr-film-pause{border:1px solid #567288;border-radius:7px;background:#111d29dd;color:#d8e5f0;padding:8px 12px;font:600 11px Inter,system-ui,sans-serif;letter-spacing:0;min-height:34px}
+#jr-film .jr-film-copy{width:min(51%,650px);padding-top:72px;padding-bottom:82px}
+#jr-film .jr-film-copy-inner>p{max-width:42ch}
+#jr-film .jr-film-bottom{pointer-events:none}
+#jr-film .jr-film-timeline span{animation:jr-optic-progress 7.2s linear infinite;width:100%;transform-origin:left}
+@keyframes jr-optic-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.jr-optic-live{display:inline-flex;align-items:center;gap:7px;color:#8ab2c6;white-space:nowrap;font-size:9px}
+.jr-optic-live>span{width:7px;height:7px;background:#34d399;border-radius:50%;box-shadow:0 0 12px #34d399;animation:jr-optic-pulse 1.8s ease-in-out infinite alternate}
+@keyframes jr-optic-pulse{to{opacity:.35;box-shadow:0 0 2px #34d399}}
+#jr-film[data-motion="paused"] :is(.jr-optic-layer,.jr-optic-iris,.jr-optic-axis,.jr-film-timeline span,.jr-optic-live>span){animation-play-state:paused}
+#jr-film[data-motion="paused"] .jr-optic-live>span{background:#94a3b8;box-shadow:none}
+@media(prefers-reduced-motion:reduce){#jr-film:not([data-motion="playing"]) :is(.jr-optic-layer,.jr-optic-iris,.jr-optic-axis,.jr-film-timeline span,.jr-optic-live>span){animation-play-state:paused}}
+@media(max-width:767px){
+#jr-film .jr-film-visual{position:absolute;top:26px;bottom:auto;left:0;right:0;width:100%;height:clamp(230px,70vw,350px)}
+#jr-film .jr-film-visual-vignette{background:linear-gradient(0deg,#0b1017,transparent 13%)}
+#jr-film .jr-film-copy{width:100%;padding:clamp(255px,76vw,380px) 20px 74px}
+#jr-film .jr-film-top{top:13px}
+#jr-film .jr-film-copy-inner>h1{font-size:clamp(1.85rem,7.4vw,2.8rem)!important;line-height:1.06}
+#jr-film .jr-film-bottom{gap:12px}
+#jr-film .jr-film-motion-label{display:none}
+#jr-film .jr-film-timeline{display:block;max-width:70px}
+#jr-film .jr-optic-live{font-size:8px}
+}
