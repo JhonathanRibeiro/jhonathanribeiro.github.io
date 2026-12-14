@@ -2,6 +2,9 @@
 
 Site estático com GitHub Pages. Não exige servidor dedicado.
 
+## Executar localmente
+Use a branch `master` atualizada. Abra a pasta do repositório como raiz do VS Code e inicie o Live Server, ou execute `python3 -m http.server 5500` dentro dela. Acesse `http://127.0.0.1:5500/#/inicio`. A entrada pública também resolve CSS, scripts e imagens quando o Live Server está na pasta pai e a URL contém o nome do repositório. Para testar o painel administrativo e as rotas auxiliares, prefira servir o repositório na raiz; autenticação Firebase e serviços externos ainda dependem de domínios autorizados.
+
 ## Administração
 Acesse `/#/admin` diretamente. Login Google, UID autorizado e TOTP. O UID foi transcrito da captura do proprietário: **confirme no Firebase Authentication > Users antes de publicar regras**. Não use o e-mail de login como contato público sem autorização.
 
