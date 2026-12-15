@@ -11,5 +11,21 @@
     "FIREBASE_WEB_API_KEY": "AIzaSyCWZJg1h_zOidH9djcUV1W551JKhcjfFtA",
     "GITHUB_APP_ID": "6136648"
   },
-  "keep_vars": true
+  "keep_vars": true,
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "QUOTE_VAULT",
+        "class_name": "QuoteVault"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "quote-vault-v1",
+      "new_sqlite_classes": [
+        "QuoteVault"
+      ]
+    }
+  ]
 }
