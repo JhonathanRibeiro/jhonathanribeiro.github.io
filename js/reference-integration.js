@@ -60,7 +60,7 @@ function jrArticleShare(a){
     const dialog=document.createElement("dialog");
     dialog.setAttribute("aria-label","Compartilhar publicação");
     dialog.style.cssText="width:min(920px,calc(100% - 24px));max-height:90vh;overflow:auto;margin:auto;padding:0;border:1px solid #687584;border-radius:20px;background:var(--bg-primary,#161b22);color:var(--text-primary,#eee);box-shadow:0 24px 100px #0009;";
-    const style=document.createElement("style");style.textContent=".jr-social-dialog::backdrop{background:#000a;backdrop-filter:blur(5px)}.jr-social-dialog button:disabled{opacity:.45;cursor:wait}.jr-social-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}.jr-social-dialog input:not([type=file]),.jr-social-dialog textarea{width:100%;border:1px solid #78828e66;border-radius:9px;padding:9px;background:var(--bg-secondary);color:inherit;font-size:13px}.jr-social-dialog label{display:block;font-size:12px;font-weight:600;margin-top:10px}.jr-social-dialog a,.jr-social-dialog .jr-social-action{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #78828e88;border-radius:9px;padding:10px 12px;font-size:12px;font-weight:600;color:inherit;text-decoration:none}.jr-social-dialog .jr-social-action:hover,.jr-social-dialog a:hover{border-color:#0a66c2}.jr-social-dialog .jr-social-primary{background:#0a66c2;color:white;border-color:#0a66c2}@media(max-width:680px){.jr-social-grid{grid-template-columns:1fr}}";
+    const style=document.createElement("style");style.textContent=".jr-social-dialog::backdrop{background:#000a;backdrop-filter:blur(5px)}.jr-social-dialog button:disabled{opacity:.45;cursor:wait}.jr-social-dialog [hidden]{display:none!important}.jr-social-dialog select{max-width:100%;border:1px solid #78828e66;border-radius:8px;padding:7px;background:var(--bg-secondary);color:inherit;font-size:12px}.jr-social-dialog input[type=file]{font-size:12px;max-width:100%}.jr-social-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}.jr-social-dialog input:not([type=file]),.jr-social-dialog textarea{width:100%;border:1px solid #78828e66;border-radius:9px;padding:9px;background:var(--bg-secondary);color:inherit;font-size:13px}.jr-social-dialog label{display:block;font-size:12px;font-weight:600;margin-top:10px}.jr-social-dialog a,.jr-social-dialog .jr-social-action{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #78828e88;border-radius:9px;padding:10px 12px;font-size:12px;font-weight:600;color:inherit;text-decoration:none}.jr-social-dialog .jr-social-action:hover,.jr-social-dialog a:hover{border-color:#0a66c2}.jr-social-dialog .jr-social-primary{background:#0a66c2;color:white;border-color:#0a66c2}@media(max-width:680px){.jr-social-grid{grid-template-columns:1fr}}";
     dialog.className="jr-social-dialog";dialog.append(style);
     const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt)n.textContent=txt;if(cls)n.className=cls;return n;};
     const wrap=el("div",null,"p-4 sm:p-6 space-y-4"),head=el("div",null,"flex justify-between items-start gap-4");
@@ -69,7 +69,11 @@ function jrArticleShare(a){
     const grid=el("div",null,"jr-social-grid"),left=el("div",null,"space-y-2"),right=el("div");
     const canvas=el("canvas");canvas.width=canvas.height=1080;canvas.style.cssText="display:block;width:100%;height:auto;border-radius:12px;background:#eef0f3";canvas.setAttribute("role","img");canvas.setAttribute("aria-label","Prévia da arte quadrada para publicação");
     left.append(canvas,el("p","1080 × 1080 px · PNG · identidade visual clara","text-xs opacity-70"));
-    const fileLabel=el("label","Usar uma arte aprovada (opcional)"),upload=el("input");upload.type="file";upload.accept="image/png,image/jpeg,image/webp";upload.className="block w-full text-xs mt-1";fileLabel.append(upload);
+    const imageLabel=el("label","Imagem lateral da arte"),sideUpload=el("input");sideUpload.type="file";sideUpload.accept="image/png,image/jpeg,image/webp,image/avif";sideUpload.className="block w-full mt-1";imageLabel.append(sideUpload);
+    const fitLabel=el("label","Enquadramento"),fit=el("select");fit.className="block w-full mt-1";for(const [value,label] of [["cover","Preencher (recortar)"],["contain","Mostrar imagem inteira"]]){const o=el("option",label);o.value=value;fit.append(o);}fitLabel.append(fit);
+    const sideReset=el("button","Restaurar imagem do artigo","text-xs text-blue-500 underline");sideReset.type="button";
+    left.append(imageLabel,fitLabel,sideReset);
+    const fileLabel=el("label","Substituir a arte inteira (opcional)"),upload=el("input");upload.type="file";upload.accept="image/png,image/jpeg,image/webp";upload.className="block w-full text-xs mt-1";fileLabel.append(upload);
     const reset=el("button","Voltar à arte automática","text-xs text-blue-500 underline");reset.type="button";left.append(fileLabel,reset);
     const link=JRSiteUrl("/#/artigo/"+a.slug);
     const field=(label,value,max)=>{const l=el("label",label),i=el("input");i.type="text";i.value=value||"";i.maxLength=max;l.append(i);right.append(l);return i;};
@@ -79,18 +83,19 @@ function jrArticleShare(a){
     const label=el("label","Legenda para publicação"),caption=el("textarea");caption.rows=5;caption.value=a.social_legenda||[a.titulo,a.subtitulo||a.resumo||"", "Leia o artigo completo: "+link].filter(Boolean).join("\n\n");label.append(caption);right.append(label);
     const actions=el("div",null,"flex flex-wrap gap-2 mt-3");
     const action=(text,primary=false)=>{const n=el("button",text,"jr-social-action"+(primary?" jr-social-primary":""));n.type="button";actions.append(n);return n;};
-    const download=action("Baixar arte PNG",true),copy=action("Copiar legenda"),native=action("Compartilhar no dispositivo");native.hidden=true;
     const social=el("div",null,"flex flex-wrap gap-2 mt-3");
-    for(const [name,url] of [["Abrir Instagram","https://www.instagram.com/"],["Abrir LinkedIn","https://www.linkedin.com/feed/"]]){const n=el("a",name);n.href=url;n.target="_blank";n.rel="noopener noreferrer";social.append(n);}
+    const socialButton=(label,color)=>{const n=el("button",label,"jr-social-action jr-social-primary");n.type="button";n.style.background=color;n.style.borderColor=color;social.append(n);return n;};
+    const instagram=socialButton("Compartilhar no Instagram","#a52d72"),linkedin=socialButton("Compartilhar no LinkedIn","#0a66c2");
+    const download=action("Baixar PNG"),copy=action("Copiar legenda"),native=action("Outros aplicativos");native.hidden=true;
     const status=el("p","","text-xs mt-3 opacity-80");status.setAttribute("role","status");
-    right.append(actions,social,el("p","No computador, baixe a arte, copie a legenda e publique na rede escolhida. No celular, o compartilhamento de arquivos depende dos aplicativos instalados. Nenhum post é publicado automaticamente.","text-xs opacity-70 mt-3"),status);
+    right.append(social,actions,el("p","No celular, escolha a rede no compartilhamento do dispositivo. No computador, o botão prepara a imagem e a legenda e abre a rede escolhida; anexe a imagem e cole a legenda para concluir. Nenhuma publicação automática.","text-xs opacity-70 mt-3"),status);
     grid.append(left,right);wrap.append(head,grid);dialog.append(wrap);document.body.append(dialog);
-    const ctx=canvas.getContext("2d");let cover=null,custom=null,blob=null,seq=0,uploadSeq=0;
+    const ctx=canvas.getContext("2d");let cover=null,sideImage=null,custom=null,blob=null,seq=0,uploadSeq=0,sideSeq=0;
     function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
-    function crop(img,x,y,w,h){const scale=Math.max(w/img.naturalWidth,h/img.naturalHeight),iw=img.naturalWidth*scale,ih=img.naturalHeight*scale;ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.drawImage(img,x+(w-iw)/2,y+(h-ih)/2,iw,ih);ctx.restore();}
+    function crop(img,x,y,w,h){const scale=(fit.value==="contain"?Math.min:Math.max)(w/img.naturalWidth,h/img.naturalHeight),iw=img.naturalWidth*scale,ih=img.naturalHeight*scale;ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.drawImage(img,x+(w-iw)/2,y+(h-ih)/2,iw,ih);ctx.restore();}
     function lines(text,width){const words=String(text||"").trim().split(/\s+/),out=[];let line="";for(const word of words){const next=line?line+" "+word:word;if(ctx.measureText(next).width>width&&line){out.push(line);line=word;}else line=next;}if(line)out.push(line);return out;}
     function write(text,x,y,width,maxHeight,initial,min,weight,color){let size=initial,ls=[];for(;size>=min;size-=2){ctx.font=weight+" "+size+"px Arial, sans-serif";ls=lines(text,width);if(ls.length*size*1.13<=maxHeight&&ls.every(l=>ctx.measureText(l).width<=width))break;}size=Math.max(size,min);ctx.font=weight+" "+size+"px Arial, sans-serif";const max=Math.max(1,Math.floor(maxHeight/(size*1.13)));ls=lines(text,width).slice(0,max);if(lines(text,width).length>max||ls.some(l=>ctx.measureText(l).width>width)){ls=ls.map((l,i)=>{if(ctx.measureText(l).width<=width&&i!==ls.length-1)return l;while(l.length&&ctx.measureText(l+"…").width>width)l=l.slice(0,-1);return l+"…";});}ctx.fillStyle=color;ctx.textBaseline="top";ls.forEach((l,i)=>ctx.fillText(l,x,y+i*size*1.13,width));return ls.length*size*1.13;}
-    function draw(){const id=++seq;blob=null;download.disabled=true;native.hidden=true;ctx.clearRect(0,0,1080,1080);
+    function draw(){const id=++seq;blob=null;download.disabled=instagram.disabled=linkedin.disabled=true;native.hidden=true;ctx.clearRect(0,0,1080,1080);
       const bg=ctx.createLinearGradient(0,0,1080,1080);bg.addColorStop(0,"#f5f6f7");bg.addColorStop(1,"#e5e9ee");ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1080);
       if(custom){const scale=Math.min(1080/custom.naturalWidth,1080/custom.naturalHeight);const w=custom.naturalWidth*scale,h=custom.naturalHeight*scale;ctx.drawImage(custom,(1080-w)/2,(1080-h)/2,w,h);}
       else{
@@ -99,19 +104,43 @@ function jrArticleShare(a){
         const titleH=write(title.value,58,248,485,350,69,36,"700","#171b1d");
         write(desc.value,58,248+titleH+38,455,Math.max(90,800-(248+titleH+38)),38,24,"400","#30363a");
         const x=565,y=225,w=515,h=630;
-        if(cover){crop(cover,x,y,w,h);ctx.fillStyle="#151d2319";ctx.fillRect(x,y,w,h);}
+        if(sideImage||cover){ctx.fillStyle="#e3e7eb";ctx.fillRect(x,y,w,h);crop(sideImage||cover,x,y,w,h);}
         else{const g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,"#36434e");g.addColorStop(1,"#151c22");ctx.fillStyle=g;rr(x,y,w-26,h,25);ctx.fill();ctx.save();ctx.clip();ctx.strokeStyle="#87929b50";ctx.lineWidth=1;for(let k=-600;k<700;k+=36){ctx.beginPath();ctx.moveTo(x+k,y);ctx.lineTo(x+k+600,y+h);ctx.stroke();}ctx.strokeStyle="#bac6ce";ctx.lineWidth=3;for(let i=0;i<3;i++){const cy=y+160+i*110;rr(x+85,cy,w-195,65,12);ctx.stroke();ctx.beginPath();ctx.moveTo(x+100,cy+32);ctx.lineTo(x+135,cy+32);ctx.stroke();}ctx.restore();}
         for(let r=0;r<43;r++){const d=r/42;for(let x0=-15;x0<1100;x0+=13){const y0=950+53*Math.sin(x0/136+d*2.8)+d*190-34*Math.sin(x0/280);if(y0<865)continue;ctx.fillStyle="rgba(88,102,116,"+(0.10+0.26*Math.sin(d*Math.PI))+")";ctx.beginPath();ctx.ellipse(x0,y0,1.8+d*1.5,1.3+d*.6,0,0,Math.PI*2);ctx.fill();}}
       }
-      try{canvas.toBlob(b=>{if(id!==seq)return;blob=b;download.disabled=!b;try{native.hidden=!b||!navigator.canShare?.({files:[new File([b],a.slug+".png",{type:"image/png"})]});}catch{native.hidden=true;}if(!b)status.textContent="Não foi possível exportar a imagem."; },"image/png");}catch{status.textContent="Não foi possível exportar a imagem. Use uma arte local.";}
+      try{canvas.toBlob(b=>{if(id!==seq)return;blob=b;download.disabled=instagram.disabled=linkedin.disabled=!b;try{native.hidden=!b||!navigator.canShare?.({files:[new File([b],a.slug+".png",{type:"image/png"})]});}catch{native.hidden=true;}if(!b)status.textContent="Não foi possível exportar a imagem."; },"image/png");}catch{status.textContent="Não foi possível exportar a imagem. Use uma arte local.";}
     }
     function image(src){return new Promise((resolve,reject)=>{const im=new Image();if(!src.startsWith("blob:"))im.crossOrigin="anonymous";im.onload=()=>resolve(im);im.onerror=reject;im.src=src;});}
     const src=articleUrl(a.capa,true);if(src)image(src).then(im=>{cover=im;if(dialog.open&&!custom)draw();}).catch(()=>{});
     const approved=articleUrl(a.social_capa,true);if(approved)image(approved).then(im=>{if(dialog.open&&uploadSeq===0){custom=im;draw();}}).catch(()=>{});
     for(const i of [category,title,desc])i.addEventListener("input",()=>{custom=null;uploadSeq++;upload.value="";draw();});
     upload.onchange=async()=>{const f=upload.files[0];if(!f)return;const gen=++uploadSeq;if(f.size>20*1024*1024){status.textContent="Selecione uma imagem de até 20 MB.";return;}const url=URL.createObjectURL(f);try{const im=await image(url);if(gen===uploadSeq&&dialog.open){custom=im;draw();status.textContent="Arte local aplicada.";}}catch{status.textContent="Não foi possível abrir essa imagem.";}finally{URL.revokeObjectURL(url);}};
-    reset.onclick=()=>{uploadSeq++;custom=null;upload.value="";draw();status.textContent="Arte automática restaurada.";};
-    download.onclick=()=>{if(!blob)return;const url=URL.createObjectURL(blob),aTag=el("a");aTag.href=url;aTag.download=a.slug+"-social.png";document.body.append(aTag);aTag.click();aTag.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+    sideUpload.onchange=async()=>{const f=sideUpload.files[0];if(!f)return;const gen=++sideSeq;if(f.size>20*1024*1024){status.textContent="Selecione uma imagem de até 20 MB.";return;}const url=URL.createObjectURL(f);try{const im=await image(url);if(gen===sideSeq&&dialog.open){sideImage=im;custom=null;uploadSeq++;upload.value="";draw();status.textContent="Imagem lateral atualizada. Os textos e o layout foram preservados.";}}catch{status.textContent="Não foi possível abrir a imagem lateral.";}finally{URL.revokeObjectURL(url);}};
+    fit.onchange=()=>{custom=null;uploadSeq++;upload.value="";draw();};
+    sideReset.onclick=()=>{sideSeq++;sideImage=null;sideUpload.value="";custom=null;uploadSeq++;upload.value="";draw();status.textContent="Imagem do artigo restaurada.";};
+    reset.onclick=()=>{uploadSeq++;sideSeq++;custom=null;sideImage=null;upload.value="";sideUpload.value="";fit.value="cover";draw();status.textContent="Arte automática restaurada.";};
+    function saveArt(){if(!blob)return;const url=URL.createObjectURL(blob),aTag=el("a");aTag.href=url;aTag.download=a.slug+"-social.png";document.body.append(aTag);aTag.click();aTag.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+    download.onclick=saveArt;
+    function publishTo(network){
+      if(!blob)return;
+      const file=new File([blob],a.slug+"-social.png",{type:"image/png"});
+      const payload={files:[file],text:caption.value};
+      let canShare=false;try{canShare=typeof navigator.share==="function"&&navigator.canShare?.(payload);}catch{}
+      if(canShare&&(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Macintosh/i.test(navigator.userAgent))){
+        status.textContent="Escolha "+network+" no menu de compartilhamento e selecione publicação no feed.";
+        navigator.share(payload).catch(e=>{if(e.name!=="AbortError")status.textContent="Não foi possível compartilhar. Use Baixar PNG e Copiar legenda.";});return;
+      }
+      const text=caption.value;
+      let copied;try{copied=navigator.clipboard?.writeText(text);}catch{}
+      saveArt();
+      const url=network==="LinkedIn"?"https://www.linkedin.com/feed/?shareActive=true":"https://www.instagram.com/";
+      window.open(url,"_blank","noopener,noreferrer");
+      const step=network==="LinkedIn"?"Anexe a imagem baixada na janela de publicação (ou clique em Iniciar publicação).":"Clique em Criar → Publicação e selecione a imagem baixada.";
+      status.textContent=step+" Cole a legenda e confirme.";
+      if(copied)copied.then(()=>{status.textContent="Legenda copiada. "+step+" Cole a legenda e confirme.";}).catch(()=>{status.textContent=step+" Use Copiar legenda para concluir.";});
+      else status.textContent=step+" Use Copiar legenda para concluir.";
+    }
+    instagram.onclick=()=>publishTo("Instagram");linkedin.onclick=()=>publishTo("LinkedIn");
     copy.onclick=async()=>{try{await navigator.clipboard.writeText(caption.value);status.textContent="Legenda copiada.";}catch{caption.focus();caption.select();status.textContent="Selecione e copie a legenda manualmente."; }};
     native.onclick=async()=>{if(!blob)return;try{await navigator.share({files:[new File([blob],a.slug+"-social.png",{type:"image/png"})],title:a.titulo,text:caption.value});}catch(e){if(e.name!=="AbortError")status.textContent="Compartilhamento indisponível. Baixe a arte e copie a legenda."; }};
     dialog.addEventListener("close",()=>{dialog.remove();button.focus();},{once:true});dialog.showModal();draw();
