@@ -114,41 +114,6 @@ function renderGH(){
 }
 ['g-q','g-cat','g-tipo'].forEach(function(id){var el=document.getElementById(id);if(el){el.addEventListener('input',renderGH);el.addEventListener('change',renderGH);}});
 renderGH();
-/* ===== Simulador de custos de licenciamento ===== */
+/* Legacy financial calculator retired; public impact is presented as estimates. */
 function brl(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});}
-function num(id){var v=parseFloat(document.getElementById(id).value);return isNaN(v)?0:v;}
-var SIMPRESETS={
- "jira-prem":{users:600,mode:"anual",price:129.17,label:"Jira Cloud Premium — US$ 77.500/ano para 600 usuários (US$ 129,17 por licença/ano)"},
- "jira-std":{users:600,mode:"anual",price:76.67,label:"Jira Cloud Standard — US$ 46.000/ano para 600 usuários (US$ 76,67 por licença/ano)"},
- "thoughtfarmer":{users:1000,mode:"mensal",price:5,label:"ThoughtFarmer — US$ 5 por usuário/mês, faixa de 1.000–1.999 usuários"},
- "talentlms":{users:1000,mode:"anual",price:9.35,label:"TalentLMS Pro — US$ 9.348/ano para até 1.000 usuários (US$ 9,35 por licença/ano)"},
- "chatgpt1000":{users:1000,mode:"mensal",price:20,label:"ChatGPT Business — US$ 20 por usuário/mês (anual), 1.000 usuários"},
- "chatgpt600":{users:600,mode:"mensal",price:20,label:"ChatGPT Business — US$ 20 por usuário/mês (anual), 600 usuários"}
-};
-function simCalc(){
-  var users=num('sim-users'),mode=document.getElementById('sim-mode').value,price=num('sim-price'),fx=num('sim-fx'),years=Math.max(1,Math.round(num('sim-years'))),reaj=num('sim-reaj')/100,desc=num('sim-desc')/100,impl=num('sim-impl'),infra=num('sim-infra'),manut=num('sim-manut');
-  var perYearUSD=mode==="mensal"?price*12:price;
-  var anual=users*perYearUSD*fx*(1-desc);
-  var acum=0;for(var y=0;y<years;y++){acum+=anual*Math.pow(1+reaj,y);}acum+=impl;
-  var interno=(infra+manut)*years;
-  var dif=acum-interno;
-  document.getElementById('out-anual').textContent=brl(anual);
-  document.getElementById('out-acum').textContent=brl(acum);
-  document.getElementById('out-interno').textContent=brl(interno);
-  document.getElementById('out-dif').textContent=brl(dif);
-  var preset=document.getElementById('sim-preset').value;
-  var prem=[
-    "Cenário: "+(SIMPRESETS[preset]?SIMPRESETS[preset].label:"personalizado, com valores informados manualmente")+".",
-    users+" usuários × "+(mode==="mensal"?("US$ "+price.toFixed(2)+" por usuário/mês × 12 meses"):("US$ "+price.toFixed(2)+" por licença/ano"))+" × câmbio de R$ "+fx.toFixed(2)+".",
-    "Desconto contratual aplicado: "+(desc*100).toFixed(1)+"% sobre o licenciamento.",
-    "Reajuste anual do licenciamento: "+(reaj*100).toFixed(1)+"% ao ano, por "+years+" ano(s).",
-    "Custos de implantação (únicos, contratação externa): "+brl(impl)+".",
-    "Solução interna: infraestrutura própria de "+brl(infra)+"/ano + manutenção e operação de "+brl(manut)+"/ano, sem reajuste aplicado, totalizando "+brl(interno)+" no período.",
-    "A diferença econômica potencial compara os dois cenários nas premissas acima; não representa contratos cancelados nem economia auditada, e não há equivalência funcional integral presumida entre produtos."
-  ];
-  document.getElementById('sim-premissas').innerHTML=prem.map(function(p){return '<li>'+esc(p)+'</li>';}).join('');
-}
-document.getElementById('sim-preset').addEventListener('change',function(){var p=SIMPRESETS[this.value];if(p){document.getElementById('sim-users').value=p.users;document.getElementById('sim-mode').value=p.mode;document.getElementById('sim-price').value=p.price;}simCalc();});
-['sim-users','sim-mode','sim-price','sim-fx','sim-years','sim-reaj','sim-desc','sim-impl','sim-infra','sim-manut'].forEach(function(id){var el=document.getElementById(id);el.addEventListener('input',simCalc);el.addEventListener('change',simCalc);});
-simCalc();
-
+function simCalc(){}
