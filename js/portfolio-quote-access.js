@@ -213,7 +213,7 @@ function bindQuoteAccess() {
 
   /* ---------- Estado ---------- */
   let invites = [], indicators = null, configured = false, pricingVersion = null;
-  let requests = [], requestsLoaded = false;
+  let requests = [], requestsLoaded = false, requestsError = "";
   let pricing = null, pricingHistory = [];
   const sessionLinks = new Map(); /* id -> link gerado nesta sessão (link não fica no servidor) */
 
@@ -240,7 +240,7 @@ function bindQuoteAccess() {
       return fallback;
     };
     const cards = [
-      ["Solicitações", pick(["requests", "solicitacoes", "totalRequests", "contactRequests"], computed.requests)],
+      ["Solicitações", computed.requests],
       ["Convites ativos", pick(["active", "ativos", "activeInvites"], computed.active)],
       ["Convites expirados", pick(["expired", "expirados", "expiredInvites"], computed.expired)],
       ["Convites revogados", pick(["revoked", "revogados", "revokedInvites"], computed.revoked)],
@@ -253,9 +253,7 @@ function bindQuoteAccess() {
       card.append(el("strong", value == null ? "—" : String(value)), el("span", label));
       host.append(card);
     }
-    $("qa-indicators-note").textContent = indicators
-      ? "Indicadores retornados pela API do Worker."
-      : "API sem bloco de indicadores: valores calculados das listas reais carregadas.";
+    $("qa-indicators-note").textContent = (requestsError ? requestsError + " " : "") + (requestsLoaded ? "Solicitações: últimos " + requests.length + " registros do Firestore. " : "Solicitações: consulta ainda não concluída. ") + (indicators ? "Convites e orçamentos: indicadores da API do Worker." : "Convites e orçamentos: valores das listas carregadas.");
     $("qa-configured").textContent = (configured ? "Precificação privada configurada" : "⚠ Precificação ainda não configurada")
       + (pricingVersion != null ? " · versão " + pricingVersion : "");
     const recent = $("qa-overview-recent"); recent.replaceChildren();
@@ -275,8 +273,8 @@ function bindQuoteAccess() {
   async function loadRequests() {
     const host = $("qa-requests");
     if (typeof ADMIN === "undefined" || !ADMIN.fb || !ADMIN.user || ADMIN.demo) {
-      host.replaceChildren(el("p", "Solicitações indisponíveis sem sessão Firebase ativa.", "qa-meta"));
-      return;
+      requestsLoaded = false; requestsError = "Solicitações indisponíveis sem sessão Firebase ativa.";
+      renderRequests(); return;
     }
     try {
       const f = ADMIN.fb.fns;
@@ -285,22 +283,25 @@ function bindQuoteAccess() {
         f.orderBy("createdAt", "desc"), f.limit(100)));
       if (!root.isConnected) return;
       requests = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      requestsLoaded = true;
+      requestsLoaded = true; requestsError = "";
     } catch (e) {
-      host.replaceChildren(el("p", "Não foi possível consultar as solicitações: " + ((e && e.message) || e), "qa-meta"));
-      return;
+      if (!root.isConnected) return;
+      requestsLoaded = false; requestsError = "Não foi possível consultar as solicitações: " + ((e && e.message) || e);
+      renderRequests(); return;
     }
     renderRequests();
   }
   function renderRequests() {
     const host = $("qa-requests"); host.replaceChildren();
+    if (requestsError) { host.append(el("p", requestsError, "qa-meta")); return; }
+    if (!requestsLoaded) { host.append(el("p", "Consultando solicitações…", "qa-meta")); return; }
     if (!requests.length) { host.append(el("p", "Nenhuma solicitação registrada.", "qa-meta")); return; }
     for (const d of requests) {
       const name = d.name || d.nome || "", email = d.email || d.mail || d.replyTo || "",
         company = d.company || d.empresa || "", message = d.message || d.mensagem || "";
       const card = el("div", undefined, "qa-card");
       card.append(el("h3", (name || "Sem nome") + (company ? " · " + company : "")));
-      card.append(el("p", [d.kind === "quote" ? "Orçamento" : "Contato", email, fmtDateTime(d.createdAt),
+      card.append(el("p", [(d.kind === "quote" || d.requestType === "quote-request" || /^SOLICITAÇÃO DE ORÇAMENTO\b/i.test(message)) ? "Solicitação de orçamento" : "Contato", email, fmtDateTime(d.createdAt),
         d.reference ? "Ref. " + d.reference : "", d.mailStatus ? "E-mail: " + d.mailStatus : ""]
         .filter(Boolean).join(" · "), "qa-meta"));
       if (message) card.append(el("p", message, "qa-meta"));
