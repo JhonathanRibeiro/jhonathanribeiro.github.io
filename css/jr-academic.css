@@ -171,3 +171,5 @@
 #view-formacao.acad-paused .acad-visual .ac-podium,#view-formacao.acad-paused .acad-visual .ac-cup{animation:none!important;transform:none;opacity:1}
 #view-formacao.acad-paused .acad-visual .ac-bronze-lit,#view-formacao.acad-paused .acad-visual .ac-spotlight{animation:none!important;opacity:1}
 #view-formacao.acad-paused .acad-visual .ac-celebration-particles{opacity:0!important}
+
+#view-formacao.acad-paused .jr-acad-page *,#view-formacao.acad-paused .jr-acad-page *:before,#view-formacao.acad-paused .jr-acad-page *:after,#view-formacao.acad-paused .jr-acad-page .acad-mini-scene *{animation-play-state:paused!important}
