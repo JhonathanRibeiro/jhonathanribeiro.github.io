@@ -143,3 +143,31 @@
 @media(max-width:700px){#view-formacao .acad-achievements.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}#view-formacao .acad-education.grid2{grid-template-columns:1fr}#view-formacao .acad-intro{padding:8px 0}#view-formacao .acad-visual{min-height:225px}#view-formacao .acad-achievements>.card:last-child:nth-child(odd){grid-column:1/-1}}
 @media(max-width:390px){#view-formacao .acad-achievements.grid3{grid-template-columns:1fr}#view-formacao .acad-achievements>.card:last-child:nth-child(odd){grid-column:auto}}
 @media(prefers-reduced-motion:reduce){#view-formacao *,#view-formacao *:before,#view-formacao *:after{animation:none!important;transition:none!important}#view-formacao .ac-celebration-particles{opacity:.25}}
+
+/* Celebration is intentionally autoplaying on this route, including when the
+   OS requests reduced motion. A local pause control is available. */
+#view-formacao .acad-visual .ac-podium{animation:ac-rise-v5 7s cubic-bezier(.22,.72,.28,1) infinite!important;animation-play-state:running!important}
+#view-formacao .acad-visual .ac-podium-2{animation-delay:0s!important}
+#view-formacao .acad-visual .ac-podium-1{animation-delay:.3s!important}
+#view-formacao .acad-visual .ac-podium-3{animation-delay:.6s!important}
+#view-formacao .acad-visual .ac-cup{animation:ac-cup-v5 7s ease-in-out infinite!important;animation-play-state:running!important}
+#view-formacao .acad-visual .ac-bronze-lit,#view-formacao .acad-visual .ac-spotlight{animation:ac-spot-v5 7s ease-in-out infinite!important;animation-play-state:running!important}
+#view-formacao .acad-visual .ac-floor-glow{animation:ac-glow 1.8s ease-in-out infinite!important}
+#view-formacao .acad-visual .ac-wave{animation:ac-wave 3s ease-in-out infinite alternate!important}
+#view-formacao .acad-visual .ac-celebration-particles{opacity:1!important;animation:none!important}
+#view-formacao .acad-visual .ac-confetti{animation:ac-fall var(--fall,4s) linear var(--delay,0s) infinite!important;animation-play-state:running!important}
+#view-formacao .acad-mini-scene .acad-mini-orbit{animation:acad-orbit 3.2s linear infinite!important;animation-play-state:running!important}
+#view-formacao .acad-mini-scene .acad-mini-symbol{animation:acad-symbol 2.4s ease-in-out infinite!important;animation-play-state:running!important}
+#view-formacao [data-acad-kind="research"] .acad-mini-scan,#view-formacao [data-acad-kind="post"] .acad-mini-scan{animation:acad-scan 2.1s ease-in-out infinite!important}
+#view-formacao .acad-education.grid2:after{animation:acad-timeline 2.8s ease-in-out infinite alternate!important;animation-play-state:running!important}
+#view-formacao .acad-education>.card,#view-formacao .acad-achievements>.card{animation:ac-card-pulse 3s ease-in-out var(--acad-delay,0s) infinite!important}
+#view-formacao .acad-achievements>.card:first-child{animation:acad-award-pulse 2s ease-in-out infinite!important}
+@keyframes ac-rise-v5{0%{transform:scaleY(.32)}16%{transform:scaleY(1.04)}24%{transform:scaleY(1)}48%{transform:scaleY(.96)}64%,83%{transform:scaleY(1)}100%{transform:scaleY(.32)}}
+@keyframes ac-cup-v5{0%,15%{opacity:0;transform:translateY(-42px) scale(.62)}28%{opacity:1;transform:translateY(-9px) scale(1.04)}43%{opacity:1;transform:translateY(0) scale(1)}60%{opacity:1;transform:translateY(-8px) scale(1)}79%{opacity:1;transform:translateY(0) scale(1)}92%,100%{opacity:0;transform:translateY(-32px) scale(.82)}}
+@keyframes ac-spot-v5{0%,14%,100%{opacity:.12}30%,75%{opacity:1}48%,88%{opacity:.58}}
+#view-formacao .acad-motion-toggle{align-self:flex-start;margin-top:12px;background:transparent;border:1px solid #64748b55;border-radius:8px;padding:5px 9px;font-size:.69rem;color:var(--text-secondary);cursor:pointer}
+#view-formacao .acad-motion-toggle:hover{border-color:var(--jr-accent);color:var(--jr-accent)}
+#view-formacao.acad-paused *,#view-formacao.acad-paused *:before,#view-formacao.acad-paused *:after{animation-play-state:paused!important}
+#view-formacao.acad-paused .acad-visual .ac-podium,#view-formacao.acad-paused .acad-visual .ac-cup{animation:none!important;transform:none;opacity:1}
+#view-formacao.acad-paused .acad-visual .ac-bronze-lit,#view-formacao.acad-paused .acad-visual .ac-spotlight{animation:none!important;opacity:1}
+#view-formacao.acad-paused .acad-visual .ac-celebration-particles{opacity:0!important}
