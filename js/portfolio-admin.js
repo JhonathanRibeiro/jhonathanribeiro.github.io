@@ -60,7 +60,7 @@ var ADMIN = {
 var ADMIN_TABS = [
   ["dashboard", "Dashboard"], ["artigos", "Artigos"], ["projetos", "Projetos"],
   ["github", "GitHub"], ["perfil", "Perfil"], ["experiencia", "Experiência"],
-  ["formacao", "Formação"], ["contatos", "Contatos"], ["solicitacoes","Solicitações"], ["midia", "Mídia"],
+  ["formacao", "Formação"], ["contatos", "Contatos"], ["solicitacoes","Solicitações"], ["quote-access","Convites de orçamento"], ["midia", "Mídia"],
   ["indicadores", "Indicadores"], ["comparacoes", "Comparações"],
   ["importar", "Importar / Exportar"], ["versoes", "Versões & Backup"],
   ["config", "Configurações"], ["paginas","Editar site"], ["analytics","Acessos"]
