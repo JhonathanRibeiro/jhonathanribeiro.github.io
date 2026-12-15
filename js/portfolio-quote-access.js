@@ -277,12 +277,9 @@ function bindQuoteAccess() {
       renderRequests(); return;
     }
     try {
-      const f = ADMIN.fb.fns;
-      const snap = await f.getDocs(f.query(
-        f.collection(ADMIN.fb.db, "contactRequests"),
-        f.orderBy("createdAt", "desc"), f.limit(100)));
+      const rows = await fetchAdminContactRequests();
       if (!root.isConnected) return;
-      requests = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      requests = rows;
       requestsLoaded = true; requestsError = "";
     } catch (e) {
       if (!root.isConnected) return;
