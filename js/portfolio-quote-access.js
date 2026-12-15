@@ -196,7 +196,7 @@ function bindQuoteAccess() {
     blockedEl.hidden = ok;
     if (!ok) showBlocked();
     root.querySelectorAll("#qa-form input, #qa-form button, #qa-pricing-form input, #qa-pricing-products input, #qa-pricing-json, #qa-pricing-file, #qa-import, #qa-pricing-save, #qa-pricing-validate, #qa-purge, #qa-refresh")
-      .forEach(n => { n.disabled = !ok; });
+      .forEach(n => { n.disabled = !ok || n.dataset.qaUnavailable === "true"; });
     root.querySelectorAll("#qa-list button, #qa-list select, #qa-list textarea, #qa-requests button, #qa-submissions button, #qa-submissions select")
       .forEach(n => { n.disabled = !ok; });
   }
@@ -327,30 +327,36 @@ function bindQuoteAccess() {
   }
 
   /* ---------- Convites ---------- */
-  function showIssuedLink(data, email) {
+  function validInviteLink(value) {
+    return typeof value === "string" && /^https:\/\/jhonathanribeiro\.github\.io\/simulador\/privado\.html#[a-f0-9]{64}$/.test(value);
+  }
+  async function copyInviteLink(value, input) {
+    if (!validInviteLink(value)) { setStatus("Link indisponível. Reemita o convite para gerar um novo.", true); return; }
+    try { await navigator.clipboard.writeText(value); setStatus("Link copiado."); }
+    catch { if (input) { input.focus(); input.select(); } setStatus("Não foi possível copiar automaticamente. Copie o link exibido manualmente.", true); }
+  }
+  function showIssuedLink(data, email, requestedMail) {
     const host = $("qa-link"); host.replaceChildren();
-    const sent = data.emailSent ?? data.mailSent ?? data.sent;
+    const link = data.link;
+    const sent = data.emailSent === true || data.mailStatus === "sent";
     host.append(el("p", "Convite criado para " + email + ". "
-      + (sent === true ? "E-mail enviado ao cliente. " : sent === false ? "⚠ O e-mail não foi enviado — copie e envie manualmente. " : "")
-      + "O link só é exibido agora; guarde-o se precisar reenviar manualmente."));
-    if (data.link) {
-      const box = el("div", undefined, "qa-linkbox");
-      const input = el("input"); input.readOnly = true; input.value = data.link;
-      input.setAttribute("aria-label", "Link do convite");
-      const copy = btn("Copiar link", "btn sm", async () => {
-        try { await navigator.clipboard.writeText(data.link); setStatus("Link copiado."); }
-        catch { input.select(); setStatus("Selecione e copie o link manualmente.", true); }
-      });
-      box.append(input, copy);
-      host.append(box);
-      if (data.id) sessionLinks.set(data.id, data.link);
-    }
+      + (sent ? "Envio de e-mail confirmado pelo serviço. " : requestedMail ? "⚠ O e-mail não foi enviado — copie e envie manualmente. A verificação por código também depende do serviço de e-mail. " : "Envio manual selecionado. ")
+      + "O link só é exibido nesta sessão."));
+    if (!validInviteLink(link)) { host.append(el("p", "O servidor não retornou um link válido. Reemita o convite.", "qa-meta")); return; }
+    const box = el("div", undefined, "qa-linkbox");
+    const input = el("input"); input.readOnly = true; input.value = link;
+    input.setAttribute("aria-label", "Link do convite");
+    const copy = btn("Copiar link", "btn sm", async () => copyInviteLink(link, input));
+    box.append(input, copy); host.append(box);
+    if (data.id) sessionLinks.set(data.id, link);
   }
   async function issueInvite(payload) {
     const data = await api("issue", payload);
-    showIssuedLink(data, payload.email);
-    setStatus("Convite gerado para " + payload.email + " (convites anteriores do mesmo e-mail foram revogados).");
-    await loadInvites();
+    for (const x of invites) if (String(x.email||"").toLowerCase() === payload.email.toLowerCase()) sessionLinks.delete(x.id);
+    showIssuedLink(data, payload.email, payload.sendEmail);
+    await loadInvites(true);
+    const failed = payload.sendEmail && data.emailSent !== true && data.mailStatus !== "sent";
+    setStatus(failed ? "Convite gerado, mas o envio do e-mail falhou. Copie o link; o serviço de e-mail precisa ser corrigido." : "Convite gerado para " + payload.email + ".", failed);
     return data;
   }
   function statusEditor(x) {
@@ -386,6 +392,7 @@ function bindQuoteAccess() {
         el("span", QA_STATUSES[commercialStatus(x)], "qa-badge"));
       card.append(title);
       card.append(el("p", x.email || "—", "qa-meta"));
+      for (const [kind,label] of [["invite","E-mail do convite"],["code","Código de acesso"]]) { const state=x.mailStatus?.[kind]?.status; if(state)card.append(el("p",label+": "+(state==="sent"?"Envio confirmado":state==="failed"?"Falha no envio":state==="skipped"?"Não enviado":state), "qa-meta")); }
       card.append(el("p",
         "Criado em " + fmtDateTime(x.created) + " · Expira em " + fmtDateTime(x.expires)
         + " · Acessos: " + (x.accesses || 0)
@@ -404,12 +411,14 @@ function bindQuoteAccess() {
       card.append(statusEditor(x));
       const row = el("div", undefined, "qa-row");
       const knownLink = sessionLinks.get(x.id);
+      const canCopy = !x.revoked && toMs(x.expires) > Date.now() && validInviteLink(knownLink);
       const copy = btn("Copiar link", "btn sm", async () => {
-        try { await navigator.clipboard.writeText(knownLink); setStatus("Link copiado."); }
-        catch { setStatus("Não foi possível copiar automaticamente.", true); }
+        if (!canCopy) { setStatus("Link indisponível. Reemita o convite.", true); return; }
+        await copyInviteLink(knownLink, $("qa-link").querySelector("input"));
       });
-      copy.disabled = !knownLink;
-      copy.title = knownLink ? "" : "O link só fica disponível logo após gerar/reemitir (não é guardado no servidor). Reemita para obter um novo.";
+      copy.dataset.qaUnavailable = String(!canCopy);
+      copy.disabled = !canCopy;
+      copy.title = canCopy ? "" : "Link indisponível nesta sessão, expirado ou revogado. Reemita para gerar um novo.";
       row.append(copy);
       row.append(btn("Reemitir (novo link)", "btn sm", async () => {
         if (!confirm("Reemitir convite para " + x.email + "? O link atual deixa de funcionar.")) return;
@@ -423,6 +432,7 @@ function bindQuoteAccess() {
         row.append(btn("Revogar", "btn sm danger", async () => {
           if (!confirm("Revogar o convite de " + x.email + "? O cliente perde o acesso imediatamente.")) return;
           await api("revoke", { id: x.id });
+          sessionLinks.delete(x.id); $("qa-link").replaceChildren();
           setStatus("Convite revogado.");
           await loadInvites();
         }));
