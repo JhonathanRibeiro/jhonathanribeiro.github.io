@@ -67,7 +67,7 @@ function init(){
  halo=mesh(new T.TorusGeometry(1.03,.025,10,72),warm,scene,1.83,-1.50,0);halo.rotation.x=Math.PI/2;
  const colors=[0xffba70,0xfbe1b7,0x58d8d2,0x8fbce9,0xc5e7e6];
  for(let i=0;i<100;i++){const g=new T.PlaneGeometry(.045+(i%3)*.025,.09+(i%4)*.02);const m=new T.MeshBasicMaterial({color:colors[i%colors.length],side:T.DoubleSide,transparent:true,opacity:.95});const p=mesh(g,m,scene);confetti.push({p,x:Math.sin(i*2.399)*3.1,z:Math.cos(i*2.399)*1.3,phase:(i*.618033)%1,speed:.42+(i%7)*.07});}
- resize();animateScene(5);renderer.render(scene,camera);host.dataset.renderer="webgl";
+ resize();animateScene(elapsed);renderer.render(scene,camera);host.dataset.renderer="webgl";
  }catch(e){failed=true;host.dataset.renderer="svg";renderer?.dispose();renderer=null;}
 }
 function resize(){if(!renderer||!camera)return;const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);const a=w/h,v=Math.max(2.30,3.75/a);camera.left=-v*a;camera.right=v*a;camera.top=v;camera.bottom=-v;camera.updateProjectionMatrix();}
