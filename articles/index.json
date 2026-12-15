@@ -1,8 +1,73 @@
 {
   "format": "jr-articles-v1",
   "active": true,
-  "revision": "2026-12-15-edicao-extra",
+  "revision": "2026-12-15-trajetoria-em-destaque",
   "items": [
+    {
+      "id": "soyvision-terceiro-lugar-residencia-ia",
+      "slug": "soyvision-terceiro-lugar-residencia-ia",
+      "file": "soyvision-terceiro-lugar-residencia-ia.html",
+      "titulo": "SoyVision: 3º lugar na Residência em Inteligência Artificial",
+      "subtitulo": "O projeto que desenvolvi na Cooperativa Tradição ficou entre os cinco destaques da turma, que reuniu 40 residentes.",
+      "resumo": "O projeto que desenvolvi na Cooperativa Tradição ficou entre os cinco destaques da turma, que reuniu 40 residentes.",
+      "categoria": "Trajetória profissional",
+      "tags": [
+        "Destaques da trajetória",
+        "SoyVision",
+        "Premiação"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/soyvision-terceiro-lugar-residencia-ia-capa.svg",
+      "capa_alt": "Ilustração editorial de uma medalha com a inscrição 3º lugar, em dourado sobre fundo escuro.",
+      "seo_titulo": "SoyVision: 3º lugar na Residência em Inteligência Artificial",
+      "seo_descricao": "O projeto que desenvolvi na Cooperativa Tradição ficou entre os cinco destaques da turma, que reuniu 40 residentes.",
+      "publicado_em": "2026-12-15",
+      "atualizado_em": "2026-12-15"
+    },
+    {
+      "id": "show-rural-2026-ia-na-pratica",
+      "slug": "show-rural-2026-ia-na-pratica",
+      "file": "show-rural-2026-ia-na-pratica.html",
+      "titulo": "No Show Rural 2026, apresentei SoyVision e CooperSoft",
+      "subtitulo": "A convite do Senai Paraná, representei a Cooperativa Tradição em uma conversa sobre aplicações reais de IA e software no agronegócio.",
+      "resumo": "A convite do Senai Paraná, representei a Cooperativa Tradição em uma conversa sobre aplicações reais de IA e software no agronegócio.",
+      "categoria": "Trajetória profissional",
+      "tags": [
+        "Destaques da trajetória",
+        "Show Rural",
+        "SoyVision",
+        "CooperSoft"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/show-rural-2026-ia-na-pratica-capa.svg",
+      "capa_alt": "Ilustração editorial de um palco, com feixes de luz e uma plateia estilizada.",
+      "seo_titulo": "No Show Rural 2026, apresentei SoyVision e CooperSoft",
+      "seo_descricao": "A convite do Senai Paraná, representei a Cooperativa Tradição em uma conversa sobre aplicações reais de IA e software no agronegócio.",
+      "publicado_em": "2026-12-15",
+      "atualizado_em": "2026-12-15"
+    },
+    {
+      "id": "residencia-ia-hub-senai-londrina",
+      "slug": "residencia-ia-hub-senai-londrina",
+      "file": "residencia-ia-hub-senai-londrina.html",
+      "titulo": "Minha trajetória na Residência em IA do Hub Senai Paraná",
+      "subtitulo": "Da seleção de 2024 à mostra de projetos em Londrina, uma formação dedicada a aplicar inteligência artificial em desafios reais do cooperativismo.",
+      "resumo": "Da seleção de 2024 à mostra de projetos em Londrina, uma formação dedicada a aplicar inteligência artificial em desafios reais do cooperativismo.",
+      "categoria": "Trajetória profissional",
+      "tags": [
+        "Destaques da trajetória",
+        "Residência em IA",
+        "Londrina",
+        "Formação"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/residencia-ia-hub-senai-londrina-capa.svg",
+      "capa_alt": "Visual editorial com órbitas e marcos interligados, representando a formação em inteligência artificial.",
+      "seo_titulo": "Minha trajetória na Residência em IA do Hub Senai Paraná",
+      "seo_descricao": "Da seleção de 2024 à mostra de projetos em Londrina, uma formação dedicada a aplicar inteligência artificial em desafios reais do cooperativismo.",
+      "publicado_em": "2026-12-15",
+      "atualizado_em": "2026-12-15"
+    },
     {
       "id": "conab-safra-graos-dezembro-2026",
       "slug": "conab-safra-graos-dezembro-2026",
