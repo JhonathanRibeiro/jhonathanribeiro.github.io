@@ -1244,7 +1244,35 @@ initAdmin();
 
 
 function requestsHtml(){return sectionHead("Solicitações recebidas","Contatos e orçamentos registrados. Consulta somente leitura.",'<button type="button" class="btn primary" onclick="loadContactRequests()">Atualizar solicitações</button><div id="jr-requests-results" role="status"><p>Use Atualizar para consultar os últimos 100 registros.</p></div>');}
-async function loadContactRequests(){const host=document.getElementById("jr-requests-results");if(!host||!ADMIN.fb||!ADMIN.user||ADMIN.demo)return;host.textContent="Consultando solicitações…";try{const f=ADMIN.fb.fns,snap=await f.getDocs(f.query(f.collection(ADMIN.fb.db,"contactRequests"),f.orderBy("createdAt","desc"),f.limit(100)));if(!host.isConnected)return;host.replaceChildren();if(snap.empty){host.textContent="Nenhuma solicitação registrada.";return;}for(const doc of snap.docs){const d=doc.data(),el=document.createElement("details");el.className="card";const title=document.createElement("summary");title.textContent=[doc.id,d.kind==="quote"?"Orçamento":"Contato",d.name,d.mailStatus].filter(Boolean).join(" · ");el.append(title);const pre=document.createElement("pre");pre.style.whiteSpace="pre-wrap";pre.textContent=JSON.stringify(Object.fromEntries(Object.entries(d).filter(([key])=>key!=="fingerprint")),null,2);el.append(pre);host.append(el);}}catch(e){if(host.isConnected)host.textContent="Não foi possível consultar. Verifique a sessão, as regras e a conexão.";}}
+/* Read-only request list via authenticated REST; avoids the SDK Listen/WebChannel
+   transport for this one screen. Firebase security rules still authorize every read. */
+function decodeContactRequestValue(v){
+ if(!v||typeof v!=="object")return null;
+ if("stringValue" in v)return v.stringValue;
+ if("timestampValue" in v)return v.timestampValue;
+ if("booleanValue" in v)return v.booleanValue;
+ if("integerValue" in v)return Number(v.integerValue);
+ if("doubleValue" in v)return Number(v.doubleValue);
+ if("arrayValue" in v)return (v.arrayValue.values||[]).map(decodeContactRequestValue);
+ if("mapValue" in v)return Object.fromEntries(Object.entries(v.mapValue.fields||{}).map(([k,x])=>[k,decodeContactRequestValue(x)]));
+ return null;
+}
+async function fetchAdminContactRequests(){
+ if(!canWrite())throw Error("Sessão administrativa indisponível ou expirada. Entre novamente com Google + TOTP.");
+ const user=ADMIN.fb.auth.currentUser, token=await user.getIdToken();
+ const url="https://firestore.googleapis.com/v1/projects/"+encodeURIComponent(FIREBASE_CONFIG.projectId)+"/databases/(default)/documents:runQuery";
+ let r;
+ try{r=await fetch(url,{method:"POST",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},cache:"no-store",signal:AbortSignal.timeout(20000),body:JSON.stringify({structuredQuery:{from:[{collectionId:"contactRequests"}],orderBy:[{field:{fieldPath:"createdAt"},direction:"DESCENDING"}],limit:100}})});}
+ catch(e){throw Error("Não foi possível conectar ao Firestore. Verifique a rede e os bloqueios do navegador (Brave Shields/extensões).");}
+ if(r.status===401||r.status===403)throw Error("Firestore recusou a consulta (HTTP "+r.status+"). Verifique a sessão Google + TOTP e as regras implantadas.");
+ if(!r.ok)throw Error("Firestore retornou HTTP "+r.status+".");
+ const rows=await r.json();
+ if(!Array.isArray(rows))throw Error("Resposta inesperada do Firestore.");
+ if(rows.some(x=>x.error))throw Error("Firestore retornou erro na consulta.");
+ if(!canWrite()||ADMIN.fb.auth.currentUser!==user)throw Error("Sessão administrativa alterada. Entre novamente.");
+ return rows.filter(x=>x.document).map(({document:d})=>({...Object.fromEntries(Object.entries(d.fields||{}).map(([k,v])=>[k,decodeContactRequestValue(v)])),id:d.name.split("/").pop()}));
+}
+async function loadContactRequests(){const host=document.getElementById("jr-requests-results");if(!host)return;host.textContent="Consultando solicitações…";try{const rows=await fetchAdminContactRequests();if(!host.isConnected)return;host.replaceChildren();if(!rows.length){host.textContent="Nenhuma solicitação registrada.";return;}for(const d of rows){const el=document.createElement("details");el.className="card";const title=document.createElement("summary");const quote=d.kind==="quote"||d.requestType==="quote-request"||/^SOLICITAÇÃO DE ORÇAMENTO/i.test(d.message||"");title.textContent=[d.id,quote?"Solicitação de orçamento":"Contato",d.name,d.mailStatus].filter(Boolean).join(" · ");el.append(title);const pre=document.createElement("pre");pre.style.whiteSpace="pre-wrap";pre.textContent=JSON.stringify(Object.fromEntries(Object.entries(d).filter(([key])=>key!=="fingerprint")),null,2);el.append(pre);host.append(el);}}catch(e){if(host.isConnected)host.textContent=e.message||"Não foi possível consultar as solicitações.";}}
 
 function jrNormalizeEducation(list){for(const e of list||[]){if(/PPGEEC/i.test(e.curso||"")&&/ingresso a confirmar|pesquisa de mestrado/i.test(e.curso||""))e.curso="Mestrado em Engenharia Elétrica e de Computação — PPGEEC";if(/PPGEEC/i.test(e.curso||"")&&/ingresso previsto/i.test(e.periodo||""))e.periodo="Em andamento · matriculado";}}
 function jrProjectContent(){const q=window.jrProjectQuill;const v=ADMIN.store.projects.find(x=>x.id===ADMIN.editing?.id);return q?(q.jrBodyDirty?sanitizeArticleHtml(q.getSemanticHTML()):q.jrOriginalHtml):v?.conteudo_html||"";}
