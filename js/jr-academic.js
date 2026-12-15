@@ -3,6 +3,8 @@
 "use strict";
 const page=document.getElementById("view-formacao");
 if(!page)return;
+const motionButton=document.getElementById("acad-motion-toggle");
+if(motionButton){motionButton.addEventListener("click",()=>{const paused=page.classList.toggle("acad-paused");motionButton.textContent=paused?"Reproduzir animações":"Pausar animações";motionButton.setAttribute("aria-pressed",String(paused));});}
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 const active=()=>page.classList.contains("active")&&!document.hidden;
 let played=false;
