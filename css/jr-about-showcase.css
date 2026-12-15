@@ -193,3 +193,13 @@
 #view-about.active .ab-cylinder{animation:ac-rise-v5 7s ease-in-out infinite!important}
 #view-about.active .ab-cup{animation:ac-cup-v5 7s ease-in-out infinite!important}
 #view-about.ab-paused .ab-cylinder,#view-about.ab-paused .ab-cup{animation:none!important}
+
+/* Dark cinematic podium — retain native animation and the original ranking. */
+#view-about .ab-podium-stage{background:radial-gradient(ellipse at 84% 64%,#6e391c26,transparent 37%),radial-gradient(ellipse at 46% 75%,#15555d35,transparent 56%),#08141b;border:1px solid #2a414a55}
+#view-about .ab-award-top,#view-about .ab-award-bottom{width:100%;box-sizing:border-box;gap:12px;justify-content:space-between}
+#view-about .ab-award-top span,#view-about .ab-award-bottom span{white-space:nowrap}
+#view-about .ab-podium-alt{background:radial-gradient(ellipse at 84% 65%,#b0643124,transparent 36%),radial-gradient(ellipse at 50% 80%,#0b667326,transparent 57%),#08141b}
+#view-about .ab-cylinder{background:linear-gradient(90deg,#142a34,#416876 18%,#203a45 50%,#142a34 90%);box-shadow:0 0 12px color-mix(in srgb,var(--glow) 38%,transparent)}
+#view-about .ab-place-1 .ab-cylinder{background:linear-gradient(90deg,#092b32,#176a72 18%,#0f3c45 50%,#092b32 90%)}
+#view-about .ab-place-2 .ab-cylinder{background:linear-gradient(90deg,#402416,#a76331 18%,#60371d 50%,#402416 90%)}
+#view-about .ab-logo{box-shadow:0 0 15px color-mix(in srgb,var(--glow) 45%,transparent)}
