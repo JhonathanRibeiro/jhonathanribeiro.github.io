@@ -95,7 +95,7 @@ async function sendContact(request,env){
 
 export default {async fetch(request,env){try{
  if(request.headers.get("Origin")!==ORIGIN)return response({error:"Origem não permitida."},403);
- const path=new URL(request.url).pathname;if(["/contact","/contact-config"].includes(path)){if(request.method==="OPTIONS")return response({},200);if(path==="/contact-config"&&request.method==="GET")return response({enabled:contactReady(env),siteKey:contactReady(env)?env.TURNSTILE_SITE_KEY:null});if(path==="/contact"&&request.method==="POST")return response(await sendContact(request,env));return response({error:"Método não permitido."},405);}if(!["/catalog","/publish"].includes(path))return response({error:"Rota desconhecida."},404);
+ const path=new URL(request.url).pathname;if(["/contact","/contact-config"].includes(path)){if(request.method==="OPTIONS")return response({},200);if(path==="/contact-config"&&request.method==="GET")return response({enabled:contactReady(env),siteKey:contactReady(env)?env.TURNSTILE_SITE_KEY:null,catalogVersion:globalThis.JRCatalog.version});if(path==="/contact"&&request.method==="POST")return response(await sendContact(request,env));return response({error:"Método não permitido."},405);}if(!["/catalog","/publish"].includes(path))return response({error:"Rota desconhecida."},404);
  if(request.method==="OPTIONS")return response({},200);
  if((path==="/catalog"&&request.method!=="GET")||(path==="/publish"&&request.method!=="POST"))return response({error:"Método não permitido."},405);
  await auth(request,env);const token=await githubToken(env);
