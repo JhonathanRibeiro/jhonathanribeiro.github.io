@@ -1,7 +1,7 @@
 {
   "format": "jr-articles-v1",
   "active": true,
-  "revision": "b2fd6afb-d07c-4de7-9bd1-d28c62e5ec15",
+  "revision": "2026-12-15-public-content-review",
   "items": [
     {
       "id": "nasa-polsir-satelites-nuvens-de-gelo",
@@ -89,58 +89,58 @@
     {
       "id": "soyvision-ia-classificar-graos",
       "slug": "soyvision-ia-classificar-graos",
-      "titulo": "SoyVision: IA para classificar grãos no escopo de 14 unidades",
-      "subtitulo": "O problema, o pipeline com YOLO e CVAT e o que a implantação ensinou sobre dataset.",
-      "resumo": "O problema, o pipeline com YOLO e CVAT e o que a implantação ensinou sobre dataset.",
+      "titulo": "SoyVision: inteligência artificial aplicada à classificação de grãos",
+      "subtitulo": "Um caso de pesquisa aplicada ao agronegócio, com foco em qualidade e eficiência operacional.",
+      "resumo": "Um caso de pesquisa aplicada ao agronegócio, com foco em qualidade e eficiência operacional.",
       "categoria": "Visão Computacional",
       "tags": [
         "IA · Caso real"
       ],
-      "leitura_min": 4,
+      "leitura_min": 2,
       "capa": "",
       "capa_alt": "",
-      "seo_titulo": "",
-      "seo_descricao": "",
+      "seo_titulo": "SoyVision: inteligência artificial aplicada à classificação de grãos",
+      "seo_descricao": "Um caso de pesquisa aplicada ao agronegócio, com foco em qualidade e eficiência operacional.",
       "publicado_em": "",
-      "atualizado_em": "2026-12-08",
+      "atualizado_em": "2026-12-15",
       "file": "soyvision-ia-classificar-graos.html"
     },
     {
       "id": "coopersoft-do-zero-576-usuarios",
       "slug": "coopersoft-do-zero-576-usuarios",
-      "titulo": "CooperSoft: do zero a 576 usuários, módulo a módulo",
-      "subtitulo": "Por que construir dentro de casa fez sentido — o Jira é só um módulo — e o preço de manter isso vivo por anos.",
-      "resumo": "Por que construir dentro de casa fez sentido — o Jira é só um módulo — e o preço de manter isso vivo por anos.",
+      "titulo": "CooperSoft: software corporativo desenvolvido para gerar valor",
+      "subtitulo": "Experiência na construção e evolução de uma plataforma corporativa utilizada por centenas de profissionais.",
+      "resumo": "Experiência na construção e evolução de uma plataforma corporativa utilizada por centenas de profissionais.",
       "categoria": "Engenharia de Software",
       "tags": [
         "Produto · Arquitetura"
       ],
-      "leitura_min": 5,
+      "leitura_min": 2,
       "capa": "",
       "capa_alt": "",
-      "seo_titulo": "",
-      "seo_descricao": "",
+      "seo_titulo": "CooperSoft: software corporativo desenvolvido para gerar valor",
+      "seo_descricao": "Experiência na construção e evolução de uma plataforma corporativa utilizada por centenas de profissionais.",
       "publicado_em": "",
-      "atualizado_em": "2026-12-08",
+      "atualizado_em": "2026-12-15",
       "file": "coopersoft-do-zero-576-usuarios.html"
     },
     {
       "id": "selecao-adaptativa-de-instancias",
       "slug": "selecao-adaptativa-de-instancias",
-      "titulo": "Nem toda anotação vale o mesmo: seleção adaptativa de instâncias",
-      "subtitulo": "A ideia central da minha pesquisa, explicada sem jargão desnecessário.",
-      "resumo": "A ideia central da minha pesquisa, explicada sem jargão desnecessário.",
+      "titulo": "Inteligência artificial e qualidade de dados no agronegócio",
+      "subtitulo": "Reflexão sobre a importância da pesquisa aplicada e da qualidade dos dados em sistemas de visão computacional.",
+      "resumo": "Reflexão sobre a importância da pesquisa aplicada e da qualidade dos dados em sistemas de visão computacional.",
       "categoria": "Pesquisa Científica",
       "tags": [
         "Pesquisa"
       ],
-      "leitura_min": 4,
+      "leitura_min": 2,
       "capa": "",
       "capa_alt": "",
-      "seo_titulo": "",
-      "seo_descricao": "",
+      "seo_titulo": "Inteligência artificial e qualidade de dados no agronegócio",
+      "seo_descricao": "Reflexão sobre a importância da pesquisa aplicada e da qualidade dos dados em sistemas de visão computacional.",
       "publicado_em": "",
-      "atualizado_em": "2026-12-08",
+      "atualizado_em": "2026-12-15",
       "file": "selecao-adaptativa-de-instancias.html"
     },
     {
