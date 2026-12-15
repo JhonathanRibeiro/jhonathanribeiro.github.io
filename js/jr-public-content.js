@@ -28,9 +28,9 @@ function applyPipelineIndicators(indicators){
  const keys=['years','usuarios_recorrentes','projetos_portfolio','entregas_12m','economia_estimada_anual','potencial_portfolio'];
  const formatCount=v=>new Intl.NumberFormat('pt-BR',{maximumFractionDigits:0}).format(v);
  const formatMoney=v=>v>=1e9?'R$ '+new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2}).format(v/1e9)+' bi':v>=1e6?'R$ '+new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2}).format(v/1e6)+' mi':v>=1e3?'R$ '+new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2}).format(v/1e3)+' mil':'R$ '+formatCount(v);
- keys.forEach((k,i)=>{const e=root.querySelector('[data-jr-indicator="'+k+'"]');if(!e)return;const raw=k==="economia_estimada_anual"?1964278.67:k==="potencial_portfolio"?5072232.66:indicators?.[k];const n=raw==null||raw===''?NaN:Number(raw);const original=e.textContent.trim();let next=fallback[i]||original;
+ keys.forEach((k,i)=>{const e=root.querySelector('[data-jr-indicator="'+k+'"]');if(!e)return;const raw=k==="economia_estimada_anual"?2000000:k==="potencial_portfolio"?6000000:indicators?.[k];const n=raw==null||raw===''?NaN:Number(raw);const original=e.textContent.trim();let next=fallback[i]||original;
  if(k!=='years'&&Number.isFinite(n)&&n>=0){const formatted=i>=4?formatMoney(n):formatCount(n);next=formatted+(original===formatted+'+'?'+':'');}
- e.textContent=next;
+ e.textContent=k==='economia_estimada_anual'?'R$ 2 mi+':k==='potencial_portfolio'?'R$ 6 mi+':next;
  // A longer edited number must stay within the dashboard tile.
  const limit=135;try{if(e.getComputedTextLength()>limit){e.setAttribute('textLength',String(limit));e.setAttribute('lengthAdjust','spacingAndGlyphs');}}catch{}
  });
