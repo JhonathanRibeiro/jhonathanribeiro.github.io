@@ -1,0 +1,29 @@
+
+/* Homepage only: the client proposition precedes the evidence. */
+#view-home #jr-film.jr-pipeline-home{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(20px,2.4vw,38px);align-content:start;min-height:0;padding-top:clamp(8px,2vh,26px)}
+#view-home #jr-film .jr-pipeline-copy{grid-column:1;grid-row:1}
+#view-home #jr-film .jr-pipeline-stage{grid-column:2;grid-row:1;max-width:none;justify-self:stretch}
+#view-home #jr-film #home-professional-headline{max-width:18ch!important;font-size:clamp(30px,3.15vw,55px)!important;line-height:1.08}
+#view-home #jr-film #home-professional-intro{max-width:48ch;line-height:1.55}
+#view-home #jr-film #home-professional-experience{display:block;font-size:clamp(11px,.95vw,15px);line-height:1.5;max-width:48ch}
+#view-home #jr-film .jr-stage-benefits{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;padding:12px 15px;background:#10212d;border-top:1px solid #344e60;font-size:clamp(10px,.88vw,13px);color:#d0e6e9}
+#view-home .jr-stage-benefits span{display:flex;align-items:center;gap:7px;line-height:1.35;min-width:0}
+#view-home .jr-stage-benefits svg{width:15px;height:15px;color:#5ee7be;flex:none}
+#view-home #jr-home-kpis.jr-business-proof{grid-column:1/-1;grid-row:2;display:grid;gap:11px;margin:0;align-self:start}
+#view-home .jr-proof-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+#view-home .jr-proof-heading h2{font-size:clamp(20px,1.75vw,28px);font-weight:800;letter-spacing:-.03em;color:var(--text-primary);margin:0 0 4px}
+#view-home .jr-proof-heading p{font-size:12px;color:var(--text-secondary);margin:0;line-height:1.45}
+#view-home .jr-proof-link,#view-home .jr-proof-award a{font-size:12px;font-weight:700;color:var(--jr-link-ink);text-decoration:none;white-space:nowrap}
+#view-home .jr-business-proof .jr-home-kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr)) repeat(2,minmax(0,1.15fr));gap:10px}
+#view-home .jr-business-proof .jr-home-kpi:last-child{grid-column:auto}
+#view-home .jr-business-proof .jr-home-kpi strong,#view-home .jr-business-proof .jr-home-kpi.jr-kpi-counting>.jr-kpi-counter{font-size:clamp(19px,1.9vw,32px)}
+#view-home .jr-business-proof .jr-home-kpi span[id^="home-kpi-label"]{font-size:clamp(10px,.85vw,12px)}
+#view-home .jr-business-proof #home-kpi-method{margin:0;color:var(--text-secondary);font-size:11px;line-height:1.5}
+#view-home .jr-proof-award{display:flex;align-items:center;gap:13px;padding:12px 15px;border:1px solid #b98a5459;border-radius:12px;background:linear-gradient(105deg,#b98a5413,transparent 75%),var(--bg-secondary);color:var(--text-primary)}
+#view-home .jr-proof-award>svg{width:25px;height:25px;flex:none;color:#c18c50}
+#view-home .jr-proof-award>div{flex:1;min-width:0;display:grid;gap:3px}
+#view-home .jr-proof-award b{font-size:14px;font-weight:750}
+#view-home .jr-proof-award span{font-size:12px;color:var(--text-secondary);line-height:1.4}
+@media(max-width:1350px){#view-home .jr-business-proof .jr-home-kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1023px){#view-home #jr-film.jr-pipeline-home{grid-template-columns:minmax(0,1fr);gap:22px;max-width:720px}#view-home #jr-film .jr-pipeline-copy{grid-column:1;grid-row:1}#view-home #jr-film .jr-pipeline-stage{grid-column:1;grid-row:2}#view-home #jr-home-kpis.jr-business-proof{grid-row:3}#view-home #jr-film #home-professional-headline{font-size:clamp(29px,5.6vw,44px)!important;max-width:24ch!important}#view-home #jr-film #home-professional-experience{font-size:13px}#view-home .jr-proof-heading{align-items:flex-start;flex-direction:column;gap:5px}}
+@media(max-width:520px){#view-home .jr-business-proof .jr-home-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#view-home .jr-business-proof .jr-home-kpi strong,#view-home .jr-business-proof .jr-home-kpi.jr-kpi-counting>.jr-kpi-counter{font-size:24px}#view-home .jr-proof-award{flex-wrap:wrap;gap:9px}#view-home .jr-proof-award a{margin-left:34px}#view-home #jr-film .jr-stage-benefits{font-size:10px;padding:9px;gap:7px}}
