@@ -1,8 +1,71 @@
 {
   "format": "jr-articles-v1",
   "active": true,
-  "revision": "600e5e71-92c7-4b7c-b6c0-20d8f1163f1b",
+  "revision": "b2fd6afb-d07c-4de7-9bd1-d28c62e5ec15",
   "items": [
+    {
+      "id": "nasa-polsir-satelites-nuvens-de-gelo",
+      "slug": "nasa-polsir-satelites-nuvens-de-gelo",
+      "file": "nasa-polsir-satelites-nuvens-de-gelo.html",
+      "titulo": "NASA integra instrumentos de dois satélites para estudar nuvens de gelo",
+      "subtitulo": "A etapa anunciada em 14 de dezembro antecede os testes em solo. Os lançamentos são previstos para junho de 2027.",
+      "resumo": "A missão PolSIR pretende observar como as nuvens altas de gelo mudam ao longo de 24 horas nas regiões tropicais e subtropicais.",
+      "categoria": "Tecnologia Espacial",
+      "tags": [
+        "Satélites",
+        "Clima",
+        "Ciência"
+      ],
+      "leitura_min": 3,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/nasa-polsir-satelites-nuvens-de-gelo-capa.svg",
+      "capa_alt": "Ilustração conceitual de satélites sobre as nuvens da Terra.",
+      "seo_titulo": "NASA integra instrumentos de dois satélites para estudar nuvens de gelo",
+      "seo_descricao": "A missão PolSIR pretende observar como as nuvens altas de gelo mudam ao longo de 24 horas nas regiões tropicais e subtropicais.",
+      "publicado_em": "2026-12-15",
+      "atualizado_em": "2026-12-15"
+    },
+    {
+      "id": "athene-incidente-dados-investigacao-dezembro",
+      "slug": "athene-incidente-dados-investigacao-dezembro",
+      "file": "athene-incidente-dados-investigacao-dezembro.html",
+      "titulo": "Athene relata incidente cibernético e investiga acesso a dados pessoais",
+      "subtitulo": "Atividade foi detectada em 9 de dezembro. No comunicado de 14, a empresa disse não ter encontrado evidências de perda de fundos.",
+      "resumo": "A prestadora norte-americana de serviços de aposentadoria tirou parte dos sistemas do ar por precaução; o alcance sobre dados pessoais seguia em apuração.",
+      "categoria": "Cibersegurança",
+      "tags": [
+        "Proteção de dados",
+        "Resposta a incidentes",
+        "Serviços financeiros"
+      ],
+      "leitura_min": 3,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/athene-incidente-dados-investigacao-dezembro-capa.svg",
+      "capa_alt": "Ilustração de documentos protegidos por um escudo, sem dados reais.",
+      "seo_titulo": "Athene relata incidente cibernético e investiga acesso a dados pessoais",
+      "seo_descricao": "A prestadora norte-americana de serviços de aposentadoria tirou parte dos sistemas do ar por precaução; o alcance sobre dados pessoais seguia em apuração.",
+      "publicado_em": "2026-12-15",
+      "atualizado_em": "2026-12-15"
+    },
+    {
+      "id": "ceara-avalia-ia-saude-lavouras",
+      "slug": "ceara-avalia-ia-saude-lavouras",
+      "file": "ceara-avalia-ia-saude-lavouras.html",
+      "titulo": "Ceará avalia uso de IA para identificar problemas nas lavouras",
+      "subtitulo": "Reunião de 10 de dezembro discutiu análise de imagens e apoio à extensão rural. Ainda não há implantação anunciada.",
+      "resumo": "O governo cearense e a Ematerce discutiram a aplicação de visão computacional na agricultura familiar do Semiárido.",
+      "categoria": "Tecnologia no Agro",
+      "tags": [
+        "Agricultura familiar",
+        "Visão computacional",
+        "Ceará"
+      ],
+      "leitura_min": 3,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/ceara-avalia-ia-saude-lavouras-capa.svg",
+      "capa_alt": "Ilustração de um campo cultivado com áreas destacadas para observação.",
+      "seo_titulo": "Ceará avalia uso de IA para identificar problemas nas lavouras",
+      "seo_descricao": "O governo cearense e a Ematerce discutiram a aplicação de visão computacional na agricultura familiar do Semiárido.",
+      "publicado_em": "2026-12-15",
+      "atualizado_em": "2026-12-15"
+    },
     {
       "id": "terraclass-mapas-anuais-seis-biomas",
       "slug": "terraclass-mapas-anuais-seis-biomas",
