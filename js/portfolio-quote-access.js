@@ -414,7 +414,8 @@ function bindQuoteAccess() {
       const canCopy = !x.revoked && toMs(x.expires) > Date.now() && validInviteLink(knownLink);
       const copy = btn("Copiar link", "btn sm", async () => {
         if (!canCopy) { setStatus("Link indisponível. Reemita o convite.", true); return; }
-        await copyInviteLink(knownLink, $("qa-link").querySelector("input"));
+        const input = $("qa-link").querySelector("input");
+        await copyInviteLink(knownLink, input?.value === knownLink ? input : null);
       });
       copy.dataset.qaUnavailable = String(!canCopy);
       copy.disabled = !canCopy;
