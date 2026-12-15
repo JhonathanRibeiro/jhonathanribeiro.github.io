@@ -1,8 +1,8 @@
 /* Shared public/Worker estimator. Hours are editable reference assumptions, not contractual prices. */
 (function(g){
 const products={
- site:{label:"Site simples para minha empresa",base:24,description:"Uma página com informações da empresa, serviços e contato, que funciona no celular.",type:"web",options:{page:["Mais páginas",5,15],blog:["Publicar notícias e novidades",18,1],seo:["Ajudar clientes a encontrar o site no Google",6,1],form:["Receber mensagens pelo site",5,1],language:["Site em outro idioma",8,3]}},
- cinematic:{label:"Site com visual impactante",base:55,description:"Um site moderno com animações e uma apresentação diferenciada.",type:"web",options:{scene:["Mais animações interativas",20,5],page:["Mais páginas",8,15],blog:["Publicar notícias e novidades",18,1],form:["Receber mensagens pelo site",5,1],language:["Site em outro idioma",8,3]}},
+ site:{label:"Site institucional (página única)",base:16,description:"Uma página profissional com apresentação da empresa, serviços e contato, adaptada ao celular.",type:"web",packages:[{label:"Essencial",description:"Página única com apresentação, serviços e contato.",price:950},{label:"Personalizado",description:"Página única com mais seções, identidade visual personalizada e formulário de contato.",price:1200},{label:"Completo",description:"Página única mais elaborada, com galeria, destaques e conteúdo personalizado.",price:1500}],options:{}},
+ cinematic:{label:"Site cinematográfico completo",base:84,description:"Site completo com animações, páginas personalizadas e painel para editar o próprio conteúdo.",type:"web",packages:[{label:"Essencial",description:"Site completo com animações, páginas e gestão de conteúdo.",price:5000},{label:"Avançado",description:"Mais páginas, experiências interativas e gestão de conteúdo ampliada.",price:12000},{label:"Premium",description:"Experiência visual sob medida, animações cinematográficas e conteúdo completo.",price:25000}],options:{}},
  data:{label:"Painel de gráficos e relatórios",base:24,description:"Transformar uma planilha ou outra fonte de dados em gráficos e indicadores.",type:"automation",options:{source:["Conectar outra planilha ou sistema",10,10],panel:["Mais painéis de gráficos",12,15],refresh:["Atualizar os dados automaticamente",12,1],export:["Baixar relatórios em PDF ou Excel",8,1],access:["Acesso com senha",16,1]}},
  stock:{label:"Controlar meu estoque",base:80,description:"Cadastrar produtos e acompanhar entradas, saídas, quantidades e relatórios.",type:"web",options:{warehouse:["Controlar outra loja ou depósito",10,10],barcode:["Ler código de barras",12,1],alert:["Avisar quando produtos estiverem acabando",8,1],purchase:["Gerenciar compras e fornecedores",22,1],audit:["Ver quem fez cada alteração",12,1],integration:["Conectar ao sistema que já utilizo",24,5]}},
  crm:{label:"Organizar clientes e vendas",base:90,description:"Cadastrar clientes, acompanhar negociações e organizar oportunidades de venda.",type:"web",options:{team:["Organizar vendedores e seus acessos",16,1],task:["Lembrar de contatos e tarefas",12,1],proposal:["Criar propostas para clientes em PDF",16,1],reports:["Acompanhar resultados de vendas",12,1],whatsapp:["Conectar com WhatsApp",24,1],import:["Importar minha lista de clientes",10,1]}},
@@ -12,19 +12,21 @@ const products={
  custom:{label:"Tenho outra ideia",base:40,description:"Uma estimativa inicial para uma ideia diferente. Você poderá explicar tudo com suas palavras.",type:"web",options:{module:["Mais funções no sistema",24,15],login:["Acesso com senha para a equipe",16,1],integration:["Conectar com outro sistema",20,10],reports:["Ver gráficos e relatórios",16,1],ai:["Adicionar inteligência artificial",32,1],mobile:["Ter também um aplicativo",80,1]}},
  consulting:{label:"Consultoria para meu negócio",base:2,description:"Receber ajuda para planejar um projeto ou resolver um problema de tecnologia.",type:"consulting",options:{}}
 };
-const rates={development:60,consulting:130},minimums={development:24,consulting:2},version="2026-12-catalog-v2";
+const rates={development:60,consulting:130},minimums={development:24,consulting:2},version="2026-12-catalog-v3";
 function estimate(selection,start){
  if(!Array.isArray(selection)||!selection.length||selection.length>Object.keys(products).length)throw Error("Selecione pelo menos um serviço.");
- const seen=new Set(),rows=[],titles=[];let dev=0,consult=0;
+ const seen=new Set(),rows=[],titles=[];let dev=0,consult=0,packageHours=0,packageTotal=0;
  function add(label,hours,rate){if(!Number.isInteger(hours)||hours<1||hours>20000)throw Error("Horas inválidas.");rows.push({label,low:hours,high:hours,rate,total:hours*rate});if(rate===rates.consulting)consult+=hours;else dev+=hours;}
  for(const item of selection){if(!item||!Object.hasOwn(products,item.id)||seen.has(item.id))throw Error("Serviço inválido.");seen.add(item.id);const p=products[item.id];titles.push(p.label);
  const opts=item.options||{};if(typeof opts!=="object"||Array.isArray(opts))throw Error("Opções inválidas.");
  if(item.id==="consulting"){if(!Number.isInteger(item.quantity)||item.quantity<minimums.consulting||item.quantity>100||Object.keys(opts).length)throw Error("Consultoria: mínimo de 2 horas.");add(p.label,item.quantity,rates.consulting);continue;}
- if(item.quantity!==1)throw Error("Quantidade inválida.");add(p.label,Math.max(minimums.development,p.base),rates.development);
+ if(item.quantity!==1)throw Error("Quantidade inválida.");
+ if(p.packages){const tier=opts.package??1;if(Object.keys(opts).some(k=>k!=="package")||!Number.isInteger(tier)||tier<1||tier>p.packages.length)throw Error("Escolha um pacote de site válido.");const pack=p.packages[tier-1],h=Math.ceil(pack.price/rates.development);rows.push({label:p.label+" — "+pack.label,low:h,high:h,rate:null,total:pack.price});packageHours+=h;packageTotal+=pack.price;continue;}
+ add(p.label,Math.max(minimums.development,p.base),rates.development);
  for(const [key,n] of Object.entries(opts)){if(!Object.hasOwn(p.options,key)||!Number.isInteger(n)||n<1||n>p.options[key][2])throw Error("Opção inválida.");const [name,h]=p.options[key];add(p.label+" — "+name+(n>1?" × "+n:""),h*n,rates.development);}
  }
  if(rows.length>24)throw Error("Até 24 itens por proposta. Divida escopos maiores em duas solicitações.");
- const hours=dev+consult;if(hours>20000)throw Error("Escopo excede o limite.");const price=dev*rates.development+consult*rates.consulting,workdays=Math.ceil(hours/3),calendar=g.JRQuote.calendar(start,workdays);
- return {title:titles.join(" + "),type:products[selection[0].id].type,low:hours,high:hours,priceLow:price,priceHigh:price,rows,workdays,rate:dev&&consult?null:dev?rates.development:rates.consulting,dev,consult,...calendar};
+ const hours=dev+consult+packageHours;if(hours>20000)throw Error("Escopo excede o limite.");const price=dev*rates.development+consult*rates.consulting+packageTotal,workdays=Math.ceil(hours/3),calendar=g.JRQuote.calendar(start,workdays);
+ return {title:titles.join(" + "),type:products[selection[0].id].type,low:hours,high:hours,priceLow:price,priceHigh:price,rows,workdays,rate:packageHours||dev&&consult?null:dev?rates.development:rates.consulting,dev,consult,packageHours,packageTotal,...calendar};
 }
 g.JRCatalog={products,rates,minimums,version,estimate};})(globalThis);
