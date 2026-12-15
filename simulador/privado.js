@@ -520,12 +520,26 @@
     $("code").focus();
     startResendCooldown();
   }
-  function backToCode(message) {
+  function requireSentCode(data) {
+    if (data?.codeSent !== true || (data.mailStatus && data.mailStatus !== "sent"))
+      throw Error("Não foi possível enviar o código de verificação. Tente novamente mais tarde ou entre em contato com o responsável pelo orçamento.");
+    return data;
+  }
+  async function backToCode(message) {
     clearSession();
-    /* Pede um código novo já, para o cliente só digitar. */
-    api("open").catch(() => {});
-    showCodeStep(message);
-    sound("error");
+    $("workspace").hidden = true;
+    $("gate").hidden = false;
+    $("gate-form").hidden = false;
+    $("code-form").hidden = true;
+    $("email").value = email;
+    const b = $("gate-submit"); b.disabled = true;
+    setGateStatus("Solicitando novo código de verificação…");
+    try {
+      const d = requireSentCode(await api("open"));
+      if (d.expires) expiry = d.expires;
+      showCodeStep(message); setGateStatus("");
+    } catch(e) { setGateStatus(e.message, true); }
+    finally { b.disabled = false; }
   }
   function lock(msg) {
     seq++;
@@ -539,7 +553,7 @@
   }
   function startResendCooldown() {
     const b = $("resend");
-    let left = 30;
+    let left = 60;
     clearInterval(resendTimer);
     b.disabled = true;
     b.textContent = `Reenviar código (${left}s)`;
@@ -556,14 +570,7 @@
     b.disabled = true;
     setGateStatus("Enviando código para o seu e-mail…");
     try {
-      const d = await api("open");
-      /* Compatibilidade: se o servidor ainda devolver o catálogo direto
-         (sem etapa de código), entra sem travar o cliente. */
-      if (Array.isArray(d.catalog) && d.catalog.length && !d.codeSent && !d.verificationRequired && !d.requiresCode) {
-        enterWorkspace(d);
-        sound("success");
-        return;
-      }
+      const d = requireSentCode(await api("open"));
       if (d.expires) expiry = d.expires;
       showCodeStep();
       setGateStatus("");
@@ -608,8 +615,8 @@
     const b = $("resend");
     b.disabled = true;
     try {
-      await api("open");
-      setGateStatus("Novo código enviado para " + email + ". Use o código do e-mail mais recente.");
+      requireSentCode(await api("open"));
+      setGateStatus("Código de acesso solicitado para " + email + ". Use o código do e-mail mais recente.");
       sound("step");
       startResendCooldown();
     } catch (err) {
