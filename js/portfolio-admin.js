@@ -980,6 +980,7 @@ async function loadFirebase() {
         TotpMultiFactorGenerator: authMod.TotpMultiFactorGenerator,
         doc: fsMod.doc, setDoc: fsMod.setDoc, deleteDoc: fsMod.deleteDoc,
         collection: fsMod.collection, getDocs: fsMod.getDocs, getDoc: fsMod.getDoc, writeBatch: fsMod.writeBatch, serverTimestamp: fsMod.serverTimestamp,
+        query: fsMod.query, orderBy: fsMod.orderBy, limit: fsMod.limit,
         ref: stMod.ref, uploadBytes: stMod.uploadBytes, deleteObject: stMod.deleteObject
       }
     };
