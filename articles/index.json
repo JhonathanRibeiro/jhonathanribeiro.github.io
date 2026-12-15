@@ -1,8 +1,28 @@
 {
   "format": "jr-articles-v1",
   "active": true,
-  "revision": "f02813f8-4b5a-4fcb-bfc7-c0be75666574",
+  "revision": "600e5e71-92c7-4b7c-b6c0-20d8f1163f1b",
   "items": [
+    {
+      "id": "terraclass-mapas-anuais-seis-biomas",
+      "slug": "terraclass-mapas-anuais-seis-biomas",
+      "file": "terraclass-mapas-anuais-seis-biomas.html",
+      "titulo": "TerraClass: Brasil planeja mapear anualmente o uso da terra nos seis biomas",
+      "subtitulo": "Protocolo de 11 de dezembro prevê ampliar o monitoramento por satélite e dar continuidade à série de mapas.",
+      "resumo": "O que muda com a proposta de mapas anuais de lavouras, pastagens e áreas em regeneração.",
+      "categoria": "Tecnologia no Agro",
+      "tags": [
+        "Sensoriamento remoto",
+        "Agronegócio"
+      ],
+      "leitura_min": 3,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/terraclass-mapas-anuais-seis-biomas-capa.svg",
+      "capa_alt": "Ilustração esquemática de lavoura, pastagem e vegetação.",
+      "seo_titulo": "TerraClass: proposta de mapas anuais nos seis biomas",
+      "seo_descricao": "Entenda a proposta assinada em dezembro de 2026 para ampliar o monitoramento do uso e da cobertura da terra no Brasil.",
+      "publicado_em": "2026-12-14",
+      "atualizado_em": "2026-12-14"
+    },
     {
       "id": "soyvision-ia-classificar-graos",
       "slug": "soyvision-ia-classificar-graos",
