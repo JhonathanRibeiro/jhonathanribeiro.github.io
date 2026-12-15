@@ -76,14 +76,14 @@ var ARTIGOS_SUGERIDOS = [
   "O desafio de segmentar milhares de grãos em uma imagem",
   "Por que construir um dataset pode ser mais difícil do que treinar um modelo",
   "Active Learning aplicado à visão computacional",
-  "Como utilizo agentes de IA no desenvolvimento de software",
-  "O papel do planejamento na engenharia de software assistida por IA",
+  "Engenharia de software e valor para os negócios",
+  "Qualidade e confiabilidade em produtos digitais",
   "Como arquitetar um ecossistema corporativo modular",
   "A importância da padronização na captura de imagens",
   "Inteligência artificial aplicada aos problemas reais do agronegócio",
   "Engenharia de software além da programação",
   "Como integrar modelos Python a aplicações Node.js",
-  "Minha proposta de pesquisa em seleção adaptativa de instâncias"
+  "Pesquisa aplicada em inteligência artificial e agronegócio"
 ];
 function slugify(s) {
   return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
@@ -156,7 +156,7 @@ function seedStore() {
       { id: "exp-viasoft", empresa: "Viasoft", cargo: "Qualidade de Software", periodo: "jan/2019 — jun/2019", descricao: "Qualidade de software, testes e validação de funcionalidades de sistemas empresariais." }
     ],
     education: [
-      { id: "edu-mestrado", curso: "Mestrado em Engenharia Elétrica e de Computação — PPGEEC", instituicao: "UTFPR — Campus Pato Branco", periodo: "Em andamento · matriculado", descricao: "Programa de Pós-Graduação em Engenharia Elétrica e de Computação, linha Processamento de Informação. Pesquisa: seleção adaptativa de instâncias para datasets confiáveis em imagens densas de grãos. Orientador: Prof. Dr. Dalcimar Casanova." },
+      { id: "edu-mestrado", curso: "Mestrado em Engenharia Elétrica e de Computação — PPGEEC", instituicao: "UTFPR — Campus Pato Branco", periodo: "Em andamento · matriculado", descricao: "Programa de Pós-Graduação em Engenharia Elétrica e de Computação, linha Processamento de Informação. Interesse acadêmico em visão computacional e qualidade de dados." },
       { id: "edu-pos", curso: "Pós-graduação em Inteligência Artificial Aplicada à Indústria", instituicao: "UniSENAI PR", periodo: "set/2024 — out/2026", descricao: "Residência em Inteligência Artificial Aplicada à Indústria (SENAI Paraná). 3º lugar geral entre 40 residentes." },
       { id: "edu-grad", curso: "Análise e Desenvolvimento de Sistemas", instituicao: "Unifran — Universidade de Franca", periodo: "concluído em 2023", descricao: "Graduação tecnológica (confirmada pelo diploma)." }
     ],
