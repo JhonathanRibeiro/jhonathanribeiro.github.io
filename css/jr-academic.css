@@ -51,3 +51,44 @@
 @media(max-width:700px){#view-formacao .jr-acad-page{gap:22px;padding:16px!important}#view-formacao .acad-head{grid-template-columns:1fr;min-height:0}#view-formacao .acad-visual{min-height:240px;border-left:0;border-top:1px solid #64748b30}#view-formacao .acad-education.grid2{grid-template-columns:1fr}#view-formacao .acad-education>.card{min-height:0}#view-formacao .acad-achievements.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}#view-formacao .acad-achievements>.card:nth-child(n){grid-column:span 1;min-height:0;padding:15px}#view-formacao .acad-achievements>.card:last-child:nth-child(odd){grid-column:1/-1}}
 @media(max-width:390px){#view-formacao .acad-achievements.grid3{grid-template-columns:1fr}#view-formacao .acad-achievements>.card:nth-child(n){grid-column:auto}}
 @media(prefers-reduced-motion:reduce){#view-formacao *,#view-formacao *:before,#view-formacao *:after{transition:none!important;animation:none!important}}
+
+/* Celebration and academic timeline */
+#view-formacao .jr-acad-page{max-width:1320px}
+#view-formacao .acad-head{min-height:355px;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+#view-formacao .acad-intro h1{font-size:clamp(2.1rem,4.4vw,3.5rem)}
+#view-formacao .acad-intro h1 span{color:var(--jr-accent)}
+#view-formacao .acad-visual{background:radial-gradient(ellipse at 76% 35%,#a45b2820,transparent 55%),radial-gradient(ellipse at 35% 75%,#0e749032,transparent 60%),linear-gradient(145deg,#101e2b,#090f16)}
+#view-formacao .acad-education.grid2{padding-top:25px;gap:16px}
+#view-formacao .acad-education.grid2:before{content:"";height:2px;position:absolute;left:16.67%;right:16.67%;top:7px;background:linear-gradient(90deg,#285c77,#34d399,#285c77);opacity:.7}
+#view-formacao .acad-education.grid2:after{content:"";position:absolute;left:16.67%;top:3px;width:10px;height:10px;border-radius:50%;background:#80ffe1;box-shadow:0 0 12px #34d399;animation:acad-timeline 5s ease-in-out infinite alternate;animation-play-state:paused;pointer-events:none}
+#view-formacao .acad-education>.card{overflow:visible;min-height:250px;border-top-width:1px;--acad-tone:#60a5fa}
+#view-formacao .acad-education>.card:after{left:calc(50% - 4px);top:-22px;width:8px;height:8px;background:#34d399;border-radius:50%;box-shadow:0 0 12px #34d399}
+#view-formacao .acad-education>.card[data-acad-kind="post"]{--acad-tone:#34d399}
+#view-formacao .acad-education>.card[data-acad-kind="master"]{--acad-tone:#8ab5ff}
+#view-formacao .acad-education .tag{margin-top:8px}
+#view-formacao .acad-education h3{margin:12px 0 5px}
+#view-formacao .acad-achievements>.card{--acad-tone:#60a5fa;min-height:172px}
+#view-formacao .acad-achievements>.card[data-acad-kind="trophy"]{--acad-tone:#e1a36b;border-color:#c9975888}
+#view-formacao .acad-achievements>.card[data-acad-kind="users"]{--acad-tone:#34d399}
+#view-formacao .acad-achievements>.card[data-acad-kind="career"]{--acad-tone:#34d399}
+#view-formacao .acad-mini-scene{width:76px;height:76px;color:var(--acad-tone,#60a5fa);position:relative;display:grid;place-items:center;flex:none;pointer-events:none}
+#view-formacao .acad-mini-scene svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 7px currentColor)}
+#view-formacao .acad-mini-ring{stroke:currentColor;stroke-opacity:.20;stroke-width:1}
+#view-formacao .acad-mini-dash{stroke:currentColor;stroke-opacity:.30;stroke-width:1;stroke-dasharray:3 8}
+#view-formacao .acad-mini-orbit{transform-origin:50px 50px;animation:acad-orbit 6s linear infinite;animation-delay:var(--acad-delay,0s)}
+#view-formacao .acad-mini-symbol{transform-origin:50px 50px;animation:acad-symbol 3.8s ease-in-out infinite;animation-delay:var(--acad-delay,0s)}
+#view-formacao .acad-mini-scan{opacity:0}
+#view-formacao [data-acad-kind="research"] .acad-mini-scan,#view-formacao [data-acad-kind="post"] .acad-mini-scan{animation:acad-scan 3s ease-in-out infinite;animation-delay:var(--acad-delay,0s)}
+#view-formacao .acad-mini-scene *{animation-play-state:paused!important}
+#view-formacao.acad-running .acad-mini-scene *{animation-play-state:running!important}
+#view-formacao.acad-running .acad-education.grid2:after{animation-play-state:running}
+#view-formacao.acad-running .acad-achievements>.card[data-acad-kind="trophy"]{animation:acad-award-pulse 4s ease-in-out infinite}
+@keyframes acad-orbit{to{transform:rotate(360deg)}}
+@keyframes acad-symbol{0%,100%{transform:translateY(0) scale(.97);opacity:.76}50%{transform:translateY(-3px) scale(1.04);opacity:1}}
+@keyframes acad-scan{0%,100%{transform:translateY(-23px);opacity:0}20%,80%{opacity:.85}80%{transform:translateY(23px)}}
+@keyframes acad-timeline{to{left:83.33%}}
+@keyframes acad-award-pulse{0%,100%{box-shadow:0 0 0 #c9975800}50%{box-shadow:0 0 22px #c997582b}}
+@media(max-width:1050px){#view-formacao .acad-education.grid2{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:850px){#view-formacao .acad-head{grid-template-columns:1fr}#view-formacao .acad-visual{min-height:300px;border-left:0;border-top:1px solid #64748b30}}
+@media(max-width:700px){#view-formacao .acad-education.grid2{grid-template-columns:1fr;padding-top:0;padding-left:16px}#view-formacao .acad-education.grid2:before{height:auto;width:2px;left:0;right:auto;top:20px;bottom:20px}#view-formacao .acad-education.grid2:after{display:none}#view-formacao .acad-education>.card:after{left:-21px;top:30px}#view-formacao .acad-education>.card{min-height:0}#view-formacao .acad-visual{min-height:270px}}
+@media(prefers-reduced-motion:reduce){#view-formacao .acad-mini-scene *,#view-formacao .acad-education.grid2:after,#view-formacao .acad-achievements>.card{animation:none!important}}
