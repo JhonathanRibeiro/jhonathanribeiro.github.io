@@ -1,8 +1,71 @@
 {
   "format": "jr-articles-v1",
   "active": true,
-  "revision": "2026-12-15-public-content-review",
+  "revision": "2026-12-15-edicao-extra",
   "items": [
+    {
+      "id": "conab-safra-graos-dezembro-2026",
+      "slug": "conab-safra-graos-dezembro-2026",
+      "file": "conab-safra-graos-dezembro-2026.html",
+      "titulo": "Conab projeta mais grãos, mas produtividade menor na safra 2026/27",
+      "subtitulo": "A projeção chega a 365,3 milhões de toneladas. A expansão da área compensa a queda esperada no rendimento médio por hectare.",
+      "resumo": "A Conab divulgou em 15 de dezembro seu terceiro levantamento para a safra 2026/27.",
+      "categoria": "Agronegócio",
+      "tags": [
+        "Safra",
+        "Conab",
+        "Dados públicos"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/conab-safra-graos-dezembro-2026-capa.svg",
+      "capa_alt": "Ilustração em perspectiva de linhas de cultivo no campo",
+      "seo_titulo": "Conab projeta mais grãos, mas produtividade menor na safra 2026/27",
+      "seo_descricao": "A projeção chega a 365,3 milhões de toneladas. A expansão da área compensa a queda esperada no rendimento médio por hectare.",
+      "publicado_em": "2026-12-15",
+      "atualizado_em": "2026-12-15"
+    },
+    {
+      "id": "irlanda-projeto-ciberseguranca-servicos-essenciais",
+      "slug": "irlanda-projeto-ciberseguranca-servicos-essenciais",
+      "file": "irlanda-projeto-ciberseguranca-servicos-essenciais.html",
+      "titulo": "Irlanda pauta debate sobre cibersegurança em serviços essenciais",
+      "subtitulo": "O Parlamento irlandês incluiu em sua pauta o debate de uma proposta que busca incorporar a diretiva europeia NIS2. O projeto ainda não é lei.",
+      "resumo": "O relatório da comissão de negócios do Parlamento irlandês, datado de 14 de dezembro, colocou o National Cyber Security Bill 2026 na pauta da Câmara para 17 de dezembro.",
+      "categoria": "Cibersegurança",
+      "tags": [
+        "NIS2",
+        "Serviços essenciais",
+        "Regulação"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/irlanda-projeto-ciberseguranca-servicos-essenciais-capa.svg",
+      "capa_alt": "Escudo estilizado sobre fundo azul, alusivo à proteção de serviços essenciais.",
+      "seo_titulo": "Irlanda pauta debate sobre cibersegurança em serviços essenciais",
+      "seo_descricao": "O Parlamento irlandês incluiu em sua pauta o debate de uma proposta que busca incorporar a diretiva europeia NIS2. O projeto ainda não é lei.",
+      "publicado_em": "2026-12-15",
+      "atualizado_em": "2026-12-15"
+    },
+    {
+      "id": "san-diego-ia-insuficiencia-cardiaca-validacao",
+      "slug": "san-diego-ia-insuficiencia-cardiaca-validacao",
+      "file": "san-diego-ia-insuficiencia-cardiaca-validacao.html",
+      "titulo": "UC San Diego pesquisa a segurança da IA na insuficiência cardíaca",
+      "subtitulo": "Pesquisa com financiamento anunciado de até US$ 5,4 milhões vai avaliar a segurança e a precisão de recomendações de IA. Ainda não há aprovação clínica anunciada.",
+      "resumo": "A UC San Diego Health anunciou que vai liderar uma pesquisa para avaliar a segurança e a precisão de recomendações de inteligência artificial no tratamento da insuficiência cardíaca.",
+      "categoria": "Inteligência Artificial",
+      "tags": [
+        "Saúde",
+        "Inteligência artificial",
+        "Pesquisa clínica"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/san-diego-ia-insuficiencia-cardiaca-validacao-capa.svg",
+      "capa_alt": "Coração estilizado e traçado de batimento sobre fundo vinho.",
+      "seo_titulo": "UC San Diego pesquisa a segurança da IA na insuficiência cardíaca",
+      "seo_descricao": "Pesquisa com financiamento anunciado de até US$ 5,4 milhões vai avaliar a segurança e a precisão de recomendações de IA. Ainda não há aprovação clínica anunciada.",
+      "publicado_em": "2026-12-15",
+      "atualizado_em": "2026-12-15"
+    },
     {
       "id": "nasa-polsir-satelites-nuvens-de-gelo",
       "slug": "nasa-polsir-satelites-nuvens-de-gelo",
