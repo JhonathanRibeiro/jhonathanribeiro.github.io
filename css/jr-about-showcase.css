@@ -147,3 +147,29 @@
 @container(max-width:580px){#view-about .ab-impact-grid,#view-about .ab-four,#view-about .ab-nav-rich{grid-template-columns:1fr}#view-about .ab-impact-grid>.ab-feature:last-child{grid-column:auto;display:flex}#view-about .ab-four .ab-milestone h3,#view-about .ab-four .ab-milestone p{min-height:0}#view-about .ab-timeline{grid-template-columns:1fr;gap:0;padding-left:0}#view-about .ab-timeline:before{left:24px;top:30px;bottom:40px;width:2px;height:auto;right:auto}#view-about .ab-timeline:after{display:none}#view-about .ab-step{display:grid;grid-template-columns:49px minmax(0,1fr);column-gap:17px;row-gap:5px;padding:8px 0 20px}#view-about .ab-step-icon{grid-column:1;grid-row:1/4;margin:0}#view-about .ab-step time,#view-about .ab-step h3,#view-about .ab-step p{grid-column:2}#view-about .ab-quality{flex-wrap:wrap}#view-about .ab-quality button{margin-left:0}#view-about .ab-quality .ab-nav-art{width:48px;height:48px}#view-about .ab-stat strong{font-size:26px}}
 #view-about.ab-paused.ab-v2 *,#view-about.ab-paused .ab-v2 *,#view-about.ab-paused .ab-v2 *:after{animation:none!important}
 @media(prefers-reduced-motion:reduce){#view-about:not(.ab-force-motion) .ab-v2 *,#view-about:not(.ab-force-motion) .ab-v2 *:after{animation:none!important;transition:none!important}}
+
+/* Reuse the approved academic celebration scene, with its original motion. */
+#view-about .ab-v2 .ab-art{min-height:280px;display:flex;flex-direction:column;justify-content:center;gap:0;isolation:isolate}
+#view-about .ab-award-top,#view-about .ab-award-bottom{display:flex;justify-content:space-between;padding:0 5%;font:500 10px/1.5 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--ab-muted)}
+#view-about .ab-v2 .ab-art .ab-celebration{width:100%;height:auto;display:block;overflow:hidden}
+#view-about .ac-podium{transform-box:fill-box;transform-origin:center bottom;animation:ac-rise 8s cubic-bezier(.2,.8,.25,1) infinite}
+#view-about .ac-podium-2{animation-delay:-.12s}
+#view-about .ac-podium-1{animation-delay:0s}
+#view-about .ac-podium-3{animation-delay:.22s}
+#view-about .ac-cup{transform-box:fill-box;transform-origin:center bottom;animation:ac-cup-arrive 8s cubic-bezier(.2,.8,.25,1) infinite;filter:drop-shadow(0 0 12px #ffab6377)}
+#view-about .ac-confetti{transform-box:fill-box;transform-origin:center;animation:ac-fall var(--fall,4s) linear var(--delay,0s) infinite}
+#view-about.active .ab-art .ac-podium{animation:ac-rise-v5 7s cubic-bezier(.22,.72,.28,1) infinite!important;animation-play-state:running!important}
+#view-about.active .ab-art .ac-podium-2{animation-delay:0s!important}
+#view-about.active .ab-art .ac-podium-1{animation-delay:.3s!important}
+#view-about.active .ab-art .ac-podium-3{animation-delay:.6s!important}
+#view-about.active .ab-art .ac-cup{animation:ac-cup-v5 7s ease-in-out infinite!important;animation-play-state:running!important}
+#view-about.active .ab-art .ac-bronze-lit,#view-about.active .ab-art .ac-spotlight{animation:ac-spot-v5 7s ease-in-out infinite!important;animation-play-state:running!important}
+#view-about.active .ab-art .ac-floor-glow{animation:ac-glow 1.8s ease-in-out infinite!important}
+#view-about.active .ab-art .ac-wave{animation:ac-wave 3s ease-in-out infinite alternate!important}
+#view-about.active .ab-art .ac-celebration-particles{opacity:1!important;animation:none!important}
+#view-about.active .ab-art .ac-confetti{animation:ac-fall var(--fall,4s) linear var(--delay,0s) infinite!important;animation-play-state:running!important}
+#view-about.ab-paused .ab-v2 .ab-art .ac-podium,#view-about.ab-paused .ab-v2 .ab-art .ac-cup{animation:none!important;transform:none;opacity:1}
+#view-about.ab-paused .ab-v2 .ab-art .ac-spotlight,#view-about.ab-paused .ab-v2 .ab-art .ac-bronze-lit{animation:none!important;opacity:1}
+#view-about.ab-paused .ab-v2 .ab-art .ac-celebration-particles{opacity:0!important}
+#view-about.ab-paused .ab-v2 .ab-art .ac-confetti,#view-about.ab-paused .ab-v2 .ab-art .ac-floor-glow,#view-about.ab-paused .ab-v2 .ab-art .ac-wave{animation:none!important}
+@container(max-width:580px){#view-about .ab-v2 .ab-art{min-height:0}#view-about .ab-award-top,#view-about .ab-award-bottom{font-size:8px}}
