@@ -3,9 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "deploy": "wrangler deploy",
-    "check": "node --check src/index.js",
-    "test": "node --test src/quote-vault.test.js"
+    "check": "node --check src/index.js && node --check src/quote-vault.js && node --check src/quote-vault.test.js && node --check src/quote-model.js",
+    "test": "node --test src/quote-vault.test.js",
+    "predeploy": "npm test && npm run check",
+    "deploy": "wrangler deploy"
   },
   "dependencies": {
     "sanitize-html": "^2.17.0"

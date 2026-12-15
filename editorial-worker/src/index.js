@@ -77,6 +77,16 @@ async function publish(request,token){
  return {commit:co.sha,manifest:updated,entries,removed:p.remove};
 }
 
+async function readLimitedJson(request,limit){
+ if(!request.headers.get("content-type")?.toLowerCase().startsWith("application/json"))fail(415,"Formato inválido.");
+ const reader=request.body?.getReader();if(!reader)return {};
+ let size=0,parts=[];
+ try{while(true){const r=await reader.read();if(r.done)break;size+=r.value.length;if(size>limit){await reader.cancel();fail(413,"Corpo excede o limite.");}parts.push(r.value);}}finally{reader.releaseLock();}
+ if(!size)return {};
+ let parsed;try{parsed=JSON.parse(Buffer.concat(parts.map(x=>Buffer.from(x))).toString("utf8"));}catch{fail(400,"JSON inválido.");}
+ if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))fail(400,"JSON inválido.");
+ return parsed;
+}
 const contactReady=e=>Boolean(e.TURNSTILE_SITE_KEY&&e.TURNSTILE_SECRET_KEY&&e.CONTACT_SCRIPT_URL&&e.CONTACT_SCRIPT_SECRET);
 async function sendContact(request,env){
  if(!contactReady(env))fail(503,"Envio direto ainda indisponível. Use o LinkedIn.");
@@ -97,7 +107,22 @@ async function sendContact(request,env){
 
 export default {async fetch(request,env){try{
  if(request.headers.get("Origin")!==ORIGIN)return response({error:"Origem não permitida."},403);
- const path=new URL(request.url).pathname;if(path.startsWith("/quote-private/")){const action=path.slice(15);if(!["pricing","list","issue","revoke","open","estimate","submit"].includes(action))return response({error:"Rota desconhecida."},404);if(request.method==="OPTIONS")return response({});if(request.method!=="POST")return response({error:"Método não permitido."},405);if(["pricing","list","issue","revoke"].includes(action))await auth(request,env);if(!env.QUOTE_VAULT)return response({error:"Simulador privado ainda não implantado."},503);const raw=await request.text();if(raw.length>100000)return response({error:"Corpo excede o limite."},413);const stub=env.QUOTE_VAULT.get(env.QUOTE_VAULT.idFromName("commercial-v1"));const r=await stub.fetch("https://quote-vault.internal/"+action,{method:"POST",headers:{"Content-Type":"application/json"},body:raw});return response(await r.json(),r.status);}if(["/contact","/contact-config"].includes(path)){if(request.method==="OPTIONS")return response({},200);if(path==="/contact-config"&&request.method==="GET")return response({enabled:contactReady(env),siteKey:contactReady(env)?env.TURNSTILE_SITE_KEY:null,catalogVersion:null});if(path==="/contact"&&request.method==="POST")return response(await sendContact(request,env));return response({error:"Método não permitido."},405);}if(!["/catalog","/publish"].includes(path))return response({error:"Rota desconhecida."},404);
+ const path=new URL(request.url).pathname;if(path.startsWith("/quote-private/")){
+const action=path.slice(15);
+const adminActions=["pricing","pricing-get","list","issue","reissue","revoke","status","purge"];
+if(![...adminActions,"open","verify","estimate","submit"].includes(action))return response({error:"Rota desconhecida."},404);
+if(request.method==="OPTIONS")return response({});
+if(request.method!=="POST")return response({error:"Método não permitido."},405);
+let adminUid=null;
+if(adminActions.includes(action))adminUid=(await auth(request,env)).sub;
+if(!env.QUOTE_VAULT)return response({error:"Simulador privado ainda não implantado."},503);
+const body=await readLimitedJson(request,128*1024);
+// _ip/_adminUid are set after the client body so they cannot be spoofed.
+const payload={...body,_ip:request.headers.get("CF-Connecting-IP")||null,_adminUid:adminUid};
+const stub=env.QUOTE_VAULT.get(env.QUOTE_VAULT.idFromName("commercial-v1"));
+const r=await stub.fetch("https://quote-vault.internal/"+action,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+return response(await r.json(),r.status);
+}if(["/contact","/contact-config"].includes(path)){if(request.method==="OPTIONS")return response({},200);if(path==="/contact-config"&&request.method==="GET")return response({enabled:contactReady(env),siteKey:contactReady(env)?env.TURNSTILE_SITE_KEY:null,catalogVersion:null});if(path==="/contact"&&request.method==="POST")return response(await sendContact(request,env));return response({error:"Método não permitido."},405);}if(!["/catalog","/publish"].includes(path))return response({error:"Rota desconhecida."},404);
  if(request.method==="OPTIONS")return response({},200);
  if((path==="/catalog"&&request.method!=="GET")||(path==="/publish"&&request.method!=="POST"))return response({error:"Método não permitido."},405);
  await auth(request,env);const token=await githubToken(env);

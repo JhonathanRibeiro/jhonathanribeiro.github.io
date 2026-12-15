@@ -4,11 +4,29 @@ function doPost(e) {
   var lock=null;
   try {
     var props=PropertiesService.getScriptProperties(), secret=props.getProperty("CONTACT_SCRIPT_SECRET"), to=props.getProperty("CONTACT_TO");
-    if(!secret||secret.length<32||!to||!e.postData||e.postData.contents.length>24000)return result(false);
+    if(!secret||secret.length<32||!e.postData||e.postData.contents.length>24000)return result(false);
     var p=JSON.parse(e.postData.contents);
     if(typeof p.secret!=="string"||p.secret.length>256)return result(false);
     var a=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,p.secret),b=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,secret),diff=0;
     for(var i=0;i<a.length;i++)diff|=a[i]^b[i];if(diff!==0)return result(false);
+    if(p.kind==="quote-mail"){
+      // Client e-mail for the private quote flow (invite, access code,
+      // confirmation): destination/subject/body come from the Worker.
+      // Nothing is persisted or logged here, so codes/links never land in
+      // Firestore or execution logs. replyTo is optional.
+      var emailRe=/^[A-Za-z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/;
+      if(typeof p.to!=="string"||p.to.length>180||!emailRe.test(p.to))return result(false);
+      if(p.replyTo!==undefined&&p.replyTo!==null&&(typeof p.replyTo!=="string"||p.replyTo.length>180||!emailRe.test(p.replyTo)))return result(false);
+      if(typeof p.subject!=="string"||typeof p.body!=="string")return result(false);
+      var mailSubject=p.subject.replace(/[\r\n]+/g," ").trim();
+      if(!mailSubject||mailSubject.length>200||!p.body.trim()||p.body.length>8000)return result(false);
+      if(MailApp.getRemainingDailyQuota()<1)return result(true,false);
+      var mailOptions={to:p.to,subject:mailSubject,body:p.body,name:"Portfólio JR"};
+      if(p.replyTo)mailOptions.replyTo=p.replyTo;
+      try{MailApp.sendEmail(mailOptions);}catch(err){return result(true,false);}
+      return result(true,true);
+    }
+    if(!to)return result(false);
     if(!/^JR-[A-Z0-9-]{1,36}$/.test(p.reference)||["quote","contact"].indexOf(p.kind)<0||typeof p.name!=="string"||p.name.length>120||typeof p.company!=="string"||p.company.length>120||typeof p.message!=="string"||p.message.length>4000||typeof p.replyTo!=="string"||p.replyTo.length>180||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.replyTo))return result(false);
     if(p.kind==="quote"&&(!p.proposal||!Array.isArray(p.proposal.rows)||p.proposal.rows.length>24))return result(false);
     var subject=p.kind==="quote"?"Portfólio JR — solicitação de proposta":"Portfólio JR — novo contato";

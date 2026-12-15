@@ -1,14 +1,13 @@
-/* Static five-step HTML. This script only binds behavior; no reconstruction of the simulator. */
-let jrStep=1,jrSubmitted=false;
-const jrForm=document.getElementById("direct-contact-form"),jrFormHome=jrForm.parentElement,jrPreview=document.getElementById("printable-proposal");
-function jrMoveForm(parent){if(jrForm.parentElement===parent)return;resetContactChallenge();parent.append(jrForm);}
-function jrScale(v){byId("sim-scale-range").value=String(v);recalculateArchitecture();}
-function jrCapturePreview(){openProposalModal();for(const [a,b,f] of [["quote-preview-name","contact-name","A definir pelo solicitante"],["quote-preview-company","contact-company","Não informada"],["quote-preview-email","contact-email","A definir no envio"],["quote-preview-message","contact-message","Desenvolvimento de solução digital sob medida, conforme o escopo técnico selecionado."]]){const e=byId(a);if(e)e.textContent=byId(b).value||f;}}
-function goToSimStep(n){if(contactBusy)return;jrStep=Math.max(1,Math.min(5,n));for(let i=1;i<=5;i++){byId("sim-step-"+i).hidden=i!==jrStep;const e=byId("stepper-node-"+i);e.classList.toggle("active",i===jrStep);e.classList.toggle("completed",i<jrStep);e.parentElement.setAttribute("aria-current",i===jrStep?"step":"false");}byId("stepper-progress-fill").style.width=((jrStep-1)*25)+"%";byId("quote-step-label").textContent="ETAPA 0"+jrStep+" / 05";byId("quote-prev").disabled=jrStep===1;byId("quote-next").hidden=jrStep===5;recalculateArchitecture();if(jrStep===4)jrCapturePreview();if(jrStep===5){quoteForContact={...currentQuote,payment:byId("quote-payment").value};jrMoveForm(byId("quote-form-slot"));jrForm.classList.add("jr-quote-form");byId("contact-submit").innerHTML='<i data-lucide="rocket" class="w-4 h-4"></i> Enviar Solicitação de Proposta';updateContact();byId("quote-contact-summary").querySelector("button")?.remove();initContact();}if(window.lucide)lucide.createIcons();}
-function jrPrintQuote(){jrCapturePreview();const parent=jrPreview.parentElement;document.body.append(jrPreview);document.body.classList.add("jr-printing");const done=()=>{parent.append(jrPreview);document.body.classList.remove("jr-printing");};window.addEventListener("afterprint",done,{once:true});try{window.print();}catch(e){done();throw e;}}
+/* Public route sync and theme persistence. The quote page is a presentation
+   plus a structured request form (see reference-integration.js); there is no
+   public pricing wizard to bind here. */
 let jrLastView="";
-function jrSyncRoute(){const v=state.currentView;if(v===jrLastView)return;jrLastView=v;if(v==="simulator"){goToSimStep(jrStep);}else if(v==="contact"){jrMoveForm(jrFormHome);jrForm.classList.remove("jr-quote-form");byId("contact-submit").textContent="Enviar mensagem";quoteForContact=null;updateContact();initContact();}if(v==="article")document.querySelectorAll('[data-view="blog"]').forEach(b=>b.classList.add("active"));}
+function jrSyncRoute(){
+  const v=state.currentView;if(v===jrLastView)return;jrLastView=v;
+  if(v==="contact")initContact();
+  if(v==="article")document.querySelectorAll('[data-view="blog"]').forEach(b=>b.classList.add("active"));
+}
 for(const sec of document.querySelectorAll(".view-section"))new MutationObserver(jrSyncRoute).observe(sec,{attributes:true,attributeFilter:["class"]});
-jrForm.addEventListener("submit",()=>{if(state.currentView==="simulator"&&jrStep===5){recalculateArchitecture();quoteForContact={...currentQuote,payment:byId("quote-payment").value};}},true);
-window.addEventListener("load",()=>{jrSyncRoute();if(state.currentView==="simulator")goToSimStep(jrStep);});
-try{const t=localStorage.getItem("jr-public-theme");if(t==="dark"||t==="light"){document.documentElement.classList.toggle("dark",t==="dark");state.theme=t;}}catch{}const jrOldTheme=toggleTheme;toggleTheme=function(){jrOldTheme();try{localStorage.setItem("jr-public-theme",state.theme);}catch{}};
+window.addEventListener("load",jrSyncRoute);
+try{const t=localStorage.getItem("jr-public-theme");if(t==="dark"||t==="light"){document.documentElement.classList.toggle("dark",t==="dark");state.theme=t;}}catch{}
+const jrOldTheme=toggleTheme;toggleTheme=function(){jrOldTheme();try{localStorage.setItem("jr-public-theme",state.theme);}catch{}};
