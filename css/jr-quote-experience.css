@@ -83,3 +83,57 @@ body.jr-reference-root:has(#view-simulator.active) .jr-main-content{max-width:18
 @media(max-width:900px){#view-simulator .jr-q-grid{grid-template-columns:1fr}#view-simulator .jr-q-hero{grid-template-columns:minmax(0,1fr) minmax(0,.45fr);min-height:0}#view-simulator .jr-q-hero-art{max-height:150px}#view-simulator .jr-q-paper-scroll{max-height:430px}#view-simulator .jr-q-choices{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){#view-simulator .jr-q{gap:12px}#view-simulator .jr-q-hero{grid-template-columns:1fr;padding:4px 2px}#view-simulator .jr-q-hero-art{max-height:120px;order:-1}#view-simulator .jr-q-hero h1{font-size:30px}#view-simulator .jr-q-choices,#view-simulator .jr-q-two{grid-template-columns:repeat(2,minmax(0,1fr))}#view-simulator .jr-q-panel{padding:12px}#view-simulator .jr-q-progress{padding:9px 3px}#view-simulator .jr-q-step{font-size:10px}#view-simulator .jr-q-step b{width:27px;height:27px}#view-simulator .jr-q-step:before{top:13px}#view-simulator .jr-q-paper-scroll{min-height:260px;max-height:370px}#view-simulator .jr-q-promises span{font-size:10px;padding:6px}}
 @media(prefers-reduced-motion:reduce){#view-simulator .jr-q *{animation:none!important;transition:none!important}}
+
+/* Approved visual reference — proportions and lighting, scoped to quote intake. */
+html.dark #view-simulator .jr-q{--q-edge:#315064;--q-panel:rgba(13,29,40,.92);--q-soft:rgba(24,44,58,.78);--q-ink:#f1f6fa;--q-muted:#b2c3d0;--q-teal:#54dfcf;--q-blue:#63bff4;--q-glow:rgba(35,190,170,.14);background:radial-gradient(ellipse at 75% 8%,#103c402e,transparent 42%);border-radius:20px}
+#view-simulator .jr-q{gap:16px}
+#view-simulator .jr-q-hero{padding:8px 28px 8px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);min-height:215px;gap:0;overflow:visible}
+#view-simulator .jr-q-hero h1{font-size:clamp(32px,3vw,49px);max-width:none;line-height:1.04;letter-spacing:-.04em;margin:10px 0}
+#view-simulator .jr-q-hero p{font-size:clamp(13px,1.02vw,16px);max-width:66ch}
+#view-simulator .jr-q-hero h1 em{background:linear-gradient(90deg,#73c8f7,#48e0c7);background-clip:text;-webkit-background-clip:text;color:transparent}
+#view-simulator .jr-q-promises{gap:10px;margin-top:13px;flex-wrap:nowrap;width:max-content;max-width:calc(100% + 100px)}
+#view-simulator .jr-q-promises span{font-size:clamp(10px,.74vw,12px);padding:9px 12px;border-radius:8px;white-space:nowrap;background:linear-gradient(130deg,var(--q-glow),var(--q-panel));border-color:color-mix(in srgb,var(--q-teal) 34%,var(--q-edge))}
+#view-simulator .jr-q-promises svg{width:18px;height:18px}
+#view-simulator .jr-q-hero-art{max-height:none;height:clamp(190px,15vw,265px);width:100%;overflow:visible;filter:drop-shadow(0 10px 17px #051b2b66)}
+#view-simulator .jr-q-progress{padding:10px 7.4%;min-height:76px;align-items:center;border-radius:17px;background:var(--q-panel)}
+#view-simulator .jr-q-step{font-size:13px;gap:6px;font-weight:500}
+#view-simulator .jr-q-step b{width:35px;height:35px;font-size:17px;position:relative;z-index:1;border-width:1.5px}
+#view-simulator .jr-q-step:before{top:17px;left:calc(-50% + 22px);width:calc(100% - 44px);height:1px;background:color-mix(in srgb,var(--q-muted) 55%,var(--q-edge))}
+#view-simulator .jr-q-step.current b{background:linear-gradient(135deg,#63f1d8,#26c9b6);color:#103b38;box-shadow:0 0 17px #39e8c95c}
+#view-simulator .jr-q-step.current{font-weight:750}
+#view-simulator .jr-q-grid{grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);gap:15px}
+#view-simulator .jr-q-panel{padding:18px 23px;gap:16px;border-radius:17px}
+#view-simulator .jr-q-panel.jr-q-formpanel{background:linear-gradient(145deg,var(--q-glow),transparent 34%),var(--q-panel);border-color:color-mix(in srgb,var(--q-teal) 55%,var(--q-edge));box-shadow:inset 0 1px 0 #4fd5c54a,0 0 20px #25b9a012}
+#view-simulator .jr-q-panel.jr-q-formpanel:before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(ellipse at 0 0,#48d9c528,transparent 32%);z-index:-1}
+#view-simulator .jr-q-panelhead{gap:13px}
+#view-simulator .jr-q-panelhead>svg{width:32px;height:32px}
+#view-simulator .jr-q-panelhead h2{font-size:clamp(18px,1.35vw,23px);letter-spacing:-.018em}
+#view-simulator .jr-q-panelhead p{font-size:clamp(12px,.84vw,14px);margin-top:4px}
+#view-simulator .jr-q-choices{gap:10px}
+#view-simulator .jr-q-choice{grid-template-columns:30px minmax(0,1fr);gap:13px;min-height:96px;align-items:center;padding:14px 12px;border-radius:12px;background:linear-gradient(145deg,var(--q-soft),var(--q-panel));border-color:color-mix(in srgb,var(--q-edge) 85%,var(--q-blue));box-shadow:inset 0 1px 0 #7bc6e00d}
+#view-simulator .jr-q-choice>svg{width:29px;height:29px;align-self:start;margin-top:2px}
+#view-simulator .jr-q-choice b{font-size:clamp(12px,.92vw,15px);line-height:1.25;margin:0 0 5px;padding-right:0;letter-spacing:-.02em}
+#view-simulator .jr-q-choice small{font-size:clamp(11px,.8vw,13px);line-height:1.38}
+#view-simulator .jr-q-choice:after{width:16px;height:16px;top:10px;right:10px}
+#view-simulator .jr-q-choice.selected:after{font-size:12px;line-height:16px}
+#view-simulator .jr-q-choice.selected{border-color:#48e1ca;background:radial-gradient(ellipse at 0 0,#26bcac38,transparent 90%),var(--q-soft);box-shadow:inset 0 0 17px #37d7c01c,0 0 12px #37d7c023}
+#view-simulator #jr-q-body-0 .jr-q-field{padding-top:11px;border-top:1px solid var(--q-edge);margin-top:15px}
+#view-simulator .jr-q-field{font-size:14px;gap:7px}
+#view-simulator .jr-q-field input,#view-simulator .jr-q-field textarea{font-size:13px;padding:12px}
+#view-simulator #jr-q-summary{min-height:83px}
+#view-simulator .jr-q-count{font-size:11px}
+#view-simulator .jr-q-controls{padding-top:13px}
+#view-simulator .jr-q-btn{font-size:13px;min-height:42px;padding:10px 18px}
+#view-simulator .jr-q-btn.primary{background:linear-gradient(120deg,#156862,#0e8175);border-color:#50d9c0;box-shadow:inset 0 0 10px #60e8c02b,0 0 12px #29bcaa20}
+#view-simulator .jr-q-preview{padding:16px 18px;gap:11px;background:linear-gradient(155deg,#287cac13,transparent 50%),var(--q-panel)}
+#view-simulator .jr-q-pdfbadge{font-size:14px;padding:7px 13px;background:var(--q-glow);border-radius:8px}
+#view-simulator .jr-q-toolbar{padding:9px 13px;min-height:44px}
+#view-simulator .jr-q-toolgroup{font-size:13px;gap:6px}
+#view-simulator .jr-q-toolgroup:nth-child(2){background:var(--q-soft);border-radius:20px;padding-inline:6px}
+#view-simulator .jr-q-tool svg{width:19px;height:19px}
+#view-simulator .jr-q-paper-scroll{padding:8px;min-height:365px;max-height:clamp(365px,43vh,520px);background:color-mix(in srgb,var(--q-panel) 92%,#91a1b3)}
+#view-simulator .jr-q-preview-note{font-size:11px}
+@media(min-width:1200px) and (max-height:820px){#view-simulator .jr-q-hero{min-height:180px;padding-block:3px}#view-simulator .jr-q-hero-art{height:195px}#view-simulator .jr-q-progress{min-height:65px}#view-simulator .jr-q-choice{min-height:86px;padding-block:11px}#view-simulator .jr-q-panel{padding-block:14px;gap:12px}#view-simulator .jr-q-paper-scroll{min-height:310px;max-height:36vh}}
+@media(max-width:1300px){#view-simulator .jr-q-choice{grid-template-columns:24px minmax(0,1fr);gap:7px;padding:10px 8px}#view-simulator .jr-q-choice>svg{width:24px;height:24px}#view-simulator .jr-q-panel{padding:15px}#view-simulator .jr-q-promises{flex-wrap:wrap;max-width:100%}#view-simulator .jr-q-promises span{padding:7px 9px}}
+@media(max-width:900px){#view-simulator .jr-q-hero{padding:5px 4px;min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,.5fr)}#view-simulator .jr-q-hero-art{height:155px}#view-simulator .jr-q-grid{grid-template-columns:1fr}#view-simulator .jr-q-progress{padding:10px 3%}#view-simulator .jr-q-paper-scroll{min-height:300px;max-height:430px}}
+@media(max-width:560px){#view-simulator .jr-q-hero{grid-template-columns:1fr}#view-simulator .jr-q-hero-art{height:125px}#view-simulator .jr-q-hero h1{font-size:30px}#view-simulator .jr-q-step{font-size:10px}#view-simulator .jr-q-step b{width:28px;height:28px;font-size:13px}#view-simulator .jr-q-step:before{top:14px;left:calc(-50% + 17px);width:calc(100% - 34px)}#view-simulator .jr-q-panel{padding:12px}#view-simulator .jr-q-choice{min-height:85px}#view-simulator .jr-q-paper-scroll{min-height:260px;max-height:360px}#view-simulator .jr-q-btn{padding-inline:12px}#view-simulator .jr-q-promises span{font-size:10px}}
