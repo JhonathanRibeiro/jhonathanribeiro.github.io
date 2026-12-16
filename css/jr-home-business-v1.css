@@ -101,3 +101,30 @@ body.jr-reference-root:has(#view-home.active) .jr-main-content{padding:clamp(14p
 @media(max-width:1023px){#view-home #jr-home-kpis .jr-home-kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#view-home #jr-home-kpis .jr-home-kpi:last-child{grid-column:span 2}#view-home #jr-home-kpis .jr-home-kpi.jr-kpi-ready{grid-template-columns:35px minmax(0,1fr);column-gap:9px}#view-home #jr-home-kpis .jr-kpi-ready>strong,#view-home #jr-home-kpis .jr-kpi-ready>.jr-kpi-counter{font-size:25px}}
 @media(max-width:520px){#view-home #jr-home-kpis .jr-home-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#view-home #jr-home-kpis .jr-home-kpi.jr-kpi-ready{grid-template-columns:29px minmax(0,1fr);column-gap:6px;padding:9px;min-height:76px}#view-home #jr-home-kpis .jr-kpi-ready>strong,#view-home #jr-home-kpis .jr-kpi-ready>.jr-kpi-counter{font-size:23px}#view-home .jr-proof-heading>div{padding-left:32px}#view-home .jr-proof-heading>div:before{width:5px;height:16px;box-shadow:9px 0 #2ed7ad}#view-home .jr-proof-award a{margin-left:49px}}
 @media(prefers-reduced-motion:reduce){#view-home #jr-home-kpis .jr-kpi-ready{box-shadow:none}#view-home #jr-home-kpis .jr-kpi-ready>.jr-kpi-symbol{filter:none}}
+
+/* Final polish: stronger legibility and light accents without expanding the proof section. */
+#view-home #jr-home-kpis .jr-kpi-ready{
+  border-color:rgba(var(--jr-kpi-accent),.63);
+  background:radial-gradient(ellipse at 0% 0%,rgba(var(--jr-kpi-accent),.14),transparent 80%),linear-gradient(145deg,rgba(var(--jr-kpi-accent),.07),transparent 70%),var(--bg-secondary);
+  box-shadow:inset 0 1px 0 rgba(var(--jr-kpi-accent),.17),inset 0 -12px 27px rgba(var(--jr-kpi-accent),calc(.035 + var(--jr-kpi-energy)*.09)),0 3px 16px rgba(var(--jr-kpi-accent),calc(.04 + var(--jr-kpi-energy)*.10));
+}
+#view-home #jr-home-kpis .jr-kpi-ready::after{
+  height:2px;opacity:calc(.78 + var(--jr-kpi-energy)*.22);
+  background:linear-gradient(90deg,transparent,rgba(var(--jr-kpi-accent),.62) 24%,rgb(var(--jr-kpi-accent)) 53%,rgba(var(--jr-kpi-accent),.57) 78%,transparent);
+  filter:drop-shadow(0 0 4px rgb(var(--jr-kpi-accent))) drop-shadow(0 0 7px rgba(var(--jr-kpi-accent),.65));
+}
+#view-home #jr-home-kpis .jr-kpi-ready>.jr-kpi-symbol{max-width:50px;padding-right:7px;filter:drop-shadow(0 0 5px rgba(var(--jr-kpi-accent),.65))}
+#view-home #jr-home-kpis .jr-kpi-ready>.jr-kpi-symbol path{stroke-width:1.65}
+#view-home #jr-home-kpis .jr-kpi-ready>span[id^="home-kpi-label-"]{font-weight:550;color:var(--text-primary);opacity:.86;line-height:1.28}
+#view-home #jr-home-kpis .jr-kpi-ready>strong,#view-home #jr-home-kpis .jr-kpi-ready>.jr-kpi-counter{color:var(--text-primary)}
+#view-home .jr-proof-award{border-color:#b994539e;background:linear-gradient(105deg,#b98a5426,transparent 45%,#bc914b17),var(--bg-secondary);box-shadow:inset 0 1px 0 #e6b54d2b,0 3px 16px #b98a5410}
+#view-home .jr-proof-award::after{background:radial-gradient(ellipse at 73% 125%,#f1bf5950,transparent 45%);box-shadow:inset 0 -1px 0 #f1bf599c}
+#view-home .jr-proof-award::before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:0 5% 0 45%;background:repeating-radial-gradient(ellipse at 0% -120%,transparent 0 8px,#dca94b23 9px 10px,transparent 11px 15px);mask-image:linear-gradient(110deg,transparent 12%,#000 62%,transparent 99%);opacity:.7}
+#view-home .jr-proof-award>svg{color:#e7b958;filter:drop-shadow(0 0 7px #e7b95866)}
+#view-home .jr-proof-award a{color:#d9ac56}
+#view-home .jr-proof-award a:hover{text-decoration:underline;text-underline-offset:3px}
+#view-home #jr-film .jr-pipeline-visual{background:radial-gradient(ellipse at 68% 68%,#0d303b80,transparent 44%),radial-gradient(ellipse at 37% 38%,#132b49 0%,#091827 55%,#08121c 100%)}
+#view-home #jr-film .jr-pipeline-stage{border-color:#3f6178;box-shadow:0 18px 42px -23px #03101fbb,inset 0 1px 0 #67b9e21a}
+@media(min-width:1271px){#view-home #jr-home-kpis .jr-home-kpi.jr-kpi-ready{grid-template-columns:clamp(40px,3.4vw,55px) minmax(0,1fr);column-gap:11px}}
+@media(max-width:1270px){#view-home #jr-home-kpis .jr-kpi-ready>.jr-kpi-symbol{padding-right:4px}}
+@media(prefers-reduced-motion:reduce){#view-home #jr-home-kpis .jr-kpi-ready{box-shadow:none}#view-home #jr-home-kpis .jr-kpi-ready::after{filter:none}}
