@@ -118,7 +118,7 @@ async function handleDirectContactSubmit(e){
       button.textContent="Solicitação registrada";
       resetContactChallenge();
     }else{
-      if(!registered||!isQuote&&button.querySelector(".jr-contact-spinner"))button.innerHTML=originalLabel;
+      if(button.querySelector(".jr-contact-spinner"))button.innerHTML=originalLabel;
       if(window.lucide)lucide.createIcons();
       if(contactWidget!==null){contactTokenReady=false;try{turnstile.reset(contactWidget);watchContactChallenge(contactGeneration);}catch{resetContactChallenge();setContactStatus("Renove a verificação para um novo envio.",true);}}
     }
