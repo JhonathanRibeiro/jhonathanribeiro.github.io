@@ -70,10 +70,10 @@ html.dark #view-simulator .jr-q{--q-edge:#304454;--q-panel:rgba(20,29,39,.84);--
 #view-simulator .jr-q-inset{display:grid;gap:8px;border:1px solid var(--q-edge);border-radius:10px;background:var(--q-soft);padding:12px;color:var(--q-muted);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
 #view-simulator .jr-q-inset b{color:var(--q-ink)}
 #view-simulator .jr-q-summary-text{white-space:pre-wrap;overflow-wrap:anywhere}
-#view-simulator .jr-q-submit-slot #direct-contact-form{display:grid!important;gap:10px;padding:0!important;border:none!important;background:none!important;box-shadow:none!important;backdrop-filter:none!important}
-#view-simulator .jr-q-submit-slot #direct-contact-form>:nth-child(-n+3),#view-simulator .jr-q-submit-slot #quote-contact-summary,#view-simulator .jr-q-submit-slot #direct-contact-form a{display:none!important}
-#view-simulator .jr-q-submit-slot #direct-contact-form>*{margin-top:0!important}
-#view-simulator .jr-q-submit-slot #contact-submit{background:linear-gradient(125deg,#0969ba,#087f78)!important;border:1px solid #4cbfac}
+#view-simulator .jr-q-submit-slot #jr-intake-form{display:grid!important;gap:10px;padding:0!important;border:none!important;background:none!important;box-shadow:none!important;backdrop-filter:none!important}
+#view-simulator .jr-q-submit-slot #jr-intake-form>:nth-child(-n+3),#view-simulator .jr-q-submit-slot #jr-intake-quote-contact-summary,#view-simulator .jr-q-submit-slot #jr-intake-form a{display:none!important}
+#view-simulator .jr-q-submit-slot #jr-intake-form>*{margin-top:0!important}
+#view-simulator .jr-q-submit-slot #jr-intake-contact-submit{background:linear-gradient(125deg,#0969ba,#087f78)!important;border:1px solid #4cbfac}
 #view-simulator .jr-q-success{display:grid;gap:10px;padding:15px;border:1px solid var(--q-teal);border-radius:12px;background:var(--q-glow);font-size:14px;line-height:1.5}
 #view-simulator .jr-q-stepbody{animation:jrQEnter .3s ease both}
 @keyframes jrQEnter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
@@ -137,3 +137,12 @@ html.dark #view-simulator .jr-q{--q-edge:#315064;--q-panel:rgba(13,29,40,.92);--
 @media(max-width:1300px){#view-simulator .jr-q-choice{grid-template-columns:24px minmax(0,1fr);gap:7px;padding:10px 8px}#view-simulator .jr-q-choice>svg{width:24px;height:24px}#view-simulator .jr-q-panel{padding:15px}#view-simulator .jr-q-promises{flex-wrap:wrap;max-width:100%}#view-simulator .jr-q-promises span{padding:7px 9px}}
 @media(max-width:900px){#view-simulator .jr-q-hero{padding:5px 4px;min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,.5fr)}#view-simulator .jr-q-hero-art{height:155px}#view-simulator .jr-q-grid{grid-template-columns:1fr}#view-simulator .jr-q-progress{padding:10px 3%}#view-simulator .jr-q-paper-scroll{min-height:300px;max-height:430px}}
 @media(max-width:560px){#view-simulator .jr-q-hero{grid-template-columns:1fr}#view-simulator .jr-q-hero-art{height:125px}#view-simulator .jr-q-hero h1{font-size:30px}#view-simulator .jr-q-step{font-size:10px}#view-simulator .jr-q-step b{width:28px;height:28px;font-size:13px}#view-simulator .jr-q-step:before{top:14px;left:calc(-50% + 17px);width:calc(100% - 34px)}#view-simulator .jr-q-panel{padding:12px}#view-simulator .jr-q-choice{min-height:85px}#view-simulator .jr-q-paper-scroll{min-height:260px;max-height:360px}#view-simulator .jr-q-btn{padding-inline:12px}#view-simulator .jr-q-promises span{font-size:10px}}
+
+/* Security is mounted in a stable, non-animated slot across review and submission. */
+#view-simulator .jr-q-submit-slot{min-width:0;position:relative;isolation:auto;transform:none;animation:none}
+#view-simulator .jr-q-submit-slot #jr-intake-contact-challenge{display:block!important;min-height:65px;overflow:visible;position:relative;transform:none;animation:none}
+#view-simulator .jr-q-submit-slot #jr-intake-contact-challenge iframe{display:block!important;max-width:100%;visibility:visible;opacity:1}
+#view-simulator .jr-q-submit-slot #jr-intake-contact-status{color:var(--q-muted);font-size:12px;line-height:1.5}
+#view-simulator .jr-q[data-step="3"] #jr-intake-form label:has(#jr-intake-contact-consent),
+#view-simulator .jr-q[data-step="3"] #jr-intake-form > div:has(> #jr-intake-contact-submit){display:none!important}
+#view-simulator .jr-q-submit-slot #jr-intake-contact-status button{color:var(--q-teal);cursor:pointer}
