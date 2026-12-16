@@ -12,7 +12,7 @@ function active(){return visible&&!document.hidden&&home.classList.contains('act
 function time(){const t=svg?.getCurrentTime?.();return Number.isFinite(t)?t:(performance.now()-startTime)/1000}
 /* The KPIs share the maquette clock; the source numbers remain unchanged for CMS and accessibility. */
 const kpiRoot=document.getElementById('jr-home-kpis');
-const kpiIcons=['M12 7v5l3 2 M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18','M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M10 3a4 4 0 1 0 0 8a4 4 0 0 0 0-8 M18 8a3 3 0 0 1 0 6 M20 21v-2a4 4 0 0 0-2-3','M3 7l9-4 9 4-9 4-9-4 M3 12l9 4 9-4 M3 17l9 4 9-4','M5 12l4 4L19 6 M21 12a9 9 0 1 1-9-9','M3 17l6-6 4 4 8-8 M15 7h6v6 M3 21h18'];
+const kpiIcons=['M7 3v4 M17 3v4 M4 10h16 M6 5h12a2 2 0 0 1 2 2v13a2 2 0 0 1 -2 2H6a2 2 0 0 1 -2 -2V7a2 2 0 0 1 2 -2','M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M10 3a4 4 0 1 0 0 8a4 4 0 0 0 0-8 M18 8a3 3 0 0 1 0 6 M20 21v-2a4 4 0 0 0-2-3','M3 7l9-4 9 4-9 4-9-4 M3 12l9 4 9-4 M3 17l9 4 9-4','M5 12l4 4L19 6 M21 12a9 9 0 1 1-9-9','M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0 M4 6v12a8 3 0 0 0 16 0V6 M4 12a8 3 0 0 0 16 0'];
 const kpis=[...(kpiRoot?.querySelectorAll('.jr-home-kpi')||[])].map((card,i)=>{
  const value=card.querySelector('strong');if(!value)return null;
  const counter=document.createElement('span');counter.className='jr-kpi-counter';counter.setAttribute('aria-hidden','true');card.insertBefore(counter,value.nextSibling);
