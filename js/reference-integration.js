@@ -87,24 +87,41 @@ async function handleDirectContactSubmit(e){
   if(message.length>4000){setContactStatus("Reduza a descrição para que a solicitação completa caiba no envio.");return;}
   /* kind must stay "contact": the Worker answers 403 to kind:"quote" here. */
   const payload={kind:"contact",requestType:isQuote?"quote-request":"contact",reference,name,company,email,phone,message,consent:contactEl("contact-consent").checked,website:contactEl("contact-trap").value,token};
-  contactBusy=true;stopContactWatch();button.disabled=true;status.textContent=isQuote?"Registrando solicitação de orçamento…":"Registrando solicitação…";
+  contactBusy=true;stopContactWatch();button.disabled=true;
+  const consent=contactEl("contact-consent"),originalLabel=button.innerHTML;
+  consent.disabled=true;button.setAttribute("aria-busy","true");
+  button.classList.add("jr-contact-sending");
+  button.innerHTML='<span class="jr-contact-spinner" aria-hidden="true"></span><span>'+(isQuote?"Enviando orçamento…":"Enviando mensagem…")+'</span>';
+  status.textContent="Enviando sua solicitação. Aguarde a confirmação, não é necessário clicar novamente.";
+  const slowNotice=setTimeout(()=>{if(contactBusy)status.textContent="Sua solicitação ainda está sendo processada. Aguarde a confirmação.";},12000);
+  let registered=false;
   try{
     const r=await fetch(API+"/contact",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}),data=await r.json();
     if(!r.ok||!data.ok)throw Error(typeof data.error==="string"?data.error:"Falha no envio (HTTP "+r.status+").");
-    const sentRef=reference;
-    if(isQuote)document.dispatchEvent(new CustomEvent("jr-quote-intake-result",{detail:{reference:sentRef,mailSent:!!data.mailSent}}));
+    registered=true;const sentRef=payload.reference;
     status.textContent=isQuote
-      ?(data.mailSent?"Solicitação de orçamento enviada":"Solicitação de orçamento registrada; e-mail pendente")+" · "+sentRef+". Vou avaliar sua necessidade e entrar em contato para um alinhamento gratuito de 30 minutos, sem compromisso. O acesso ao simulador, se aplicável, será liberado após essa avaliação — ele não é automático."
+      ?(data.mailSent?"Solicitação de orçamento enviada":"Solicitação de orçamento registrada; notificação por e-mail pendente")+" · "+sentRef+". Vou avaliar sua necessidade e entrar em contato para um alinhamento gratuito de 30 minutos, sem compromisso."
       :(data.mailSent?"Solicitação enviada":"Solicitação registrada; e-mail pendente")+" · "+sentRef;
     showToast(safeText(status.textContent),data.mailSent?"success":"info");
-    if(data.mailSent){
+    if(isQuote&&contactTarget==="quote"){
+      document.dispatchEvent(new CustomEvent("jr-quote-intake-result",{detail:{reference:sentRef,registered:true,mailSent:!!data.mailSent}}));
+    }else if(data.mailSent){
       e.target.reset();reference=newRef();jrSetQuoteRequestMode(false);
-      if(isQuote&&typeof confetti==="function"&&!matchMedia("(prefers-reduced-motion: reduce)").matches)confetti({particleCount:90,spread:65,origin:{y:.75}});
     }
-  }catch(err){status.textContent=err.message;showToast("Não foi possível enviar. Confira a mensagem.","info");}
+    if(data.mailSent&&isQuote&&typeof confetti==="function"&&!matchMedia("(prefers-reduced-motion: reduce)").matches)confetti({particleCount:90,spread:65,origin:{y:.75}});
+  }catch(err){status.textContent="Não foi possível confirmar o envio. "+(err?.message||"Tente novamente.")+" Seus dados foram preservados.";showToast("Não foi possível confirmar o envio. Confira a mensagem.","info");}
   finally{
-    contactBusy=false;button.disabled=true;
-    if(contactWidget!==null){contactTokenReady=false;try{turnstile.reset(contactWidget);watchContactChallenge(contactGeneration);}catch{resetContactChallenge();setContactStatus("Renove a verificação para um novo envio.",true);}}
+    clearTimeout(slowNotice);contactBusy=false;consent.disabled=false;
+    button.removeAttribute("aria-busy");button.classList.remove("jr-contact-sending");
+    button.disabled=true;
+    if(registered&&isQuote&&contactTarget==="quote"){
+      button.textContent="Solicitação registrada";
+      resetContactChallenge();
+    }else{
+      if(!registered||!isQuote&&button.querySelector(".jr-contact-spinner"))button.innerHTML=originalLabel;
+      if(window.lucide)lucide.createIcons();
+      if(contactWidget!==null){contactTokenReady=false;try{turnstile.reset(contactWidget);watchContactChallenge(contactGeneration);}catch{resetContactChallenge();setContactStatus("Renove a verificação para um novo envio.",true);}}
+    }
   }
 }
 
