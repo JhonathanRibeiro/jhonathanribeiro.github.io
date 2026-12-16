@@ -3,6 +3,9 @@
    The private simulator is released manually after a quote request is evaluated. */
 const byId=id=>document.getElementById(id),routeMap={home:"inicio",simulator:"contato/orcamento",portfolio:"projetos",demos:"demos",about:"sobre",method:"metodo",blog:"artigos",contact:"contato"};
 let contactWidget=null,contactBusy=false,contactInitialized=false,reference=newRef(),quoteRequestMode=false;
+let contactTarget="direct";
+function contactEl(id){return byId(contactTarget==="quote"?"jr-intake-"+id:id);}
+function useContactTarget(target){if(contactTarget===target)return true;if(contactBusy)return false;resetContactChallenge();contactTarget=target;return true;}
 function newRef(){return "JR-"+new Date().getFullYear()+"-"+crypto.randomUUID().replaceAll("-","").slice(0,16).toUpperCase();}
 function safeText(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 /* Structured quote request reusing the contact form. The Worker refuses
@@ -13,7 +16,7 @@ function safeText(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<
    forwards them; today they are ignored server-side. */
 function jrSetQuoteRequestMode(on){
   quoteRequestMode=!!on;
-  const box=byId("quote-contact-summary"),button=byId("contact-submit"),label=byId("contact-message-label"),field=byId("contact-message");
+  const box=contactEl("quote-contact-summary"),button=contactEl("contact-submit"),label=contactEl("contact-message-label"),field=contactEl("contact-message");
   box.classList.toggle("hidden",!quoteRequestMode);box.replaceChildren();
   if(quoteRequestMode){
     const title=document.createElement("p");title.className="font-bold";title.textContent="Solicitação de orçamento";
@@ -46,18 +49,18 @@ let contactGeneration=0,turnstileLoad=null;
 function loadContactTurnstile(){if(window.turnstile?.render)return Promise.resolve(window.turnstile);if(turnstileLoad)return turnstileLoad;turnstileLoad=new Promise((resolve,reject)=>{const script=document.createElement("script");const finish=()=>{clearTimeout(timer);if(window.turnstile?.render)resolve(window.turnstile);else reject(Error("O serviço de verificação não inicializou."));};const timer=setTimeout(()=>{script.remove();reject(Error("Tempo limite ao carregar a verificação."));},20000);window.jrContactTurnstileReady=finish;script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=jrContactTurnstileReady";script.async=true;script.onerror=()=>{clearTimeout(timer);script.remove();reject(Error("Não foi possível carregar a verificação de segurança."));};document.head.append(script);}).catch(e=>{turnstileLoad=null;throw e;});return turnstileLoad;}
 let contactWatch=null,contactRetryCount=0,contactTokenReady=false;
 function stopContactWatch(){if(contactWatch!==null){clearInterval(contactWatch);contactWatch=null;}}
-function setContactStatus(message,retry=false){const status=byId("contact-status");status.textContent=message;if(retry){const b=document.createElement("button");b.type="button";b.className="ml-2 underline font-semibold";b.textContent="Refazer verificação";b.onclick=()=>{if(contactBusy)return;contactRetryCount=0;resetContactChallenge();initContact();};status.append(" ",b);}}
-function resetContactChallenge(){contactGeneration++;stopContactWatch();contactTokenReady=false;if(contactWidget!==null&&window.turnstile){try{window.turnstile.remove(contactWidget);}catch{}}contactWidget=null;byId("contact-challenge").replaceChildren();contactInitialized=false;byId("contact-submit").disabled=true;}
-function contactVerificationReady(gen){if(gen!==contactGeneration||contactBusy)return;stopContactWatch();contactTokenReady=true;contactRetryCount=0;byId("contact-submit").disabled=false;setContactStatus("Verificação concluída. Você já pode enviar.");}
-function contactVerificationFailed(gen,message){if(gen!==contactGeneration||contactBusy)return;contactTokenReady=false;byId("contact-submit").disabled=true;setContactStatus(message,true);}
-function watchContactChallenge(gen){stopContactWatch();const started=Date.now();contactWatch=setInterval(()=>{if(gen!==contactGeneration||contactBusy){stopContactWatch();return;}try{if(contactWidget!==null&&window.turnstile?.getResponse(contactWidget)&&!window.turnstile.isExpired?.(contactWidget)){contactVerificationReady(gen);return;}}catch{}if(Date.now()-started>=25000){stopContactWatch();if(contactRetryCount<1){contactRetryCount++;resetContactChallenge();initContact();}else contactVerificationFailed(gen,"A verificação está demorando. Refazer não apaga seus dados. Se persistir, permita o Cloudflare nas proteções do navegador ou tente outro navegador.");}},1000);}
-async function initContact(){if(contactInitialized||contactBusy)return;contactInitialized=true;const gen=++contactGeneration,button=byId("contact-submit");button.disabled=true;contactTokenReady=false;setContactStatus("Preparando verificação de segurança…",true);try{
+function setContactStatus(message,retry=false){const status=contactEl("contact-status");status.textContent=message;if(retry){const b=document.createElement("button");b.type="button";b.className="ml-2 underline font-semibold";b.textContent="Refazer verificação";b.onclick=()=>{if(contactBusy)return;contactRetryCount=0;resetContactChallenge();initContact();};status.append(" ",b);}}
+function resetContactChallenge(){contactGeneration++;stopContactWatch();contactTokenReady=false;if(contactWidget!==null&&window.turnstile){try{window.turnstile.remove(contactWidget);}catch{}}contactWidget=null;contactEl("contact-challenge").replaceChildren();contactInitialized=false;contactEl("contact-submit").disabled=true;}
+function contactVerificationReady(gen){if(gen!==contactGeneration||contactBusy)return;stopContactWatch();contactTokenReady=true;contactRetryCount=0;contactEl("contact-submit").disabled=false;setContactStatus("Verificação concluída. Você já pode enviar.");}
+function contactVerificationFailed(gen,message){if(gen!==contactGeneration||contactBusy)return;contactTokenReady=false;contactEl("contact-submit").disabled=true;setContactStatus(message,true);}
+function watchContactChallenge(gen){stopContactWatch();const started=Date.now();let warned=false;contactWatch=setInterval(()=>{if(gen!==contactGeneration||contactBusy){stopContactWatch();return;}try{if(contactWidget!==null&&window.turnstile?.getResponse(contactWidget)&&!window.turnstile.isExpired?.(contactWidget)){contactVerificationReady(gen);return;}}catch{}if(!warned&&Date.now()-started>=18000){warned=true;setContactStatus("A verificação está demorando. Se necessário, refaça sem perder os dados.",true);}},1000);}
+async function initContact(){if(contactInitialized||contactBusy)return;contactInitialized=true;const gen=++contactGeneration,button=contactEl("contact-submit");button.disabled=true;contactTokenReady=false;setContactStatus("Preparando verificação de segurança…",true);try{
  const r=await fetch(API+"/contact-config",{cache:"no-store",signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error("Serviço de contato retornou HTTP "+r.status+".");const cfg=await r.json();if(!cfg.enabled||!cfg.siteKey)throw Error("Serviço de contato indisponível no momento.");const ts=await loadContactTurnstile();if(gen!==contactGeneration)return;
  // Wait until the existing form has been moved into the visible wizard step and laid out.
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));if(gen!==contactGeneration)return;
- const host=byId("contact-challenge");if(!host.isConnected||!host.getClientRects().length){contactInitialized=false;setContactStatus("Abra a etapa de envio para iniciar a verificação.",true);return;}
+ const host=contactEl("contact-challenge");if(!host.isConnected||!host.getClientRects().length){contactInitialized=false;setContactStatus("Abra a etapa de envio para iniciar a verificação.",true);return;}
  host.replaceChildren();setContactStatus("Verificação em andamento. Você pode refazê-la sem perder os dados.",true);
- contactWidget=ts.render(host,{sitekey:cfg.siteKey,action:"portfolio_contact",theme:"auto",language:"pt-br",appearance:"always",execution:"render",retry:"auto","retry-interval":8000,"refresh-expired":"auto","refresh-timeout":"auto",callback:()=>contactVerificationReady(gen),"expired-callback":()=>{contactVerificationFailed(gen,"Verificação expirada. Aguarde a renovação ou refaça a verificação.");if(gen===contactGeneration&&!contactBusy)watchContactChallenge(gen);},"timeout-callback":()=>{contactVerificationFailed(gen,"A verificação excedeu o tempo limite. Tente novamente.");if(gen===contactGeneration&&!contactBusy)watchContactChallenge(gen);},"error-callback":(code)=>{contactVerificationFailed(gen,"Não foi possível concluir a verificação"+(code?" (código "+String(code)+")":"")+". Tente novamente.");if(gen===contactGeneration&&!contactBusy&&!contactWatch)watchContactChallenge(gen);},"unsupported-callback":()=>{if(gen!==contactGeneration)return;stopContactWatch();contactVerificationFailed(gen,"Este navegador não conseguiu realizar a verificação. Tente outro navegador.");}});
+ contactWidget=ts.render(host,{sitekey:cfg.siteKey,action:"portfolio_contact",theme:"auto",language:"pt-br",appearance:"always",retry:"auto","refresh-expired":"auto",callback:()=>contactVerificationReady(gen),"expired-callback":()=>{contactVerificationFailed(gen,"Verificação expirada. Aguarde a renovação ou refaça a verificação.");if(gen===contactGeneration&&!contactBusy)watchContactChallenge(gen);},"timeout-callback":()=>{contactVerificationFailed(gen,"A verificação excedeu o tempo limite. Tente novamente.");if(gen===contactGeneration&&!contactBusy)watchContactChallenge(gen);},"error-callback":(code)=>{contactVerificationFailed(gen,"Não foi possível concluir a verificação"+(code?" (código "+String(code)+")":"")+". Tente novamente.");if(gen===contactGeneration&&!contactBusy&&!contactWatch)watchContactChallenge(gen);},"unsupported-callback":()=>{if(gen!==contactGeneration)return;stopContactWatch();contactVerificationFailed(gen,"Este navegador não conseguiu realizar a verificação. Tente outro navegador.");}});
  if(!contactTokenReady)watchContactChallenge(gen);
  }catch(e){if(gen!==contactGeneration)return;contactInitialized=false;contactVerificationFailed(gen,e instanceof Error?e.message:"Não foi possível conectar ao serviço de contato.");}}
 async function handleDirectContactSubmit(e){
@@ -65,10 +68,10 @@ async function handleDirectContactSubmit(e){
   if(contactWidget===null){setContactStatus("Verifique a conexão e conclua o desafio de segurança.",true);return;}
   let token="";try{if(!turnstile.isExpired?.(contactWidget))token=turnstile.getResponse(contactWidget);}catch{}
   if(!token){setContactStatus("Conclua a verificação de segurança antes de enviar.",true);return;}
-  const isQuote=quoteRequestMode,button=byId("contact-submit"),status=byId("contact-status");
-  const name=byId("contact-name").value.trim(),company=byId("contact-company").value.trim(),
-        email=byId("contact-email").value.trim(),phone=byId("contact-phone")?.value.trim()||"",
-        description=byId("contact-message").value.trim();
+  const isQuote=quoteRequestMode,button=contactEl("contact-submit"),status=contactEl("contact-status");
+  const name=contactEl("contact-name").value.trim(),company=contactEl("contact-company").value.trim(),
+        email=contactEl("contact-email").value.trim(),phone=contactEl("contact-phone")?.value.trim()||"",
+        description=contactEl("contact-message").value.trim();
   const message=isQuote?[
     "SOLICITAÇÃO DE ORÇAMENTO — avaliação inicial, sem compromisso",
     "Nome: "+name,
@@ -83,7 +86,7 @@ async function handleDirectContactSubmit(e){
   ].join("\n"):(phone?description+"\n\nTelefone/WhatsApp: "+phone:description);
   if(message.length>4000){setContactStatus("Reduza a descrição para que a solicitação completa caiba no envio.");return;}
   /* kind must stay "contact": the Worker answers 403 to kind:"quote" here. */
-  const payload={kind:"contact",requestType:isQuote?"quote-request":"contact",reference,name,company,email,phone,message,consent:byId("contact-consent").checked,website:byId("contact-trap").value,token};
+  const payload={kind:"contact",requestType:isQuote?"quote-request":"contact",reference,name,company,email,phone,message,consent:contactEl("contact-consent").checked,website:contactEl("contact-trap").value,token};
   contactBusy=true;stopContactWatch();button.disabled=true;status.textContent=isQuote?"Registrando solicitação de orçamento…":"Registrando solicitação…";
   try{
     const r=await fetch(API+"/contact",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}),data=await r.json();
