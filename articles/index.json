@@ -1,8 +1,71 @@
 {
   "format": "jr-articles-v1",
   "active": true,
-  "revision": "2026-12-15-trajetoria-em-destaque",
+  "revision": "2026-12-16-edicao-diaria",
   "items": [
+    {
+      "id": "ia-milho-produtividade-nitrogenio",
+      "slug": "ia-milho-produtividade-nitrogenio",
+      "file": "ia-milho-produtividade-nitrogenio.html",
+      "titulo": "IA no milho: produtividade e uso de nitrogênio entram na mesma conta",
+      "subtitulo": "Pesquisa publicada em 9 de dezembro separa ganhos observados em campo de projeções para outras regiões.",
+      "resumo": "Pesquisa publicada em 9 de dezembro separa ganhos observados em campo de projeções para outras regiões.",
+      "categoria": "Agronegócio",
+      "tags": [
+        "IA no agro",
+        "Milho",
+        "Produtividade"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/ia-milho-produtividade-nitrogenio-capa.svg",
+      "capa_alt": "Fileiras de milho vistas em perspectiva, em ilustração editorial",
+      "seo_titulo": "IA no milho: produtividade e uso de nitrogênio entram na mesma conta",
+      "seo_descricao": "Pesquisa publicada em 9 de dezembro separa ganhos observados em campo de projeções para outras regiões.",
+      "publicado_em": "2026-12-16",
+      "atualizado_em": "2026-12-16"
+    },
+    {
+      "id": "metlife-portais-beneficios-exposicao-dados",
+      "slug": "metlife-portais-beneficios-exposicao-dados",
+      "file": "metlife-portais-beneficios-exposicao-dados.html",
+      "titulo": "MetLife confirma exposição de dados em portais de benefícios nos EUA",
+      "subtitulo": "Portais foram restabelecidos, mas a investigação segue e a empresa não detalhou o alcance da exposição.",
+      "resumo": "Portais foram restabelecidos, mas a investigação segue e a empresa não detalhou o alcance da exposição.",
+      "categoria": "Cibersegurança",
+      "tags": [
+        "Segurança digital",
+        "Privacidade",
+        "Seguros"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/metlife-portais-beneficios-exposicao-dados-capa.svg",
+      "capa_alt": "Pastas de benefícios e escudo em ilustração editorial",
+      "seo_titulo": "MetLife confirma exposição de dados em portais de benefícios nos EUA",
+      "seo_descricao": "Portais foram restabelecidos, mas a investigação segue e a empresa não detalhou o alcance da exposição.",
+      "publicado_em": "2026-12-16",
+      "atualizado_em": "2026-12-16"
+    },
+    {
+      "id": "metais-nanofissuras-fadiga-scidac",
+      "slug": "metais-nanofissuras-fadiga-scidac",
+      "file": "metais-nanofissuras-fadiga-scidac.html",
+      "titulo": "Quando uma fissura no metal se fecha: o que a pesquisa mostrou",
+      "subtitulo": "Balanço do Departamento de Energia dos EUA retoma um achado de laboratório e seus limites para a indústria.",
+      "resumo": "Balanço do Departamento de Energia dos EUA retoma um achado de laboratório e seus limites para a indústria.",
+      "categoria": "Ciência e tecnologia",
+      "tags": [
+        "Ciência dos materiais",
+        "Indústria",
+        "Pesquisa"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/metais-nanofissuras-fadiga-scidac-capa.svg",
+      "capa_alt": "Placa metálica dividida por uma fissura estilizada, em ilustração editorial",
+      "seo_titulo": "Quando uma fissura no metal se fecha: o que a pesquisa mostrou",
+      "seo_descricao": "Balanço do Departamento de Energia dos EUA retoma um achado de laboratório e seus limites para a indústria.",
+      "publicado_em": "2026-12-16",
+      "atualizado_em": "2026-12-16"
+    },
     {
       "id": "soyvision-terceiro-lugar-residencia-ia",
       "slug": "soyvision-terceiro-lugar-residencia-ia",
