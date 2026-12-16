@@ -146,3 +146,11 @@ html.dark #view-simulator .jr-q{--q-edge:#315064;--q-panel:rgba(13,29,40,.92);--
 #view-simulator .jr-q[data-step="3"] #jr-intake-form label:has(#jr-intake-contact-consent),
 #view-simulator .jr-q[data-step="3"] #jr-intake-form > div:has(> #jr-intake-contact-submit){display:none!important}
 #view-simulator .jr-q-submit-slot #jr-intake-contact-status button{color:var(--q-teal);cursor:pointer}
+
+/* Feedback only while awaiting the real server response. */
+.jr-contact-spinner{display:inline-block;flex:none;width:19px;height:19px;border:2px solid #ffffff60;border-top-color:#fff;border-radius:50%;animation:jrContactSpin .8s linear infinite}
+@keyframes jrContactSpin{to{transform:rotate(360deg)}}
+#view-simulator #jr-intake-contact-submit.jr-contact-sending,#direct-contact-form #contact-submit.jr-contact-sending{opacity:1!important;cursor:wait;pointer-events:none;position:relative;overflow:hidden;box-shadow:0 0 13px #33c7b43b!important}
+.jr-contact-sending:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 20%,#ffffff18 45%,transparent 70%);background-size:240% 100%;animation:jrContactSweep 1.8s linear infinite}
+@keyframes jrContactSweep{to{background-position:-240% 0}}
+@media(prefers-reduced-motion:reduce){.jr-contact-spinner,.jr-contact-sending:after{animation:none!important}}
