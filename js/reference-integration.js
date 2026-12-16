@@ -251,7 +251,36 @@ function jrArticleShare(a){
   };
   const row=document.createElement("div");row.className="flex justify-end mt-5";row.append(button);return row;
 }
-async function loadArticle(slug){const seq=++articleSeq,root=byId("article-reader");root.textContent="Carregando artigo…";try{const list=await manifest(),a=list.find(x=>x.slug===slug);if(!a)throw Error("Artigo não encontrado.");const r=await fetch(JRSiteUrl("/articles/"+a.file),{cache:"no-store"});if(!r.ok)throw Error("Artigo indisponível.");const raw=await r.text();if(seq!==articleSeq||state.currentView!=="article")return;root.replaceChildren();const meta=document.createElement("p");meta.className="font-mono text-xs text-purple-500";meta.append(document.createTextNode((a.categoria||"Artigo")+" · "));if(a.publicado_em&&jrArticleDate(a.publicado_em)){const time=document.createElement("time");time.dateTime=a.publicado_em;time.dataset.jrPostTime=a.publicado_em;time.textContent=jrArticleDate(a.publicado_em);meta.append(time,document.createTextNode(" · "));}meta.append(document.createTextNode((a.leitura_min||1)+" min de leitura"));const h=document.createElement("h1");h.className="mt-4 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight";h.textContent=a.titulo;const dek=document.createElement("p");dek.className="mt-4 text-lg text-slate-500";dek.textContent=a.subtitulo||a.resumo||"";root.append(meta,h,dek,jrArticleShare(a));const u=articleUrl(a.capa,true);if(u){const img=document.createElement("img");img.src=u;img.alt=a.capa_alt||a.titulo;img.className="w-full rounded-2xl mt-6";root.append(img);}const body=document.createElement("div");body.className="jr-article-body mt-8";body.append(cleanArticle(raw));root.append(body);document.title=a.titulo+" — Jhonathan Ribeiro";}catch(e){if(seq===articleSeq&&state.currentView==="article")root.textContent=e.message;}}
+// Trusted, repository-owned interactive visual for the SoyVision article only.
+function jrMountSoyVisionTimeline(root,body,slug){
+  if(slug!=="soyvision-terceiro-lugar-residencia-ia")return;
+  const src=JRSiteUrl("/portfolio/soyvision-timeline.html");
+  const publicSrc="https://jhonathanribeiro.github.io/portfolio/soyvision-timeline.html";
+  const link=Array.from(body.querySelectorAll("a")).find(a=>a.href===src||a.href===publicSrc);
+  if(!link)return;
+  const parent=link.closest("p")||link;
+  const panel=document.createElement("section");
+  panel.className="rounded-2xl border border-slate-300 dark:border-slate-700 overflow-hidden mt-5 mb-7";
+  panel.style.cssText="min-width:0;width:100%;";
+  panel.setAttribute("aria-label","Cronologia interativa do SoyVision");
+  const bar=document.createElement("div");
+  bar.className="flex flex-wrap items-center justify-between gap-3 p-4";
+  const label=document.createElement("div");
+  const title=document.createElement("strong");title.textContent="48 marcos · 2024–2026";
+  const note=document.createElement("small");note.className="block text-slate-500";note.textContent="Reprodução automática · pausa · visão geral";
+  label.append(title,note);
+  const actions=document.createElement("div");actions.className="flex flex-wrap gap-2";
+  const full=document.createElement("button");
+  full.type="button";full.className="rounded-xl border border-emerald-500/40 px-4 py-2 text-sm font-semibold";full.textContent="⛶ Tela cheia";
+  const external=document.createElement("a");
+  external.href=src;external.target="_blank";external.rel="noopener noreferrer";external.className="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm font-semibold";external.textContent="Abrir em nova aba ↗";
+  actions.append(full,external);bar.append(label,actions);
+  const frame=document.createElement("iframe");frame.src=src;frame.title="Cronologia visual e interativa do SoyVision";frame.loading="lazy";frame.allowFullscreen=true;frame.setAttribute("allow","fullscreen");frame.style.cssText="display:block;width:100%;height:clamp(540px,70vh,760px);border:0;background:#eff1e8;";
+  full.addEventListener("click",async()=>{try{if(frame.requestFullscreen)await frame.requestFullscreen();else window.open(src,"_blank","noopener");}catch{window.open(src,"_blank","noopener");}});
+  panel.append(bar,frame);parent.after(panel);
+  link.target="_blank";link.rel="noopener noreferrer";
+}
+async function loadArticle(slug){const seq=++articleSeq,root=byId("article-reader");root.style.maxWidth=slug==="soyvision-terceiro-lugar-residencia-ia"?"1240px":"";root.textContent="Carregando artigo…";try{const list=await manifest(),a=list.find(x=>x.slug===slug);if(!a)throw Error("Artigo não encontrado.");const r=await fetch(JRSiteUrl("/articles/"+a.file),{cache:"no-store"});if(!r.ok)throw Error("Artigo indisponível.");const raw=await r.text();if(seq!==articleSeq||state.currentView!=="article")return;root.replaceChildren();const meta=document.createElement("p");meta.className="font-mono text-xs text-purple-500";meta.append(document.createTextNode((a.categoria||"Artigo")+" · "));if(a.publicado_em&&jrArticleDate(a.publicado_em)){const time=document.createElement("time");time.dateTime=a.publicado_em;time.dataset.jrPostTime=a.publicado_em;time.textContent=jrArticleDate(a.publicado_em);meta.append(time,document.createTextNode(" · "));}meta.append(document.createTextNode((a.leitura_min||1)+" min de leitura"));const h=document.createElement("h1");h.className="mt-4 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight";h.textContent=a.titulo;const dek=document.createElement("p");dek.className="mt-4 text-lg text-slate-500";dek.textContent=a.subtitulo||a.resumo||"";root.append(meta,h,dek,jrArticleShare(a));const u=articleUrl(a.capa,true);if(u){const img=document.createElement("img");img.src=u;img.alt=a.capa_alt||a.titulo;img.className="w-full rounded-2xl mt-6";root.append(img);}const body=document.createElement("div");body.className="jr-article-body mt-8";body.append(cleanArticle(raw));root.append(body);jrMountSoyVisionTimeline(root,body,slug);document.title=a.titulo+" — Jhonathan Ribeiro";}catch(e){if(seq===articleSeq&&state.currentView==="article")root.textContent=e.message;}}
 const oldHero=initHeroThree;initHeroThree=function(){try{oldHero();}catch{byId("hero-three-container").append("Visualização 3D indisponível neste dispositivo.");}};
 const oldOnload=window.onload;
 window.onload=function(){for(const [id,max] of [["contact-name",120],["contact-company",120],["contact-email",180],["contact-phone",30],["contact-message",4000]])byId(id).maxLength=max;byId("contact-message").minLength=10;oldOnload();readRoute();};
