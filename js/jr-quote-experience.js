@@ -55,6 +55,7 @@ function schedule(){if(queued)return;queued=true;requestAnimationFrame(()=>{queu
 $('jr-q-prevpage').onclick=()=>{page--;showPage(true)};$('jr-q-nextpage').onclick=()=>{page++;showPage(true)};$('jr-q-minus').onclick=()=>{zoom=Math.max(70,zoom-10);showPage()};$('jr-q-plus').onclick=()=>{zoom=Math.min(150,zoom+10);showPage()};
 function file(open){refresh();const blob=pdfBlob(pages),url=URL.createObjectURL(blob);if(open){window.open(url,'_blank','noopener');if(openUrl)URL.revokeObjectURL(openUrl);openUrl=url;setTimeout(()=>{URL.revokeObjectURL(url);if(openUrl===url)openUrl=null},120000)}else{const a=el('a');a.href=url;a.download=ref+'-solicitacao.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}}
 $('jr-q-download').onclick=()=>file(false);$('jr-q-open').onclick=()=>file(true);$('jr-q-final-download').onclick=()=>file(false);
-window.JRQuoteIntake={enter(){if(step===4&&!done&&!mounted)mount();schedule()},leave(){unmount()}};
+window.JRQuoteIntake={enter(){if(!done)loadContactTurnstile().catch(()=>{});if(step===4&&!done&&!mounted)mount();schedule()},leave(){unmount()}};
+if(root.closest('.view-section').classList.contains('active'))loadContactTurnstile().catch(()=>{});
 render();
 })();
