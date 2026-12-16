@@ -56,3 +56,48 @@
 #view-home .jr-business-proof .jr-home-kpi{padding:8px 10px}
 }
 @media(max-width:520px){#view-home .jr-business-proof .jr-home-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#view-home .jr-business-proof .jr-home-kpi:last-child{grid-column:span 2}#view-home .jr-home-free-call{font-size:11px}}
+
+/* Neon proof system, scoped exclusively to the homepage. */
+#view-home #jr-home-kpis.jr-business-proof{gap:clamp(9px,1.25vh,16px)}
+#view-home .jr-proof-heading>div{position:relative;padding-left:43px}
+#view-home .jr-proof-heading>div:before{content:"";position:absolute;left:5px;top:7px;width:7px;height:19px;transform:skewX(-32deg);background:#2ed7ad;box-shadow:12px 0 #2ed7ad}
+#view-home .jr-proof-heading h2{font-size:clamp(22px,1.9vw,30px);line-height:1.15;margin-bottom:3px}
+#view-home .jr-proof-heading p{font-size:clamp(11px,.82vw,13px)}
+#view-home #jr-home-kpis .jr-home-kpi{--jr-kpi-accent:66,167,244;position:relative;min-height:84px;padding:13px 12px;border:1px solid rgba(var(--jr-kpi-accent),.5);border-radius:12px;background:linear-gradient(135deg,rgba(var(--jr-kpi-accent),.13),transparent 85%),var(--bg-secondary);overflow:hidden}
+#view-home #jr-home-kpis .jr-home-kpi:nth-child(2){--jr-kpi-accent:35,211,221}
+#view-home #jr-home-kpis .jr-home-kpi:nth-child(3){--jr-kpi-accent:176,124,249}
+#view-home #jr-home-kpis .jr-home-kpi:nth-child(4){--jr-kpi-accent:60,218,158}
+#view-home #jr-home-kpis .jr-home-kpi:nth-child(5){--jr-kpi-accent:57,224,169}
+#view-home #jr-home-kpis .jr-home-kpi.jr-kpi-ready{display:grid;grid-template-columns:clamp(33px,3.2vw,52px) minmax(0,1fr);grid-template-rows:auto auto;align-content:center;column-gap:12px;row-gap:3px;box-shadow:inset 0 0 26px rgba(var(--jr-kpi-accent),calc(.035 + var(--jr-kpi-energy)*.11)),0 3px 16px rgba(var(--jr-kpi-accent),calc(.04 + var(--jr-kpi-energy)*.08))}
+#view-home #jr-home-kpis .jr-kpi-ready::before{background:radial-gradient(ellipse at 12% 30%,rgba(var(--jr-kpi-accent),.10),transparent 75%);opacity:1}
+#view-home #jr-home-kpis .jr-kpi-ready::after{height:2px;opacity:calc(.62 + var(--jr-kpi-energy)*.38);background-size:100% 100%;background-position:center;filter:drop-shadow(0 0 5px rgb(var(--jr-kpi-accent)))}
+#view-home #jr-home-kpis .jr-kpi-ready>.jr-kpi-symbol{position:static;grid-column:1;grid-row:1/3;align-self:center;justify-self:center;width:100%;max-width:46px;height:auto;padding-right:10px;border-right:1px solid rgba(var(--jr-kpi-accent),.35);border-radius:0;opacity:1;transform:none;filter:drop-shadow(0 0 6px rgba(var(--jr-kpi-accent),.4));color:rgb(var(--jr-kpi-accent))}
+#view-home #jr-home-kpis .jr-kpi-ready>strong,#view-home #jr-home-kpis .jr-kpi-ready>.jr-kpi-counter{grid-column:2;grid-row:1;font-size:clamp(22px,1.95vw,34px);line-height:1.08;letter-spacing:-.035em}
+#view-home #jr-home-kpis .jr-kpi-ready>span[id^="home-kpi-label-"]{grid-column:2;grid-row:2;font-size:clamp(10px,.84vw,13px);line-height:1.28;font-weight:500}
+#view-home #jr-home-kpis .jr-home-kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.18fr);gap:clamp(8px,.9vw,15px)}
+#view-home .jr-proof-award{position:relative;isolation:isolate;overflow:hidden;border-color:#b994537d;border-radius:12px;background:linear-gradient(105deg,#b98a541c,transparent 55%,#bc914b0e),var(--bg-secondary);padding:10px 17px;min-height:55px}
+#view-home .jr-proof-award::after{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(ellipse at 75% 120%,#e6b54d32,transparent 42%);box-shadow:inset 0 -1px 0 #e6b54d55}
+#view-home .jr-proof-award>svg{width:38px;height:34px;padding-right:11px;border-right:1px solid #b994537d;color:#d9aa52;filter:drop-shadow(0 0 6px #d9aa5244)}
+#view-home .jr-proof-award a{color:#d1a34e}
+#view-home .jr-proof-award b{font-size:14px}
+#view-home .jr-proof-award span{font-size:12px}
+#view-home #jr-film .jr-pipeline-visual{background:radial-gradient(ellipse at 53% 45%,#143044 0%,#0a1826 57%,#09131e 100%)}
+#view-home #jr-film .jr-pipeline-stage{box-shadow:0 18px 42px -23px #03101fbb;border-color:#39556a}
+@media(min-width:1024px){
+body.jr-reference-root:has(#view-home.active) .jr-main-content{padding:clamp(14px,1.5vw,25px)!important}
+#view-home #jr-film.jr-pipeline-home{gap:clamp(14px,2vh,25px) clamp(20px,2.4vw,38px);padding-top:0}
+#view-home #jr-film .jr-pipeline-stage{max-width:min(100%,calc(max(260px,var(--pipeline-height,750px) - 335px)*12/7));justify-self:end}
+}
+@media(min-width:1024px) and (max-height:850px){
+#view-home #jr-home-kpis .jr-home-kpi{min-height:70px;padding:9px 10px}
+#view-home #jr-home-kpis .jr-home-kpi.jr-kpi-ready{column-gap:7px;grid-template-columns:32px minmax(0,1fr)}
+#view-home #jr-home-kpis .jr-kpi-ready>strong,#view-home #jr-home-kpis .jr-kpi-ready>.jr-kpi-counter{font-size:clamp(19px,1.8vw,30px)}
+#view-home .jr-proof-heading h2{font-size:22px}
+#view-home .jr-proof-award{min-height:47px;padding:7px 13px}
+#view-home .jr-proof-award span{font-size:11px}
+#view-home #jr-home-kpis.jr-business-proof{gap:8px}
+}
+@media(max-width:1270px) and (min-width:1024px){#view-home #jr-home-kpis .jr-home-kpi.jr-kpi-ready{grid-template-columns:25px minmax(0,1fr);column-gap:6px;padding-inline:7px}#view-home #jr-home-kpis .jr-kpi-ready>.jr-kpi-symbol{padding-right:4px}}
+@media(max-width:1023px){#view-home #jr-home-kpis .jr-home-kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#view-home #jr-home-kpis .jr-home-kpi:last-child{grid-column:span 2}#view-home #jr-home-kpis .jr-home-kpi.jr-kpi-ready{grid-template-columns:35px minmax(0,1fr);column-gap:9px}#view-home #jr-home-kpis .jr-kpi-ready>strong,#view-home #jr-home-kpis .jr-kpi-ready>.jr-kpi-counter{font-size:25px}}
+@media(max-width:520px){#view-home #jr-home-kpis .jr-home-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#view-home #jr-home-kpis .jr-home-kpi.jr-kpi-ready{grid-template-columns:29px minmax(0,1fr);column-gap:6px;padding:9px;min-height:76px}#view-home #jr-home-kpis .jr-kpi-ready>strong,#view-home #jr-home-kpis .jr-kpi-ready>.jr-kpi-counter{font-size:23px}#view-home .jr-proof-heading>div{padding-left:32px}#view-home .jr-proof-heading>div:before{width:5px;height:16px;box-shadow:9px 0 #2ed7ad}#view-home .jr-proof-award a{margin-left:49px}}
+@media(prefers-reduced-motion:reduce){#view-home #jr-home-kpis .jr-kpi-ready{box-shadow:none}#view-home #jr-home-kpis .jr-kpi-ready>.jr-kpi-symbol{filter:none}}
