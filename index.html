@@ -228,7 +228,7 @@
 </style>
 <link rel="stylesheet" href="./css/j7b-jr-home-business-v1.css?v=1"><link rel="stylesheet" href="./css/j7b-jr-quote-experience.css?v=1">
 <link rel="stylesheet" href="./css/j7b-titanium.css?v=4">
-<link rel="stylesheet" href="./css/j7b-cinematic-film.css?v=1">
+<link rel="stylesheet" href="./css/j7b-video-film.css?v=1">
 </head>
 <body class="jr-reference-root font-sans antialiased selection:bg-blue-500 selection:text-white">
 
@@ -441,23 +441,11 @@
       
   </div>
   <div class="jr-pipeline-stage" aria-label="Demonstração cinematográfica ilustrativa: processos empresariais se transformam em soluções digitais através da engenharia de software J7B">
-    <div class="jr-pipeline-stage-top"><span><i></i> SOLUÇÕES DIGITAIS EM MOVIMENTO</span><span class="jr-pipeline-live" id="jr-film-shot" aria-live="off">Processos</span></div>
-    <div class="jr-pipeline-visual j7b-cinematic-visual" id="j7b-cinematic-visual" aria-hidden="true">
-      <div class="j7b-film-shot j7b-film-shot--input" data-shot="input"><div class="j7b-film-camera"><img class="j7b-film-light" src="./assets/j7b-cinematic/input-light.webp" alt="" fetchpriority="high" decoding="async" width="1360" height="850"><img class="j7b-film-dark" src="./assets/j7b-cinematic/input-dark.webp" alt="" decoding="async" width="1360" height="850"></div></div>
-      <div class="j7b-film-shot j7b-film-shot--overview" data-shot="overview"><div class="j7b-film-camera"><img class="j7b-film-light" src="./assets/j7b-cinematic/overview-light.webp" alt=""  decoding="async" width="1360" height="850"><img class="j7b-film-dark" src="./assets/j7b-cinematic/overview-dark.webp" alt="" decoding="async" width="1360" height="850"></div></div>
-      <div class="j7b-film-shot j7b-film-shot--assembly" data-shot="assembly">
-        <div class="j7b-assembly-studio"></div>
-        <div class="j7b-assembly-shadow"></div>
-        <div class="j7b-assembly-camera">
-          <div class="j7b-assembly-halo"></div>
-          <img class="j7b-assembly-part j7b-assembly-base" src="./assets/j7b-cinematic/core-base.webp" alt="" decoding="async" width="840" height="385">
-          <img class="j7b-assembly-part j7b-assembly-glass" src="./assets/j7b-cinematic/core-glass.webp" alt="" decoding="async" width="840" height="385">
-          <img class="j7b-assembly-part j7b-assembly-cap" src="./assets/j7b-cinematic/core-cap.webp" alt="" decoding="async" width="840" height="385">
-        </div>
-      </div>
-      <div class="j7b-film-shot j7b-film-shot--result" data-shot="result"><div class="j7b-film-camera"><img class="j7b-film-light" src="./assets/j7b-cinematic/result-light.webp" alt=""  decoding="async" width="1360" height="850"><img class="j7b-film-dark" src="./assets/j7b-cinematic/result-dark.webp" alt="" decoding="async" width="1360" height="850"></div></div>
-      <canvas class="j7b-film-particles" aria-hidden="true"></canvas>
-      <div class="j7b-film-grade"></div>
+    <div class="jr-pipeline-stage-top"><span><i></i> SOLUÇÕES DIGITAIS EM MOVIMENTO</span></div>
+    <div class="jr-pipeline-visual j7b-video-visual" id="j7b-video-visual" aria-hidden="true">
+      <video class="j7b-hero-video" id="j7b-hero-video" autoplay muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback width="1280" height="720" poster="./assets/j7b-cinematic/video-poster.webp">
+        <source src="./assets/j7b-cinematic/j7b-hero.mp4" type="video/mp4">
+      </video>
     </div>
     <div class="jr-stage-benefits" aria-label="Benefícios para empresas"><span><i data-lucide="check-circle-2"></i> Processos organizados</span><span><i data-lucide="check-circle-2"></i> Menos trabalho manual</span><span><i data-lucide="check-circle-2"></i> Redução de custos</span><span><i data-lucide="check-circle-2"></i> Melhores decisões</span></div>
   </div>
@@ -1139,7 +1127,7 @@ bi:{tag:"Dados",title:"Business Intelligence",desc:"Informações para decisões
   </script>
 <script src="./js/reference-integration.js?v=28"></script><script src="./js/jr-quote-experience.js?v=6"></script>
 <script src="./js/software-diorama.js?v=2"></script><script src="./js/reference-public-ui.js?v=7"></script><script src="./js/reference-profile.js?v=4"></script><script src="./js/jr-page-schema.js?v=6"></script><script src="./js/jr-public-content.js?v=11"></script>
-<script src="./js/jr-cinematic.js?v=2" defer></script><script src="./js/j7b-cinematic-film.js?v=2" defer></script>
+<script src="./js/jr-cinematic.js?v=2" defer></script><script src="./js/j7b-video-film.js?v=1" defer></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
 <script defer src="./js/jr-academic.js?v=5"></script>
 <script defer src="./js/jr-about-top5-v11.js"></script>
