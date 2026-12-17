@@ -1,0 +1,35 @@
+/* J7B cinematic product film — photorealistic render layers, no procedural WebGL models. */
+.jr-reference-root #view-home #jr-film .j7b-cinematic-visual{position:relative;isolation:isolate;aspect-ratio:12/7;overflow:hidden;background:#dedbd8}
+html.dark .jr-reference-root #view-home #jr-film .j7b-cinematic-visual{background:#171717}
+.j7b-cinematic-visual .j7b-film-shot{position:absolute;inset:0;overflow:hidden;opacity:0;visibility:hidden;pointer-events:none;will-change:opacity}
+.j7b-cinematic-visual .j7b-film-shot--input{opacity:1;visibility:visible}
+.j7b-film-camera{position:absolute;inset:0;will-change:transform;transform:scale(1.025);transform-origin:50% 50%}
+.j7b-film-camera img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;user-select:none;pointer-events:none}
+.j7b-film-camera .j7b-film-dark{display:none}
+html.dark .j7b-film-camera .j7b-film-dark{display:block}
+html.dark .j7b-film-camera .j7b-film-light{display:none}
+.j7b-assembly-studio{position:absolute;inset:0;background:radial-gradient(ellipse at 45% 20%,#f8f7f6 0,#e6e3df 37%,#bab6b1 100%);overflow:hidden}
+.j7b-assembly-studio::after{content:"";position:absolute;inset:0;opacity:.55;background:linear-gradient(to bottom,transparent 57%,rgba(255,255,255,.15) 58%,rgba(129,125,119,.17) 100%),radial-gradient(ellipse at 50% 83%,rgba(255,255,255,.67),transparent 53%)}
+html.dark .j7b-assembly-studio{background:radial-gradient(ellipse at 48% 20%,#464648 0,#242425 36%,#111112 91%)}
+html.dark .j7b-assembly-studio::after{background:linear-gradient(to bottom,transparent 58%,#bebebe09 59%,#0000004a 100%),radial-gradient(ellipse at 50% 83%,#b1b1b12e,transparent 52%)}
+.j7b-assembly-shadow{position:absolute;left:24%;right:24%;bottom:7%;height:15%;border-radius:50%;background:radial-gradient(ellipse,#24242464 0,#32323223 44%,transparent 70%);filter:blur(9px);transform:scaleX(1.2);will-change:transform,opacity}
+html.dark .j7b-assembly-shadow{background:radial-gradient(ellipse,#0009 0,#0004 48%,transparent 76%)}
+.j7b-assembly-camera{position:absolute;left:50%;top:0;width:55%;height:100%;transform:translateX(-50%);will-change:transform;isolation:isolate}
+.j7b-assembly-part{position:absolute;left:0;width:100%;height:auto;display:block;user-select:none;pointer-events:none;will-change:transform,top;filter:drop-shadow(0 9px 11px rgba(21,21,21,.16))}
+.j7b-assembly-base{top:54%;z-index:1}
+.j7b-assembly-glass{top:27%;z-index:2;filter:drop-shadow(0 5px 6px rgba(25,25,25,.12))}
+.j7b-assembly-cap{top:2%;z-index:3}
+html.dark .j7b-assembly-part{filter:brightness(.88) contrast(1.10) drop-shadow(0 12px 12px rgba(0,0,0,.45))}
+html.dark .j7b-assembly-glass{filter:brightness(1.03) drop-shadow(0 10px 14px rgba(230,230,230,.14))}
+.j7b-assembly-halo{position:absolute;left:6%;right:6%;top:31%;height:30%;border-radius:50%;background:radial-gradient(ellipse,#ffffff78,transparent 68%);filter:blur(7px);opacity:.32;z-index:0;will-change:opacity}
+html.dark .j7b-assembly-halo{background:radial-gradient(ellipse,#f5f5f563,transparent 70%)}
+.jr-reference-root #view-home #jr-film .j7b-cinematic-visual .j7b-film-particles{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none;mix-blend-mode:screen;opacity:.85}
+.j7b-film-grade{position:absolute;inset:0;z-index:8;pointer-events:none;box-shadow:inset 0 0 58px -30px #5955523d;background:linear-gradient(100deg,#f8f7f512 0,transparent 26%,transparent 83%,#24242408);opacity:.8}
+html.dark .j7b-film-grade{box-shadow:inset 0 0 55px -20px #0009;background:linear-gradient(100deg,#ffffff06,transparent 33%,transparent 70%,#0003)}
+.jr-reference-root #view-home #jr-film .jr-pipeline-stage{border-color:var(--border-subtle);box-shadow:0 17px 45px -27px #29292975}
+html.dark .jr-reference-root #view-home #jr-film .jr-pipeline-stage{border-color:#494a4c;box-shadow:0 18px 42px -23px #000b}
+.jr-reference-root #view-home #jr-film .jr-pipeline-stage-top,.jr-reference-root #view-home #jr-film .jr-stage-benefits{background:var(--bg-secondary);color:var(--text-secondary);border-color:var(--border-subtle)}
+.jr-reference-root #view-home #jr-film .jr-stage-benefits svg{color:var(--jr-accent)}
+.jr-reference-root #view-home #jr-film #jr-film-shot{font:500 10px/1.2 Inter,system-ui,sans-serif;letter-spacing:.035em;color:var(--text-secondary);text-align:right;white-space:nowrap}
+@media(max-width:520px){.j7b-assembly-camera{width:58%}.jr-reference-root #view-home #jr-film #jr-film-shot{font-size:9px}.jr-reference-root #view-home #jr-film .jr-pipeline-stage-top{gap:5px}}
+@media(prefers-reduced-motion:reduce){.j7b-film-shot,.j7b-film-camera,.j7b-assembly-camera,.j7b-assembly-part{will-change:auto}.j7b-cinematic-visual .j7b-film-particles{display:none}}
