@@ -1,4 +1,4 @@
-/* Public route sync and theme persistence. The quote page is a presentation
+/* Public route sync. Theme is chosen for the current page, light on opening. The quote page is a presentation
    plus a structured request form (see reference-integration.js); there is no
    public pricing wizard to bind here. */
 let jrLastView="";
@@ -9,5 +9,5 @@ function jrSyncRoute(){
 }
 for(const sec of document.querySelectorAll(".view-section"))new MutationObserver(jrSyncRoute).observe(sec,{attributes:true,attributeFilter:["class"]});
 window.addEventListener("load",jrSyncRoute);
-try{const t=localStorage.getItem("jr-public-theme");if(t==="dark"||t==="light"){document.documentElement.classList.toggle("dark",t==="dark");state.theme=t;}}catch{}
-const jrOldTheme=toggleTheme;toggleTheme=function(){jrOldTheme();try{localStorage.setItem("jr-public-theme",state.theme);}catch{}};
+// Legacy saved dark themes must not override the light default.
+try{localStorage.removeItem("jr-public-theme");localStorage.removeItem("j7b-theme");}catch{}
