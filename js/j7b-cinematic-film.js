@@ -9,7 +9,7 @@ const shots=['input','overview','assembly','result'].map(name=>({name,el:host.qu
 const starts=[0,4.8,9.2,15.4],ends=[4.8,9.2,15.4,duration],names=['Processos','Engenharia de software','Construção da solução','Software em ação'];
 const canv=host.querySelector('.j7b-film-particles'),ctx=canv?.getContext('2d');
 const assembly=shots[2].el,cap=assembly.querySelector('.j7b-assembly-cap'),glass=assembly.querySelector('.j7b-assembly-glass'),base=assembly.querySelector('.j7b-assembly-base'),rig=assembly.querySelector('.j7b-assembly-camera'),shadow=assembly.querySelector('.j7b-assembly-shadow'),halo=assembly.querySelector('.j7b-assembly-halo');
-let visible=true,raf=0,last=0,elapsed=0,stage=-1,cw=0,ch=0,wasReduced=false;
+let visible=true,raf=0,last=0,elapsed=0,stage=-1,cw=0,ch=0,frameH=0,wasReduced=false;
 root.dataset.renderer='cinematic';
 const clamp=v=>Math.max(0,Math.min(1,v)),smooth=v=>{v=clamp(v);return v*v*(3-2*v)};
 function active(){return visible&&!document.hidden&&home.classList.contains('active')}
@@ -49,9 +49,11 @@ function show(index,opacity,z,progress){
  if(shot.name==='assembly'){
   // The three alpha-matted titanium parts physically move independently.
   const opened=1-smooth((p-.23)/.60),float=Math.sin(p*Math.PI*2)*opened*.65;
-  base.style.top=(48+6*opened).toFixed(2)+'%';
-  glass.style.top=(43-15*opened-float*.45).toFixed(2)+'%';
-  cap.style.top=(36-34*opened-float).toFixed(2)+'%';
+  const h=frameH||host.clientHeight;
+  for(const [part,y] of [[base,48+6*opened],[glass,43-15*opened-float*.45],[cap,36-34*opened-float]]){
+    if(part.style.top!=='0px')part.style.top='0px';
+    part.style.transform='translate3d(0,'+(h*y/100).toFixed(2)+'px,0)';
+  }
   rig.style.transform='translateX(-50%) scale('+(1.01+.045*p).toFixed(4)+')';
   shadow.style.transform='scaleX('+(1.05+.13*(1-opened)).toFixed(3)+')';
   shadow.style.opacity=(.6+.28*(1-opened)).toFixed(3);
@@ -64,8 +66,8 @@ function show(index,opacity,z,progress){
 }
 function hide(index){const el=shots[index].el;el.style.visibility='hidden';el.style.opacity='0';el.style.zIndex='0'}
 function size(){
+ const w=host.clientWidth,h=host.clientHeight,dpr=Math.min(window.devicePixelRatio||1,1.5);frameH=h;
  if(!ctx||!canv)return;
- const w=host.clientWidth,h=host.clientHeight,dpr=Math.min(window.devicePixelRatio||1,1.5);
  if(!w||!h)return;
  let W=Math.round(w*dpr),H=Math.round(h*dpr);
  if(W!==cw||H!==ch){cw=W;ch=H;canv.width=W;canv.height=H;}
@@ -78,7 +80,7 @@ const routes=[
 ];
 function point(path,u){const t=1-u,tt=t*t,uu=u*u;return [(tt*t*path[0]+3*tt*u*path[2]+3*t*uu*path[4]+uu*u*path[6])*cw,(tt*t*path[1]+3*tt*u*path[3]+3*t*uu*path[5]+uu*u*path[7])*ch]}
 function particles(index,t,fade){
- if(!ctx)return;size();if(!cw||!ch)return;
+ if(!ctx)return;if(!cw||!ch)size();if(!cw||!ch)return;
  ctx.clearRect(0,0,cw,ch);if(reduced.matches)return;
  const dark=document.documentElement.classList.contains('dark'),strength=(dark?.62:.28)*(1-.42*fade); 
  const rr=Math.max(.68,cw/950),paths=routes[index];
@@ -108,7 +110,7 @@ function render(){
  root.style.setProperty('--pipeline-progress',(t/duration).toFixed(4));
 }
 function fit(){if(!home.classList.contains('active'))return;const top=root.getBoundingClientRect().top+window.scrollY,main=root.closest('.jr-main-content'),bottom=main?parseFloat(getComputedStyle(main).paddingBottom)||12:12;const available=Math.floor((window.visualViewport?.height||window.innerHeight)-top-bottom-1);if(available>220)root.style.setProperty('--pipeline-height',available+'px');size()}
-function tick(now){raf=0;if(!active()||reduced.matches){last=0;return;}if(last)elapsed+=Math.min((now-last)/1000,.05);last=now;render();raf=requestAnimationFrame(tick)}
+function tick(now){raf=0;if(!active()||reduced.matches){last=0;return;}if(last)elapsed+=Math.max(0,(now-last)/1000);last=now;render();raf=requestAnimationFrame(tick)}
 function sync(){
  fit();
  if(reduced.matches){if(raf)cancelAnimationFrame(raf);raf=0;last=0;staticFrame();wasReduced=true;return}
