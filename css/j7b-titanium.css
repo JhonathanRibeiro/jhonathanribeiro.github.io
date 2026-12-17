@@ -1,0 +1,34 @@
+/* J7B Software — titanium/graphite, public interface only. */
+:root{--j7b-black:#171717;--j7b-graphite:#2c2d2f;--j7b-titanium:#c2c3c5;--j7b-white:#ffffff;--jr-graphite:#171717;--jr-ice:#f5f5f5;--jr-tech:#77787a;--jr-link:#494a4c;--jr-slate:#737477}
+body.jr-reference-root{--bg-primary:#f5f5f5;--bg-secondary:#ffffff;--bg-glass:rgba(255,255,255,.88);--border-subtle:#d4d4d5;--text-primary:#171717;--text-secondary:#515255;--grid-line:rgba(44,45,47,.042);--jr-accent:#424345;--jr-link-ink:#414244;--j7b-card-line:#c8c9cb;--j7b-brand-metal:#55565a}
+html.dark body.jr-reference-root{--bg-primary:#171717;--bg-secondary:#232426;--bg-glass:rgba(34,35,37,.88);--border-subtle:#414244;--text-primary:#f6f6f6;--text-secondary:#b9babc;--grid-line:rgba(194,195,197,.044);--jr-accent:#d0d1d2;--jr-link-ink:#d8d9da;--j7b-card-line:#494a4c;--j7b-brand-metal:#c2c3c5}
+.jr-reference-root .j7b-brand-avatar{border-radius:50%;display:block;flex-shrink:0;object-fit:cover;background:#171717;border:1px solid #bfc0c2;box-shadow:0 8px 20px -12px #17171799;width:62px;height:62px}
+.jr-reference-root .j7b-brand-avatar-mobile{width:44px;height:44px}
+.jr-reference-root .j7b-brand-name{font-family:Montserrat,Inter,sans-serif;font-weight:700;font-size:20px;line-height:1.12;color:var(--text-primary);letter-spacing:-.065em;white-space:nowrap}
+.jr-reference-root .j7b-brand-name span{font-size:10px;font-weight:600;letter-spacing:.13em;color:var(--j7b-brand-metal);margin-left:2px}
+.jr-reference-root .j7b-brand-description{font-size:11px;line-height:1.5;color:var(--text-secondary);margin-top:4px}
+.jr-reference-root .j7b-founder{padding-top:10px;margin-top:12px;border-top:1px solid var(--border-subtle)}
+.jr-reference-root .j7b-founder-photo{width:29px;height:29px;flex-shrink:0;object-fit:cover;border-radius:50%;filter:grayscale(1);border:1px solid var(--border-subtle)}
+.jr-reference-root .j7b-founder h2{font-family:Inter,system-ui,sans-serif!important;letter-spacing:0!important}
+#jr-mobile-header .j7b-brand-name{font-size:17px}
+.jr-reference-root .nav-item.active,.jr-reference-root .sim-option-card.selected,.jr-reference-root .sim-core-btn.selected{color:var(--text-primary)!important;background:linear-gradient(105deg,#99999920,#99999908)!important;border-color:var(--j7b-card-line)!important;box-shadow:inset 3px 0 0 var(--j7b-brand-metal)!important}
+.jr-reference-root .glass-panel{border-color:var(--border-subtle);background:var(--bg-glass);backdrop-filter:blur(16px)}
+.jr-reference-root button.bg-blue-600,.jr-reference-root a.bg-blue-600{background:linear-gradient(140deg,#414244,#212223)!important;color:#fff!important;border:1px solid #494a4c;box-shadow:0 6px 16px -10px #171717a0}
+.jr-reference-root button.bg-blue-600:hover,.jr-reference-root a.bg-blue-600:hover{background:#494a4c!important;color:#fff!important}
+html.dark .jr-reference-root button.bg-blue-600,html.dark .jr-reference-root a.bg-blue-600{background:linear-gradient(135deg,#e1e1e2,#a8a9ab)!important;color:#171717!important;border-color:#c2c3c5;box-shadow:0 8px 20px -12px #c2c3c575}
+html.dark .jr-reference-root button.bg-blue-600:hover,html.dark .jr-reference-root a.bg-blue-600:hover{background:#f2f2f2!important}
+.jr-reference-root #view-home #jr-home-kpis .jr-home-kpi{--jr-kpi-accent:105,106,108!important;border-color:var(--j7b-card-line)!important;background:radial-gradient(ellipse at 0% 0%,#b7b7b91f,transparent 72%),linear-gradient(145deg,#9c9c9d12,transparent 75%),var(--bg-secondary)!important}
+html.dark .jr-reference-root #view-home #jr-home-kpis .jr-home-kpi{--jr-kpi-accent:194,195,197!important}
+.jr-reference-root #view-home #jr-film .jr-pipeline-stage{border-color:#545557;box-shadow:0 18px 42px -23px #17171790,inset 0 1px 0 #c2c3c51a;overflow:hidden}
+.jr-reference-root #jr-film .jr-pipeline-visual{background:radial-gradient(ellipse at center,#1a2f40,#101d2b 68%,#111a25)}
+.jr-reference-root #jr-film .jr-pipeline-stage-top,.jr-reference-root #jr-film .jr-stage-benefits{background:var(--bg-secondary);color:var(--text-secondary);border-color:var(--border-subtle)}
+.jr-reference-root #jr-film .jr-stage-benefits i,.jr-reference-root #jr-film .jr-stage-benefits svg{color:var(--jr-accent)}
+.jr-reference-root .jr-pipeline-stage-top span{color:var(--text-secondary)}
+.jr-reference-root .glass-card-hover:hover{border-color:var(--j7b-brand-metal)}
+@media(max-width:360px){.j7b-brand-name span{letter-spacing:.06em}.j7b-brand-avatar-mobile{width:38px!important;height:38px!important}}
+
+/* A crisp metallic indicator keeps selected and keyboard-focused controls distinguishable. */
+.jr-reference-root .stepper-circle.active,.jr-reference-root .stepper-circle.completed{background:var(--j7b-brand-metal)!important;color:#fff!important}
+html.dark .jr-reference-root .stepper-circle.active,html.dark .jr-reference-root .stepper-circle.completed{color:#171717!important}
+.jr-reference-root #view-simulator .jr-quote-form #contact-submit{background:#2c2d2f!important;color:white!important}
+html.dark .jr-reference-root #view-simulator .jr-quote-form #contact-submit{background:#c2c3c5!important;color:#171717!important}
