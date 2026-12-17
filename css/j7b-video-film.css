@@ -5,4 +5,8 @@
 html.dark .jr-reference-root #view-home #jr-film .jr-pipeline-stage{border-color:#494a4c;box-shadow:0 18px 42px -23px #000b}
 .jr-reference-root #view-home #jr-film .jr-pipeline-stage-top,.jr-reference-root #view-home #jr-film .jr-stage-benefits{background:var(--bg-secondary);color:var(--text-secondary);border-color:var(--border-subtle)}
 .jr-reference-root #view-home #jr-film .jr-stage-benefits svg{color:var(--jr-accent)}
-@media(prefers-reduced-motion:reduce){.jr-reference-root #view-home #jr-film .j7b-video-visual .j7b-hero-video{visibility:hidden}}
+/* A recovery control appears only if autoplay is blocked or motion is disabled. */
+.jr-reference-root #view-home #jr-film .j7b-video-retry{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);min-height:44px;padding:11px 18px;border:1px solid #ffffff65;border-radius:9px;background:#202124e6;color:#fff;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 6px 24px #0005;white-space:nowrap}
+.jr-reference-root #view-home #jr-film .j7b-video-retry[hidden]{display:none!important}
+.jr-reference-root #view-home #jr-film .j7b-video-retry:focus-visible{outline:2px solid #fff;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){.jr-reference-root #view-home #jr-film .j7b-video-visual:not([data-motion-override]) .j7b-hero-video{visibility:hidden}}
