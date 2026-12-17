@@ -32,3 +32,10 @@ html.dark .jr-reference-root #view-home #jr-home-kpis .jr-home-kpi{--jr-kpi-acce
 html.dark .jr-reference-root .stepper-circle.active,html.dark .jr-reference-root .stepper-circle.completed{color:#171717!important}
 .jr-reference-root #view-simulator .jr-quote-form #contact-submit{background:#2c2d2f!important;color:white!important}
 html.dark .jr-reference-root #view-simulator .jr-quote-form #contact-submit{background:#c2c3c5!important;color:#171717!important}
+
+/* The profile image callback expects its fallback sibling, not the identity text. */
+.jr-reference-root .j7b-founder>div:last-child{display:block}
+.jr-reference-root #view-home #jr-film .jr-stage-benefits{background:#232426;color:#e9e9e9;border-color:#494a4c}
+.jr-reference-root #view-home #jr-film .jr-stage-benefits svg{color:#c2c3c5}
+.jr-reference-root #view-home .jr-proof-award a{color:var(--jr-link-ink)!important}
+.jr-reference-root #view-home .jr-proof-award>svg{color:var(--j7b-brand-metal)!important}
