@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <script>try{if(localStorage.getItem("j7b-theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script>
@@ -228,7 +227,7 @@
 @media(prefers-reduced-motion:reduce){#jr-home-kpis .jr-kpi-ready{transition:none;box-shadow:none}#jr-home-kpis .jr-kpi-ready::after{display:none}#jr-home-kpis .jr-kpi-ready.jr-kpi-counting>strong{opacity:1}#jr-home-kpis .jr-kpi-ready.jr-kpi-counting>.jr-kpi-counter{display:none}#jr-home-kpis .jr-kpi-symbol{transform:none}}
 </style>
 <link rel="stylesheet" href="./css/j7b-jr-home-business-v1.css?v=1"><link rel="stylesheet" href="./css/j7b-jr-quote-experience.css?v=1">
-<link rel="stylesheet" href="./css/j7b-titanium.css?v=2">
+<link rel="stylesheet" href="./css/j7b-titanium.css?v=3">
 </head>
 <body class="jr-reference-root font-sans antialiased selection:bg-blue-500 selection:text-white">
 
@@ -238,8 +237,8 @@
   <!-- Mobile Top Header -->
   <header id="jr-mobile-header" class="lg:hidden sticky top-0 z-40 glass-panel border-b px-4 py-3 flex items-center justify-between">
     <div class="flex items-center gap-3">
-      <img src="./assets/j7b-brand.webp" alt="J7B Software" class="j7b-brand-avatar j7b-brand-avatar-mobile" width="44" height="44">
-      <div class="min-w-0"><div class="j7b-brand-name">J7B <span>SOFTWARE</span></div><p data-jr-public-name class="text-[11px] text-slate-500 dark:text-slate-400">Jhonathan Ribeiro</p></div>
+      <div class="shrink-0"><img data-jr-public-photo src="./assets/profile-cropped.svg" alt="Jhonathan Ribeiro" class="j7b-personal-photo j7b-personal-photo-mobile" width="42" height="42"></div>
+      <div class="min-w-0"><div data-jr-public-name class="j7b-personal-name j7b-mobile-personal-name">Jhonathan Ribeiro</div><p class="j7b-mobile-affiliation">J7B Software</p></div>
     </div>
     <div class="flex items-center gap-2">
       <button onclick="toggleTheme()" aria-label="Alternar tema" class="p-2.5 rounded-xl glass-panel text-slate-600 dark:text-slate-300 hover:text-blue-500">
@@ -281,13 +280,13 @@
       <!-- Profile Identity Block -->
       <div>
         <div class="j7b-sidebar-identity mb-5">
-          <div class="flex items-center gap-3.5">
-            <img src="./assets/j7b-brand.webp" alt="Logotipo J7B Software" class="j7b-brand-avatar" width="62" height="62">
-            <div class="min-w-0"><div class="j7b-brand-name">J7B <span>SOFTWARE</span></div><p class="j7b-brand-description">Engenharia de software</p></div>
+          <div class="j7b-personal-identity flex items-center gap-3.5">
+            <div class="shrink-0"><img data-jr-public-photo src="./assets/profile-cropped.svg" alt="Jhonathan Ribeiro" class="j7b-personal-photo" width="56" height="56"></div>
+            <div class="min-w-0"><h2 data-jr-public-name class="j7b-personal-name">Jhonathan Ribeiro</h2><p data-jr-profile="titulo" class="j7b-personal-role">Desenvolvedor Full Stack</p></div>
           </div>
-          <div class="j7b-founder flex items-center gap-2.5">
-            <div class="shrink-0"><img data-jr-public-photo src="./assets/profile-cropped.svg" alt="Jhonathan Ribeiro" class="j7b-founder-photo"></div>
-            <div class="min-w-0"><h2 data-jr-public-name class="text-xs font-bold">Jhonathan Ribeiro</h2><p data-jr-profile="titulo" class="text-[11px] text-slate-600 dark:text-slate-400">Desenvolvedor Full Stack</p></div>
+          <div class="j7b-affiliated-brand flex items-center gap-2.5">
+            <img src="./assets/j7b-brand.webp" alt="Logotipo J7B Software" class="j7b-brand-avatar j7b-affiliated-avatar" width="38" height="38">
+            <div class="min-w-0"><div class="j7b-brand-name">J7B <span>SOFTWARE</span></div><p class="j7b-brand-description">Engenharia de software</p></div>
           </div>
         </div>
 
@@ -961,7 +960,6 @@ bi:{tag:"Dados",title:"Business Intelligence",desc:"Informações para decisões
       const html = document.documentElement;
       const isDark = html.classList.toggle('dark');
       state.theme = isDark ? 'dark' : 'light';
-      try { localStorage.setItem('j7b-theme', state.theme); } catch(e) {}
 
       const label = document.getElementById('theme-label');
       if (label) {
