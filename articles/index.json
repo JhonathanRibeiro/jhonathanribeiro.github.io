@@ -1,8 +1,71 @@
 {
   "format": "jr-articles-v1",
   "active": true,
-  "revision": "soyvision-2026-12-16-visual",
+  "revision": "editorial-2026-12-17",
   "items": [
+    {
+      "id": "dados-agricolas-europa-ia-no-campo",
+      "slug": "dados-agricolas-europa-ia-no-campo",
+      "file": "dados-agricolas-europa-ia-no-campo.html",
+      "titulo": "Por que a Europa quer conectar os dados do campo",
+      "subtitulo": "Relatório europeu de 11 de dezembro descreve a fragmentação dos dados agrícolas e ambientais, um obstáculo para ampliar o uso de IA.",
+      "resumo": "Relatório europeu de 11 de dezembro descreve a fragmentação dos dados agrícolas e ambientais, um obstáculo para ampliar o uso de IA.",
+      "categoria": "Agronegócio",
+      "tags": [
+        "IA no agro",
+        "Dados agrícolas",
+        "Europa"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/dados-agricolas-europa-ia-no-campo-capa.svg",
+      "capa_alt": "Ilustração de uma paisagem agrícola em camadas conectadas",
+      "seo_titulo": "Por que a Europa quer conectar os dados do campo",
+      "seo_descricao": "Relatório europeu de 11 de dezembro descreve a fragmentação dos dados agrícolas e ambientais, um obstáculo para ampliar o uso de IA.",
+      "publicado_em": "2026-12-17",
+      "atualizado_em": "2026-12-17"
+    },
+    {
+      "id": "allstate-incidente-continuidade-servicos",
+      "slug": "allstate-incidente-continuidade-servicos",
+      "file": "allstate-incidente-continuidade-servicos.html",
+      "titulo": "Allstate relata interrupções após conter incidente cibernético",
+      "subtitulo": "A seguradora detectou atividade suspeita em novembro e divulgou o caso em 15 de dezembro; o alcance segue em investigação.",
+      "resumo": "A seguradora detectou atividade suspeita em novembro e divulgou o caso em 15 de dezembro; o alcance segue em investigação.",
+      "categoria": "Cibersegurança",
+      "tags": [
+        "Segurança digital",
+        "Continuidade operacional",
+        "Seguros"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/allstate-incidente-continuidade-servicos-capa.svg",
+      "capa_alt": "Ilustração de um escudo à frente de um painel de atendimento",
+      "seo_titulo": "Allstate relata interrupções após conter incidente cibernético",
+      "seo_descricao": "A seguradora detectou atividade suspeita em novembro e divulgou o caso em 15 de dezembro; o alcance segue em investigação.",
+      "publicado_em": "2026-12-17",
+      "atualizado_em": "2026-12-17"
+    },
+    {
+      "id": "esa-transporte-astronautas-roma-2026",
+      "slug": "esa-transporte-astronautas-roma-2026",
+      "file": "esa-transporte-astronautas-roma-2026.html",
+      "titulo": "Europa dá primeiro passo para levar seus astronautas ao espaço",
+      "subtitulo": "Países da ESA realocam €260 milhões para preparar transporte tripulado e reforçar projetos lunares; o programa completo ainda não foi aprovado.",
+      "resumo": "Países da ESA realocam €260 milhões para preparar transporte tripulado e reforçar projetos lunares; o programa completo ainda não foi aprovado.",
+      "categoria": "Tecnologia espacial",
+      "tags": [
+        "ESA",
+        "Exploração espacial",
+        "Lua"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/esa-transporte-astronautas-roma-2026-capa.svg",
+      "capa_alt": "Ilustração de uma cápsula em órbita, com a Terra ao fundo",
+      "seo_titulo": "Europa dá primeiro passo para levar seus astronautas ao espaço",
+      "seo_descricao": "Países da ESA realocam €260 milhões para preparar transporte tripulado e reforçar projetos lunares; o programa completo ainda não foi aprovado.",
+      "publicado_em": "2026-12-17",
+      "atualizado_em": "2026-12-17"
+    },
     {
       "id": "ia-milho-produtividade-nitrogenio",
       "slug": "ia-milho-produtividade-nitrogenio",
