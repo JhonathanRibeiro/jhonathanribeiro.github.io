@@ -154,3 +154,75 @@ html.dark #view-simulator .jr-q{--q-edge:#4c4c4c;--q-panel:rgba(27,27,27,.92);--
 .jr-contact-sending:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 20%,#ffffff18 45%,transparent 70%);background-size:240% 100%;animation:jrContactSweep 1.8s linear infinite}
 @keyframes jrContactSweep{to{background-position:-240% 0}}
 @media(prefers-reduced-motion:reduce){.jr-contact-spinner,.jr-contact-sending:after{animation:none!important}}
+
+
+/* Quote layout follows the available content width, not the viewport (the sidebar takes space). */
+#view-simulator,#view-simulator #jr-new-configurator,#view-simulator .jr-q-grid,
+#view-simulator .jr-q-grid>*{min-width:0;max-width:100%}
+#view-simulator #jr-new-configurator{container-type:inline-size}
+#view-simulator .jr-q-hero>div,#view-simulator .jr-q-panelhead>div,
+#view-simulator .jr-q-content>* ,#view-simulator .jr-q-choice>div,
+#view-simulator .jr-q-viewer,#view-simulator .jr-q-paper-scroll{min-width:0}
+#view-simulator .jr-q-hero h1{color:var(--q-ink)}
+#view-simulator .jr-q-promises{width:auto;max-width:100%;flex-wrap:wrap}
+#view-simulator .jr-q-promises span{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+#view-simulator .jr-q-formpanel{scroll-margin-top:88px}
+#view-simulator .jr-q-choice b{overflow-wrap:anywhere;padding-right:16px}
+#view-simulator .jr-q-choice small,#view-simulator .jr-q-panelhead p{overflow-wrap:anywhere}
+#view-simulator .jr-q-btn{min-width:0;white-space:normal;text-align:center}
+#view-simulator .jr-q-controls>*{min-width:0}
+#view-simulator .jr-q-submit-slot,#view-simulator .jr-q-submit-slot #jr-intake-form{min-width:0;max-width:100%}
+#view-simulator .jr-q-submit-slot #jr-intake-contact-submit{width:100%;justify-content:center;white-space:normal;min-height:44px}
+#view-simulator .jr-q-submit-slot #jr-intake-contact-challenge{min-width:0;max-width:100%}
+#view-simulator .jr-q-paper-scroll{overscroll-behavior-x:contain}
+@container (max-width:1020px){
+  #view-simulator .jr-q-grid{grid-template-columns:minmax(0,1fr)}
+  #view-simulator .jr-q-hero{min-height:0;padding:10px 4px;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);overflow:hidden}
+  #view-simulator .jr-q-hero-art{height:auto;max-height:165px}
+  #view-simulator .jr-q-choices{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #view-simulator .jr-q-paper-scroll{min-height:260px;max-height:440px}
+}
+@container (max-width:600px){
+  #view-simulator .jr-q{gap:12px}
+  #view-simulator .jr-q-hero{grid-template-columns:minmax(0,1fr);padding:8px 2px 2px;gap:8px}
+  #view-simulator .jr-q-hero h1{font-size:clamp(26px,7.5cqw,36px);line-height:1.12;margin:8px 0}
+  #view-simulator .jr-q-hero p{font-size:14px;line-height:1.5}
+  #view-simulator .jr-q-desktop-break{display:none}
+  #view-simulator .jr-q-hero-art{order:0;height:100px;max-height:100px;max-width:100%;justify-self:center}
+  #view-simulator .jr-q-promises{gap:6px;margin-top:10px}
+  #view-simulator .jr-q-promises span{font-size:11px;line-height:1.35;padding:7px 9px}
+  #view-simulator .jr-q-progress{padding:10px 4px;min-height:64px;border-radius:12px}
+  #view-simulator .jr-q-step{font-size:11px;gap:4px;min-height:44px;line-height:1.2}
+  #view-simulator .jr-q-step b{width:28px;height:28px;font-size:13px}
+  #view-simulator .jr-q-step:before{top:14px;left:calc(-50% + 17px);width:calc(100% - 34px)}
+  #view-simulator .jr-q-panel{padding:12px;gap:12px;border-radius:14px}
+  #view-simulator .jr-q-panelhead{gap:8px}
+  #view-simulator .jr-q-panelhead>svg{width:24px;height:24px}
+  #view-simulator .jr-q-panelhead h2{font-size:18px}
+  #view-simulator .jr-q-panelhead p{font-size:13px}
+  #view-simulator .jr-q-choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #view-simulator .jr-q-choice{grid-template-columns:minmax(0,1fr);gap:6px;min-height:104px;align-content:start;align-items:start;padding:10px;border-radius:10px;transform:none}
+  #view-simulator .jr-q-choice>svg{width:23px;height:23px}
+  #view-simulator .jr-q-choice b{font-size:13px;padding-right:0;margin-bottom:4px}
+  #view-simulator .jr-q-choice small{font-size:12px;line-height:1.35}
+  #view-simulator .jr-q-two{grid-template-columns:minmax(0,1fr);gap:12px}
+  #view-simulator .jr-q-field input,#view-simulator .jr-q-field textarea{font-size:16px;min-height:44px}
+  #view-simulator .jr-q-controls{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+  #view-simulator .jr-q-btn{min-height:44px;padding:10px;line-height:1.25}
+  #view-simulator .jr-q-pdfbadge{font-size:11px;padding:6px}
+  #view-simulator .jr-q-toolbar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;padding:5px}
+  #view-simulator .jr-q-toolgroup{gap:3px;font-size:11px;min-width:0}
+  #view-simulator .jr-q-toolgroup:nth-child(2){padding-inline:2px}
+  #view-simulator .jr-q-tool{min-width:38px;min-height:40px;padding:6px}
+  #view-simulator .jr-q-paper-scroll{min-height:0;max-height:min(430px,60vh);padding:6px}
+  #view-simulator .jr-q-preview-note{font-size:12px}
+}
+@container (max-width:350px){
+  #view-simulator .jr-q-panel{padding:10px}
+  #view-simulator .jr-q-step{font-size:10px}
+  #view-simulator .jr-q-toolbar{justify-content:center}
+  #view-simulator .jr-q-hero-art{height:85px}
+}
+@media(max-width:600px){
+  body.jr-reference-root:has(#view-simulator.active) .jr-main-content{padding:10px!important}
+}

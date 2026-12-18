@@ -49,7 +49,7 @@ jrStudioContact=function(){
    a.style.background=on?"#a1ead5":"";a.style.color=on?"#112f30":"";a.style.borderColor=on?"#a1ead5":"";
   });
   lead.textContent=mode==="quote"
-   ?"Descreva o projeto e o resultado esperado. Eu avalio o pedido e, fazendo sentido, conversamos em um alinhamento gratuito de 30 minutos para definir escopo, prazo e investimento. O simulador é reservado a potenciais clientes e liberado somente após essa avaliação."
+   ?"Descreva o projeto e o resultado esperado. Eu avalio o pedido e entro em contato para definir escopo, prazo e investimento. O simulador é reservado a potenciais clientes e liberado somente após essa avaliação."
    :"Conte o desafio ou a oportunidade. Respondo pelo e-mail informado; se preferir, fale comigo pelo LinkedIn.";
   submit.innerHTML=ico("send")+(mode==="quote"?" Solicitar orçamento":" Enviar mensagem");
  }

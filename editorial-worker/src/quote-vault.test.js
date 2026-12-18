@@ -242,7 +242,8 @@ test("issue: 48h exact, only hash stored, invite e-mail on request", async () =>
   assert.equal(mail.to, "cliente@example.com");
   assert.ok(mail.body.includes(ctx.issued.link));
   assert.ok(mail.body.includes("48 horas"));
-  assert.ok(mail.body.includes("30 minutos"));
+  assert.ok(mail.body.includes("alinhar escopo, investimento e prazo"));
+  assert.ok(!mail.body.includes("30 minutos"));
 });
 
 test("open/verify proof of possession, session gate, submit + e-mails", async () => {

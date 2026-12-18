@@ -366,7 +366,7 @@
     }
 
     if (step === 3) {
-      host.append(el("p", "Conte com suas palavras, sem precisar saber nada de tecnologia: o que você quer resolver, para quem é e como funciona hoje. Quanto mais claro, melhor a estimativa — e a conversa gratuita de 30 minutos depois do envio serve para refinar tudo."));
+      host.append(el("p", "Conte com suas palavras, sem precisar saber nada de tecnologia: o que você quer resolver, para quem é e como funciona hoje. Quanto mais claro, melhor a estimativa — e as informações serão avaliadas para refinar o escopo."));
       const t = el("textarea");
       t.rows = 6; t.maxLength = 1500; t.value = brief;
       t.placeholder = "Ex.: Tenho uma loja e perco muito tempo respondendo pedidos no WhatsApp. Queria um jeito de organizar os pedidos e avisar o cliente quando estiver pronto…";
@@ -398,7 +398,7 @@
     }
 
     if (step === 4) {
-      host.append(el("p", "Confira o investimento estimado ao lado. Ao enviar, você não assume compromisso nenhum: entro em contato para a conversa gratuita de 30 minutos e só então fechamos valor e prazo corretos."));
+      host.append(el("p", "Confira o investimento estimado ao lado. Ao enviar, você não assume compromisso nenhum: entrarei em contato após a avaliação para definir escopo, valor e prazo."));
       if (lastEstimate) {
         const box = el("div", undefined, "group");
         box.append(el("h3", "Resumo do seu pedido"));
@@ -428,7 +428,7 @@
     box.append(el("p", reference
       ? `Sua solicitação foi registrada com a referência ${reference}.`
       : "Sua solicitação foi registrada."));
-    box.append(el("p", "O próximo passo é a nossa conversa gratuita de 30 minutos para entender sua ideia e fechar valor e prazo corretos. Entrarei em contato pelo e-mail do convite."));
+    box.append(el("p", "O próximo passo é a avaliação do projeto e o alinhamento da proposta. Entrarei em contato pelo e-mail do convite."));
     if (lastEstimate) {
       box.append(el("p", `Investimento estimado: ${money(lastEstimate.total)} · ${lastEstimate.hours}h · ${lastEstimate.days} dias úteis.`));
     }
@@ -694,7 +694,7 @@
     const note = el("div", undefined, "print-note");
     note.append(el("p",
       "Aviso: isto é uma estimativa inicial, feita a partir das suas escolhas no simulador — não é uma proposta definitiva nem um compromisso de nenhuma das partes. "
-      + "O valor e o prazo corretos são definidos depois da conversa gratuita de alinhamento de 30 minutos, em que entendemos sua ideia em detalhes. "
+      + "O valor e o prazo finais serão definidos após a avaliação e o alinhamento do escopo. "
       + (submitted
         ? "Sua solicitação já foi enviada; entrarei em contato pelo e-mail do convite para agendar essa conversa."
         : "Para seguir, envie a solicitação pelo simulador e agendaremos essa conversa.")));

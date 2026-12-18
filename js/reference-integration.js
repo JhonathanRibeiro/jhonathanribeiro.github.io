@@ -21,7 +21,7 @@ function jrSetQuoteRequestMode(on){
   if(quoteRequestMode){
     const title=document.createElement("p");title.className="font-bold";title.textContent="Solicitação de orçamento";
     const text=document.createElement("p");text.className="mt-1";
-    text.textContent="Descreva sua necessidade abaixo. Vou avaliar o pedido e, fazendo sentido, conversamos em um alinhamento gratuito de 30 minutos, sem compromisso. O acesso ao simulador não é automático: ele é liberado somente após essa avaliação.";
+    text.textContent="Descreva sua necessidade abaixo. Vou avaliar o pedido e entrar em contato para alinhar escopo, prazo e investimento. O acesso ao simulador não é automático: ele é liberado somente após essa avaliação.";
     const direct=document.createElement("button");direct.type="button";direct.className="text-blue-500 underline mt-2 text-xs";
     direct.textContent="Enviar contato direto em vez disso";direct.onclick=()=>jrSetQuoteRequestMode(false);
     box.append(title,text,direct);
@@ -60,7 +60,7 @@ async function initContact(){if(contactInitialized||contactBusy)return;contactIn
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));if(gen!==contactGeneration)return;
  const host=contactEl("contact-challenge");if(!host.isConnected||!host.getClientRects().length){contactInitialized=false;setContactStatus("Abra a etapa de envio para iniciar a verificação.",true);return;}
  host.replaceChildren();setContactStatus("Verificação em andamento. Você pode refazê-la sem perder os dados.",true);
- contactWidget=ts.render(host,{sitekey:cfg.siteKey,action:"portfolio_contact",theme:"auto",language:"pt-br",appearance:"always",retry:"auto","refresh-expired":"auto",callback:()=>contactVerificationReady(gen),"expired-callback":()=>{contactVerificationFailed(gen,"Verificação expirada. Aguarde a renovação ou refaça a verificação.");if(gen===contactGeneration&&!contactBusy)watchContactChallenge(gen);},"timeout-callback":()=>{contactVerificationFailed(gen,"A verificação excedeu o tempo limite. Tente novamente.");if(gen===contactGeneration&&!contactBusy)watchContactChallenge(gen);},"error-callback":(code)=>{contactVerificationFailed(gen,"Não foi possível concluir a verificação"+(code?" (código "+String(code)+")":"")+". Tente novamente.");if(gen===contactGeneration&&!contactBusy&&!contactWatch)watchContactChallenge(gen);},"unsupported-callback":()=>{if(gen!==contactGeneration)return;stopContactWatch();contactVerificationFailed(gen,"Este navegador não conseguiu realizar a verificação. Tente outro navegador.");}});
+ contactWidget=ts.render(host,{sitekey:cfg.siteKey,action:"portfolio_contact",theme:"auto",language:"pt-br",size:contactTarget==="quote"&&(host.clientWidth<310||matchMedia("(max-width: 420px)").matches)?"compact":"normal",appearance:"always",retry:"auto","refresh-expired":"auto",callback:()=>contactVerificationReady(gen),"expired-callback":()=>{contactVerificationFailed(gen,"Verificação expirada. Aguarde a renovação ou refaça a verificação.");if(gen===contactGeneration&&!contactBusy)watchContactChallenge(gen);},"timeout-callback":()=>{contactVerificationFailed(gen,"A verificação excedeu o tempo limite. Tente novamente.");if(gen===contactGeneration&&!contactBusy)watchContactChallenge(gen);},"error-callback":(code)=>{contactVerificationFailed(gen,"Não foi possível concluir a verificação"+(code?" (código "+String(code)+")":"")+". Tente novamente.");if(gen===contactGeneration&&!contactBusy&&!contactWatch)watchContactChallenge(gen);},"unsupported-callback":()=>{if(gen!==contactGeneration)return;stopContactWatch();contactVerificationFailed(gen,"Este navegador não conseguiu realizar a verificação. Tente outro navegador.");}});
  if(!contactTokenReady)watchContactChallenge(gen);
  }catch(e){if(gen!==contactGeneration)return;contactInitialized=false;contactVerificationFailed(gen,e instanceof Error?e.message:"Não foi possível conectar ao serviço de contato.");}}
 async function handleDirectContactSubmit(e){
@@ -82,7 +82,7 @@ async function handleDirectContactSubmit(e){
     "Descrição da necessidade:",
     description,
     "",
-    "Solicito a avaliação do pedido e, se fizer sentido, um alinhamento gratuito de 30 minutos. Entendo que o acesso ao simulador não é automático e depende dessa avaliação."
+    "Solicito a avaliação do projeto para definição de escopo, prazo e investimento. Entendo que o acesso ao simulador não é automático e depende dessa avaliação."
   ].join("\n"):(phone?description+"\n\nTelefone/WhatsApp: "+phone:description);
   if(message.length>4000){setContactStatus("Reduza a descrição para que a solicitação completa caiba no envio.");return;}
   /* kind must stay "contact": the Worker answers 403 to kind:"quote" here. */
@@ -100,7 +100,7 @@ async function handleDirectContactSubmit(e){
     if(!r.ok||!data.ok)throw Error(typeof data.error==="string"?data.error:"Falha no envio (HTTP "+r.status+").");
     registered=true;const sentRef=payload.reference;
     status.textContent=isQuote
-      ?(data.mailSent?"Solicitação de orçamento enviada":"Solicitação de orçamento registrada; notificação por e-mail pendente")+" · "+sentRef+". Vou avaliar sua necessidade e entrar em contato para um alinhamento gratuito de 30 minutos, sem compromisso."
+      ?(data.mailSent?"Solicitação de orçamento enviada":"Solicitação de orçamento registrada; notificação por e-mail pendente")+" · "+sentRef+". Vou avaliar sua necessidade e entrar em contato para dar continuidade à solicitação."
       :(data.mailSent?"Solicitação enviada":"Solicitação registrada; e-mail pendente")+" · "+sentRef;
     showToast(safeText(status.textContent),data.mailSent?"success":"info");
     if(isQuote&&contactTarget==="quote"){
