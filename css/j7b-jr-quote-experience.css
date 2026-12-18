@@ -175,7 +175,7 @@ html.dark #view-simulator .jr-q{--q-edge:#4c4c4c;--q-panel:rgba(27,27,27,.92);--
 #view-simulator .jr-q-submit-slot #jr-intake-contact-submit{width:100%;justify-content:center;white-space:normal;min-height:44px}
 #view-simulator .jr-q-submit-slot #jr-intake-contact-challenge{min-width:0;max-width:100%}
 #view-simulator .jr-q-paper-scroll{overscroll-behavior-x:contain}
-@container (max-width:1020px){
+@container (max-width:840px){
   #view-simulator .jr-q-grid{grid-template-columns:minmax(0,1fr)}
   #view-simulator .jr-q-hero{min-height:0;padding:10px 4px;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);overflow:hidden}
   #view-simulator .jr-q-hero-art{height:auto;max-height:165px}
