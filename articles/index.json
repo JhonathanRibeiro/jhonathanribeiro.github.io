@@ -1,8 +1,71 @@
 {
   "format": "jr-articles-v1",
   "active": true,
-  "revision": "editorial-2026-12-17",
+  "revision": "editorial-2026-12-18",
   "items": [
+    {
+      "id": "agnest-ia-monitoramento-pragas-campo",
+      "slug": "agnest-ia-monitoramento-pragas-campo",
+      "file": "agnest-ia-monitoramento-pragas-campo.html",
+      "titulo": "IA para monitorar pragas: o que está em teste no campo",
+      "subtitulo": "O AgNest Day mostrou monitores de pragas com IA entre as soluções em desenvolvimento ou validação em Jaguariúna (SP).",
+      "resumo": "O AgNest Day mostrou monitores de pragas com IA entre as soluções em desenvolvimento ou validação em Jaguariúna (SP).",
+      "categoria": "Agronegócio",
+      "tags": [
+        "IA no agro",
+        "Monitoramento de pragas",
+        "Pesquisa aplicada"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/agnest-ia-monitoramento-pragas-campo-capa.svg",
+      "capa_alt": "Folhas estilizadas com um marcador de observação sobre uma lavoura",
+      "seo_titulo": "IA para monitorar pragas: o que está em teste no campo",
+      "seo_descricao": "O AgNest Day mostrou monitores de pragas com IA entre as soluções em desenvolvimento ou validação em Jaguariúna (SP).",
+      "publicado_em": "2026-12-18",
+      "atualizado_em": "2026-12-18"
+    },
+    {
+      "id": "ardian-trustview-pausa-incidente",
+      "slug": "ardian-trustview-pausa-incidente",
+      "file": "ardian-trustview-pausa-incidente.html",
+      "titulo": "Ardian confirma incidente e suspende acesso ao portal de investidores",
+      "subtitulo": "O Trustview ficou indisponível por precaução. Em 17 de dezembro, a empresa alertou para mensagens de impostores.",
+      "resumo": "O Trustview ficou indisponível por precaução. Em 17 de dezembro, a empresa alertou para mensagens de impostores.",
+      "categoria": "Cibersegurança",
+      "tags": [
+        "Segurança digital",
+        "Continuidade operacional",
+        "Mercado financeiro"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/ardian-trustview-pausa-incidente-capa.svg",
+      "capa_alt": "Portal de investidores estilizado com símbolo de pausa e escudo",
+      "seo_titulo": "Ardian confirma incidente e suspende acesso ao portal de investidores",
+      "seo_descricao": "O Trustview ficou indisponível por precaução. Em 17 de dezembro, a empresa alertou para mensagens de impostores.",
+      "publicado_em": "2026-12-18",
+      "atualizado_em": "2026-12-18"
+    },
+    {
+      "id": "hyundai-wia-robos-fabricas-validacao",
+      "slug": "hyundai-wia-robos-fabricas-validacao",
+      "file": "hyundai-wia-robos-fabricas-validacao.html",
+      "titulo": "Hyundai WIA testa robôs para tarefas de fábrica que mudam com o lote",
+      "subtitulo": "Parceria com a CarbonSix avalia tarefas com peças de formatos variados e trocas frequentes de produto.",
+      "resumo": "Parceria com a CarbonSix avalia tarefas com peças de formatos variados e trocas frequentes de produto.",
+      "categoria": "Ciência e tecnologia",
+      "tags": [
+        "Robótica",
+        "Indústria",
+        "Automação"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/hyundai-wia-robos-fabricas-validacao-capa.svg",
+      "capa_alt": "Braço robótico sobre uma esteira com peças de formatos variados",
+      "seo_titulo": "Hyundai WIA testa robôs para tarefas de fábrica que mudam com o lote",
+      "seo_descricao": "Parceria com a CarbonSix avalia tarefas com peças de formatos variados e trocas frequentes de produto.",
+      "publicado_em": "2026-12-18",
+      "atualizado_em": "2026-12-18"
+    },
     {
       "id": "dados-agricolas-europa-ia-no-campo",
       "slug": "dados-agricolas-europa-ia-no-campo",
