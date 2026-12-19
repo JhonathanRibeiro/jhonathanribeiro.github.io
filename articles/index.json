@@ -1,8 +1,71 @@
 {
   "format": "jr-articles-v1",
   "active": true,
-  "revision": "editorial-2026-12-18",
+  "revision": "editorial-2026-12-19",
   "items": [
+    {
+      "id": "semear-digital-ia-contagem-macas",
+      "slug": "semear-digital-ia-contagem-macas",
+      "file": "semear-digital-ia-contagem-macas.html",
+      "titulo": "IA no pomar: contar maçãs ajuda a planejar a colheita?",
+      "subtitulo": "Balanço do Semear Digital retoma um teste com erro de cerca de 2,5% na contagem de frutos. O número não mede o peso da safra.",
+      "resumo": "Balanço do Semear Digital retoma um teste com erro de cerca de 2,5% na contagem de frutos. O número não mede o peso da safra.",
+      "categoria": "Agronegócio",
+      "tags": [
+        "AgriculturaDigital",
+        "IAnoAgro",
+        "Fruticultura"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/semear-digital-ia-contagem-macas-capa.svg",
+      "capa_alt": "Ilustração de macieiras e frutos em um pomar",
+      "seo_titulo": "IA no pomar: contar maçãs ajuda a planejar a colheita?",
+      "seo_descricao": "Balanço do Semear Digital retoma um teste com erro de cerca de 2,5% na contagem de frutos. O número não mede o peso da safra.",
+      "publicado_em": "2026-12-19",
+      "atualizado_em": "2026-12-19"
+    },
+    {
+      "id": "solidaris-brabant-incidente-portal-mutualidade",
+      "slug": "solidaris-brabant-incidente-portal-mutualidade",
+      "file": "solidaris-brabant-incidente-portal-mutualidade.html",
+      "titulo": "Solidaris Brabant confirma roubo de dados de associados",
+      "subtitulo": "A mutualidade belga suspendeu canais digitais após detectar um incidente em 14 de dezembro. A extensão ainda é investigada.",
+      "resumo": "A mutualidade belga suspendeu canais digitais após detectar um incidente em 14 de dezembro. A extensão ainda é investigada.",
+      "categoria": "Cibersegurança",
+      "tags": [
+        "Cibersegurança",
+        "ProteçãoDeDados",
+        "SegurançaDigital"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/solidaris-brabant-incidente-portal-mutualidade-capa.svg",
+      "capa_alt": "Ilustração editorial de uma ficha de associado protegida por um escudo",
+      "seo_titulo": "Solidaris Brabant confirma roubo de dados de associados",
+      "seo_descricao": "A mutualidade belga suspendeu canais digitais após detectar um incidente em 14 de dezembro. A extensão ainda é investigada.",
+      "publicado_em": "2026-12-19",
+      "atualizado_em": "2026-12-19"
+    },
+    {
+      "id": "baterias-usadas-triagem-celulas-chalmers",
+      "slug": "baterias-usadas-triagem-celulas-chalmers",
+      "file": "baterias-usadas-triagem-celulas-chalmers.html",
+      "titulo": "Baterias usadas: um teste de três minutos avalia células individuais",
+      "subtitulo": "Estudo divulgado em 11 de dezembro avaliou 673 células. A medição rápida é promissora para triagem, mas ainda não foi validada em conjuntos completos.",
+      "resumo": "Estudo divulgado em 11 de dezembro avaliou 673 células. A medição rápida é promissora para triagem, mas ainda não foi validada em conjuntos completos.",
+      "categoria": "Ciência e tecnologia",
+      "tags": [
+        "Energia",
+        "Baterias",
+        "EconomiaCircular"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/baterias-usadas-triagem-celulas-chalmers-capa.svg",
+      "capa_alt": "Ilustração de três células de bateria com indicadores de capacidade diferentes",
+      "seo_titulo": "Baterias usadas: um teste de três minutos avalia células individuais",
+      "seo_descricao": "Estudo divulgado em 11 de dezembro avaliou 673 células. A medição rápida é promissora para triagem, mas ainda não foi validada em conjuntos completos.",
+      "publicado_em": "2026-12-19",
+      "atualizado_em": "2026-12-19"
+    },
     {
       "id": "agnest-ia-monitoramento-pragas-campo",
       "slug": "agnest-ia-monitoramento-pragas-campo",
