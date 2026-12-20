@@ -1,8 +1,71 @@
 {
   "format": "jr-articles-v1",
   "active": true,
-  "revision": "editorial-2026-12-19",
+  "revision": "editorial-2026-12-20",
   "items": [
+    {
+      "id": "ia-biochar-revisao-agricultura",
+      "slug": "ia-biochar-revisao-agricultura",
+      "file": "ia-biochar-revisao-agricultura.html",
+      "titulo": "IA e biocarvão: o que falta demonstrar no solo",
+      "subtitulo": "Revisão de 17 de dezembro reúne pesquisas sobre IA e biocarvão e aponta por que previsões de laboratório ainda precisam ser testadas em campo.",
+      "resumo": "Revisão de 17 de dezembro reúne pesquisas sobre IA e biocarvão e aponta por que previsões de laboratório ainda precisam ser testadas em campo.",
+      "categoria": "Agronegócio",
+      "tags": [
+        "IAnoAgro",
+        "Agricultura",
+        "Biocarvão"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/ia-biochar-revisao-agricultura-capa.svg",
+      "capa_alt": "Ilustração de uma planta sobre camadas de solo e biocarvão",
+      "seo_titulo": "IA e biocarvão: o que falta demonstrar no solo",
+      "seo_descricao": "Revisão de 17 de dezembro reúne pesquisas sobre IA e biocarvão e aponta por que previsões de laboratório ainda precisam ser testadas em campo.",
+      "publicado_em": "2026-12-20",
+      "atualizado_em": "2026-12-20"
+    },
+    {
+      "id": "mercor-incidente-projetos-pausados",
+      "slug": "mercor-incidente-projetos-pausados",
+      "file": "mercor-incidente-projetos-pausados.html",
+      "titulo": "Mercor relata incidente e pausa parte dos projetos para revisão",
+      "subtitulo": "No comunicado de 17 de dezembro, a empresa disse ter contido o incidente em 24 horas e suspendido temporariamente parte dos projetos.",
+      "resumo": "No comunicado de 17 de dezembro, a empresa disse ter contido o incidente em 24 horas e suspendido temporariamente parte dos projetos.",
+      "categoria": "Cibersegurança",
+      "tags": [
+        "Cibersegurança",
+        "ContinuidadeOperacional",
+        "GestãoDeRiscos"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/mercor-incidente-projetos-pausados-capa.svg",
+      "capa_alt": "Ilustração de uma pasta com escudo e símbolo de pausa",
+      "seo_titulo": "Mercor relata incidente e pausa parte dos projetos para revisão",
+      "seo_descricao": "No comunicado de 17 de dezembro, a empresa disse ter contido o incidente em 24 horas e suspendido temporariamente parte dos projetos.",
+      "publicado_em": "2026-12-20",
+      "atualizado_em": "2026-12-20"
+    },
+    {
+      "id": "lofar-sinal-radio-gj-725a",
+      "slug": "lofar-sinal-radio-gj-725a",
+      "file": "lofar-sinal-radio-gj-725a.html",
+      "titulo": "LOFAR detecta sinal de rádio perto da estrela GJ 725A",
+      "subtitulo": "O sinal veio da direção de uma estrela a cerca de 11,5 anos-luz. Ele pode ter origem estelar ou planetária, sem confirmar um novo planeta.",
+      "resumo": "O sinal veio da direção de uma estrela a cerca de 11,5 anos-luz. Ele pode ter origem estelar ou planetária, sem confirmar um novo planeta.",
+      "categoria": "Tecnologia espacial",
+      "tags": [
+        "Astronomia",
+        "Ciência",
+        "Exoplanetas"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/lofar-sinal-radio-gj-725a-capa.svg",
+      "capa_alt": "Ilustração conceitual de uma estrela anã vermelha, órbitas e ondas de rádio",
+      "seo_titulo": "LOFAR detecta sinal de rádio perto da estrela GJ 725A",
+      "seo_descricao": "O sinal veio da direção de uma estrela a cerca de 11,5 anos-luz. Ele pode ter origem estelar ou planetária, sem confirmar um novo planeta.",
+      "publicado_em": "2026-12-20",
+      "atualizado_em": "2026-12-20"
+    },
     {
       "id": "semear-digital-ia-contagem-macas",
       "slug": "semear-digital-ia-contagem-macas",
