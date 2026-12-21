@@ -1,8 +1,71 @@
 {
   "format": "jr-articles-v1",
   "active": true,
-  "revision": "editorial-2026-12-20",
+  "revision": "editorial-2026-12-21",
   "items": [
+    {
+      "id": "ia-agro-cna-cem-mil-cadastros",
+      "slug": "ia-agro-cna-cem-mil-cadastros",
+      "file": "ia-agro-cna-cem-mil-cadastros.html",
+      "titulo": "IA no agro: mais de 100 mil cadastros, e o que esse número mede",
+      "subtitulo": "A CNA divulgou o marco em 16 de dezembro. O dado mostra alcance, mas não mede uso recorrente, acerto das respostas ou produtividade.",
+      "resumo": "A CNA divulgou o marco em 16 de dezembro. O dado mostra alcance, mas não mede uso recorrente, acerto das respostas ou produtividade.",
+      "categoria": "Agronegócio",
+      "tags": [
+        "IAnoAgro",
+        "Agricultura digital",
+        "Adoção"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/ia-agro-cna-cem-mil-cadastros-capa.svg",
+      "capa_alt": "Ilustração editorial: 100 mil cadastros",
+      "seo_titulo": "IA no agro: mais de 100 mil cadastros, e o que esse número mede",
+      "seo_descricao": "A CNA divulgou o marco em 16 de dezembro. O dado mostra alcance, mas não mede uso recorrente, acerto das respostas ou produtividade.",
+      "publicado_em": "2026-12-21",
+      "atualizado_em": "2026-12-21"
+    },
+    {
+      "id": "galaxus-dados-ex-parceiro-seguro",
+      "slug": "galaxus-dados-ex-parceiro-seguro",
+      "file": "galaxus-dados-ex-parceiro-seguro.html",
+      "titulo": "Galaxus atribui vazamento a antiga parceira de seguros",
+      "subtitulo": "Varejista suíça identificou a seguradora Bolttech em 21 de dezembro. A dimensão do vazamento não está confirmada.",
+      "resumo": "Varejista suíça identificou a seguradora Bolttech em 21 de dezembro. A dimensão do vazamento não está confirmada.",
+      "categoria": "Cibersegurança",
+      "tags": [
+        "Cibersegurança",
+        "Privacidade",
+        "Terceiros"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/galaxus-dados-ex-parceiro-seguro-capa.svg",
+      "capa_alt": "Ilustração editorial: Dados de clientes",
+      "seo_titulo": "Galaxus atribui vazamento a antiga parceira de seguros",
+      "seo_descricao": "Varejista suíça identificou a seguradora Bolttech em 21 de dezembro. A dimensão do vazamento não está confirmada.",
+      "publicado_em": "2026-12-21",
+      "atualizado_em": "2026-12-21"
+    },
+    {
+      "id": "sensor-vestivel-rigidez-tecidos",
+      "slug": "sensor-vestivel-rigidez-tecidos",
+      "file": "sensor-vestivel-rigidez-tecidos.html",
+      "titulo": "Sensor na pele acompanha mudanças na rigidez dos tecidos",
+      "subtitulo": "Estudo publicado na Device testou um protótipo vestível que distingue mudanças no tecido; uso clínico ainda não foi demonstrado.",
+      "resumo": "Estudo publicado na Device testou um protótipo vestível que distingue mudanças no tecido; uso clínico ainda não foi demonstrado.",
+      "categoria": "Ciência e tecnologia",
+      "tags": [
+        "Pesquisa",
+        "Tecnologia vestível",
+        "Robótica"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/sensor-vestivel-rigidez-tecidos-capa.svg",
+      "capa_alt": "Ilustração editorial: Rigidez dos tecidos",
+      "seo_titulo": "Sensor na pele acompanha mudanças na rigidez dos tecidos",
+      "seo_descricao": "Estudo publicado na Device testou um protótipo vestível que distingue mudanças no tecido; uso clínico ainda não foi demonstrado.",
+      "publicado_em": "2026-12-21",
+      "atualizado_em": "2026-12-21"
+    },
     {
       "id": "ia-biochar-revisao-agricultura",
       "slug": "ia-biochar-revisao-agricultura",
