@@ -240,7 +240,7 @@
   <header id="jr-mobile-header" class="lg:hidden sticky top-0 z-40 glass-panel border-b px-4 py-3 flex items-center justify-between">
     <div class="flex items-center gap-3">
       <div class="shrink-0"><img data-jr-public-photo src="./assets/profile-cropped.svg" alt="Jhonathan Ribeiro" class="j7b-personal-photo j7b-personal-photo-mobile" width="42" height="42"></div>
-      <div class="min-w-0"><div data-jr-public-name class="j7b-personal-name j7b-mobile-personal-name">Jhonathan Ribeiro</div><p class="j7b-mobile-affiliation">J7B Software</p></div>
+      <div class="min-w-0"><div data-jr-public-name class="j7b-personal-name j7b-mobile-personal-name">Jhonathan Ribeiro</div></div>
     </div>
     <div class="flex items-center gap-2">
       <button onclick="toggleTheme()" aria-label="Alternar tema" class="p-2.5 rounded-xl glass-panel text-slate-600 dark:text-slate-300 hover:text-blue-500">
@@ -285,13 +285,6 @@
           <div class="j7b-personal-identity flex items-center gap-3.5">
             <div class="shrink-0"><img data-jr-public-photo src="./assets/profile-cropped.svg" alt="Jhonathan Ribeiro" class="j7b-personal-photo" width="56" height="56"></div>
             <div class="min-w-0"><h2 data-jr-public-name class="j7b-personal-name">Jhonathan Ribeiro</h2><p data-jr-profile="titulo" class="j7b-personal-role">Software &amp; AI Architect</p></div>
-          </div>
-          <div class="j7b-affiliated-brand">
-            <div class="j7b-typographic-lockup" aria-label="J7B Software">
-              <svg class="j7b-typographic-mark" viewBox="0 0 110 41" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="3.7" stroke-linecap="butt" stroke-linejoin="miter"><path d="M30 3V25C30 39 10 42 4 28"/><path d="M37 3H69L46 38"/><path d="M75 38V8L80 3H92C101 3 105 7 105 12C105 18 101 20.5 93 20.5H75M93 20.5C103 20.5 107 24.5 107 29.4C107 35 103 38 93 38H75"/></g></svg>
-              <span class="j7b-typographic-software">SOFTWARE</span>
-            </div>
-            <p class="j7b-brand-description">Engenharia de software</p>
           </div>
         </div>
 
@@ -441,12 +434,14 @@
               </div></div>
       
   </div>
-  <div class="jr-pipeline-stage" aria-label="Demonstração cinematográfica ilustrativa: processos empresariais se transformam em soluções digitais através da engenharia de software J7B">
+  <div class="jr-pipeline-stage" aria-label="Vídeo da 7B Software">
     <div class="jr-pipeline-stage-top"><span><i></i> SOLUÇÕES DIGITAIS EM MOVIMENTO</span></div>
-    <div class="jr-pipeline-visual j7b-video-visual" id="j7b-video-visual">
-      <video class="j7b-hero-video" id="j7b-hero-video" aria-hidden="true" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback width="1280" height="720" poster="./assets/j7b-cinematic/video-poster.webp">
-        <source src="./assets/j7b-cinematic/j7b-hero.mp4" type="video/mp4">
+    <div class="jr-pipeline-visual j7b-video-visual" id="j7b-video-visual" style="background:#18191b">
+      <a href="https://j7b.com.br/" target="_blank" rel="noopener noreferrer" aria-label="Visitar a 7B Software em nova aba" style="position:absolute;inset:0;display:block;z-index:1;pointer-events:auto;outline-offset:-4px">
+      <video class="j7b-hero-video" id="j7b-hero-video" aria-hidden="true" autoplay loop playsinline preload="auto" disablepictureinpicture disableremoteplayback width="1280" height="720" poster="./assets/j7b-cinematic/video-poster.webp?v=340dcd1">
+        <source src="./assets/j7b-cinematic/j7b-hero.mp4?v=340dcd1" type="video/mp4">
       </video>
+      </a>
       <button type="button" class="j7b-video-retry" id="j7b-video-retry" hidden>Reproduzir vídeo</button>
     </div>
     <div class="jr-stage-benefits" aria-label="Benefícios para empresas"><span><i data-lucide="check-circle-2"></i> Processos organizados</span><span><i data-lucide="check-circle-2"></i> Menos trabalho manual</span><span><i data-lucide="check-circle-2"></i> Redução de custos</span><span><i data-lucide="check-circle-2"></i> Melhores decisões</span></div>
@@ -1129,7 +1124,7 @@ bi:{tag:"Dados",title:"Business Intelligence",desc:"Informações para decisões
   </script>
 <script src="./js/reference-integration.js?v=29"></script><script src="./js/jr-quote-experience.js?v=8"></script>
 <script src="./js/software-diorama.js?v=2"></script><script src="./js/reference-public-ui.js?v=7"></script><script src="./js/reference-profile.js?v=5"></script><script src="./js/jr-page-schema.js?v=6"></script><script src="./js/jr-public-content.js?v=11"></script>
-<script src="./js/jr-cinematic.js?v=2" defer></script><script src="./js/j7b-video-film.js?v=3" defer></script>
+<script src="./js/jr-cinematic.js?v=2" defer></script><script src="./js/j7b-video-film.js?v=4" defer></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
 <script defer src="./js/jr-academic.js?v=5"></script>
 <script defer src="./js/jr-about-top5-v11.js"></script>
