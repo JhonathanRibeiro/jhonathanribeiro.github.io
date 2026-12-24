@@ -1,8 +1,71 @@
 {
   "format": "jr-articles-v1",
   "active": true,
-  "revision": "editorial-2026-12-21",
+  "revision": "editorial-2026-12-24",
   "items": [
+    {
+      "id": "coreia-sul-investimento-ia-agro-2027",
+      "slug": "coreia-sul-investimento-ia-agro-2027",
+      "file": "coreia-sul-investimento-ia-agro-2027.html",
+      "titulo": "Coreia do Sul reforça pesquisa em inteligência artificial para o agro em 2027",
+      "subtitulo": "Agência sul-coreana anunciou orçamento de 221,1 bilhões de wons para pesquisa agroalimentar, incluindo 16,5 bilhões para cinco novos projetos.",
+      "resumo": "Agência sul-coreana anunciou orçamento de 221,1 bilhões de wons para pesquisa agroalimentar, incluindo 16,5 bilhões para cinco novos projetos.",
+      "categoria": "Agronegócio",
+      "tags": [
+        "Agronegócio",
+        "Inteligência artificial",
+        "Pesquisa"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/coreia-sul-investimento-ia-agro-2027-capa.svg",
+      "capa_alt": "Ilustração editorial: Paisagem agrícola estilizada e símbolo de investimento em pesquisa",
+      "seo_titulo": "Coreia do Sul reforça pesquisa em inteligência artificial para o agro em 2027",
+      "seo_descricao": "Agência sul-coreana anunciou orçamento de 221,1 bilhões de wons para pesquisa agroalimentar, incluindo 16,5 bilhões para cinco novos projetos.",
+      "publicado_em": "2026-12-24",
+      "atualizado_em": "2026-12-24"
+    },
+    {
+      "id": "axpo-incidente-dados-fornecimento-energia",
+      "slug": "axpo-incidente-dados-fornecimento-energia",
+      "file": "axpo-incidente-dados-fornecimento-energia.html",
+      "titulo": "Axpo confirma roubo de dados e informa que fornecimento de energia segue normal",
+      "subtitulo": "Atualização de 22 de dezembro distingue dados subtraídos de eventuais interrupções na rede elétrica; a empresa informa que usinas e redes permanecem operacionais.",
+      "resumo": "Atualização de 22 de dezembro distingue dados subtraídos de eventuais interrupções na rede elétrica; a empresa informa que usinas e redes permanecem operacionais.",
+      "categoria": "Cibersegurança",
+      "tags": [
+        "Cibersegurança",
+        "Energia",
+        "Proteção de dados"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/axpo-incidente-dados-fornecimento-energia-capa.svg",
+      "capa_alt": "Ilustração editorial: Torre de transmissão de energia e documento protegido por escudo",
+      "seo_titulo": "Axpo confirma roubo de dados e informa que fornecimento de energia segue normal",
+      "seo_descricao": "Atualização de 22 de dezembro distingue dados subtraídos de eventuais interrupções na rede elétrica; a empresa informa que usinas e redes permanecem operacionais.",
+      "publicado_em": "2026-12-24",
+      "atualizado_em": "2026-12-24"
+    },
+    {
+      "id": "nasa-roman-marco-coronografo",
+      "slug": "nasa-roman-marco-coronografo",
+      "file": "nasa-roman-marco-coronografo.html",
+      "titulo": "Telescópio Roman supera meta de redução do brilho de estrelas",
+      "subtitulo": "NASA anunciou em 22 de dezembro que o instrumento reduziu a luz de uma estrela por um fator superior a 10 milhões, durante testes em órbita.",
+      "resumo": "NASA anunciou em 22 de dezembro que o instrumento reduziu a luz de uma estrela por um fator superior a 10 milhões, durante testes em órbita.",
+      "categoria": "Espaço",
+      "tags": [
+        "Espaço",
+        "Astronomia",
+        "Ciência"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/nasa-roman-marco-coronografo-capa.svg",
+      "capa_alt": "Ilustração editorial: Ilustração abstrata de estrela brilhante e telescópio em órbita",
+      "seo_titulo": "Telescópio Roman supera meta de redução do brilho de estrelas",
+      "seo_descricao": "NASA anunciou em 22 de dezembro que o instrumento reduziu a luz de uma estrela por um fator superior a 10 milhões, durante testes em órbita.",
+      "publicado_em": "2026-12-24",
+      "atualizado_em": "2026-12-24"
+    },
     {
       "id": "ia-agro-cna-cem-mil-cadastros",
       "slug": "ia-agro-cna-cem-mil-cadastros",
