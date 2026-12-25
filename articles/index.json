@@ -1,8 +1,71 @@
 {
   "format": "jr-articles-v1",
   "active": true,
-  "revision": "editorial-2026-12-24",
+  "revision": "editorial-2026-12-25",
   "items": [
+    {
+      "id": "deere-aquisicao-inteligencia-agricola-orchard",
+      "slug": "deere-aquisicao-inteligencia-agricola-orchard",
+      "file": "deere-aquisicao-inteligencia-agricola-orchard.html",
+      "titulo": "Deere revela valor de aquisição de empresa de IA agrícola",
+      "subtitulo": "Relatório anual informa US$ 251 milhões, líquidos do caixa adquirido, por negócio fechado em novembro.",
+      "resumo": "Relatório anual informa US$ 251 milhões, líquidos do caixa adquirido, por negócio fechado em novembro.",
+      "categoria": "Agronegócio",
+      "tags": [
+        "Agronegócio",
+        "Inteligência Artificial",
+        "Mercado"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/deere-aquisicao-inteligencia-agricola-orchard-capa.svg",
+      "capa_alt": "Ilustração editorial: símbolo de pomar com documento financeiro",
+      "seo_titulo": "Deere revela valor de aquisição de empresa de IA agrícola",
+      "seo_descricao": "Relatório anual informa US$ 251 milhões, líquidos do caixa adquirido, por negócio fechado em novembro.",
+      "publicado_em": "2026-12-25",
+      "atualizado_em": "2026-12-25"
+    },
+    {
+      "id": "banco-central-neon-exposicao-chaves-pix",
+      "slug": "banco-central-neon-exposicao-chaves-pix",
+      "file": "banco-central-neon-exposicao-chaves-pix.html",
+      "titulo": "Banco Central relata exposição de dados cadastrais vinculados ao Pix",
+      "subtitulo": "Incidente na Neon envolve 471.843 chaves Pix; senhas, saldos e movimentações não foram expostos, segundo o BC.",
+      "resumo": "Incidente na Neon envolve 471.843 chaves Pix; senhas, saldos e movimentações não foram expostos, segundo o BC.",
+      "categoria": "Cibersegurança",
+      "tags": [
+        "Cibersegurança",
+        "Privacidade",
+        "Pix"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/banco-central-neon-exposicao-chaves-pix-capa.svg",
+      "capa_alt": "Ilustração editorial: documentos cadastrais e escudo de proteção",
+      "seo_titulo": "Banco Central relata exposição de dados cadastrais vinculados ao Pix",
+      "seo_descricao": "Incidente na Neon envolve 471.843 chaves Pix; senhas, saldos e movimentações não foram expostos, segundo o BC.",
+      "publicado_em": "2026-12-25",
+      "atualizado_em": "2026-12-25"
+    },
+    {
+      "id": "michigan-robotica-tato-objetos-delicados",
+      "slug": "michigan-robotica-tato-objetos-delicados",
+      "file": "michigan-robotica-tato-objetos-delicados.html",
+      "titulo": "Pesquisa aproxima robôs da delicadeza do tato humano",
+      "subtitulo": "Universidade de Michigan demonstra protótipo capaz de manipular objetos frágeis e ajustar a força de preensão.",
+      "resumo": "Universidade de Michigan demonstra protótipo capaz de manipular objetos frágeis e ajustar a força de preensão.",
+      "categoria": "Ciência e tecnologia",
+      "tags": [
+        "Robótica",
+        "Ciência",
+        "Tecnologia"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/michigan-robotica-tato-objetos-delicados-capa.svg",
+      "capa_alt": "Ilustração editorial: garra robótica segurando uma fruta delicada",
+      "seo_titulo": "Pesquisa aproxima robôs da delicadeza do tato humano",
+      "seo_descricao": "Universidade de Michigan demonstra protótipo capaz de manipular objetos frágeis e ajustar a força de preensão.",
+      "publicado_em": "2026-12-25",
+      "atualizado_em": "2026-12-25"
+    },
     {
       "id": "coreia-sul-investimento-ia-agro-2027",
       "slug": "coreia-sul-investimento-ia-agro-2027",
