@@ -1,8 +1,71 @@
 {
   "format": "jr-articles-v1",
   "active": true,
-  "revision": "editorial-2026-12-25",
+  "revision": "editorial-2026-12-26",
   "items": [
+    {
+      "id": "india-formacao-ia-agricultura-precisao",
+      "slug": "india-formacao-ia-agricultura-precisao",
+      "file": "india-formacao-ia-agricultura-precisao.html",
+      "titulo": "Índia reúne pesquisadores para avançar na agricultura de precisão",
+      "subtitulo": "Programa do ICAR-IARI encerrado em 21/12 reuniu 157 participantes de 24 estados e abordou inteligência artificial no campo.",
+      "resumo": "Programa do ICAR-IARI encerrado em 21/12 reuniu 157 participantes de 24 estados e abordou inteligência artificial no campo.",
+      "categoria": "Agronegócio",
+      "tags": [
+        "Agronegócio",
+        "Inteligência Artificial",
+        "Pesquisa"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/india-formacao-ia-agricultura-precisao-capa.svg",
+      "capa_alt": "Ilustração editorial: lavoura estilizada e grupo de pesquisadores",
+      "seo_titulo": "Índia reúne pesquisadores para avançar na agricultura de precisão",
+      "seo_descricao": "Programa do ICAR-IARI encerrado em 21/12 reuniu 157 participantes de 24 estados e abordou inteligência artificial no campo.",
+      "publicado_em": "2026-12-26",
+      "atualizado_em": "2026-12-26"
+    },
+    {
+      "id": "singapura-nhg-health-incidente-dados-administrativos",
+      "slug": "singapura-nhg-health-incidente-dados-administrativos",
+      "file": "singapura-nhg-health-incidente-dados-administrativos.html",
+      "titulo": "NHG Health investiga acesso indevido a dados de cerca de 1,1 milhão de pessoas",
+      "subtitulo": "Rede de saúde de Singapura informou incidente em sistema administrativo, distinto dos prontuários e sistemas financeiros.",
+      "resumo": "Rede de saúde de Singapura informou incidente em sistema administrativo, distinto dos prontuários e sistemas financeiros.",
+      "categoria": "Cibersegurança",
+      "tags": [
+        "Cibersegurança",
+        "Privacidade",
+        "Saúde"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/singapura-nhg-health-incidente-dados-administrativos-capa.svg",
+      "capa_alt": "Ilustração editorial: fichas administrativas e símbolo de saúde protegidos por escudo",
+      "seo_titulo": "NHG Health investiga acesso indevido a dados de cerca de 1,1 milhão de pessoas",
+      "seo_descricao": "Rede de saúde de Singapura informou incidente em sistema administrativo, distinto dos prontuários e sistemas financeiros.",
+      "publicado_em": "2026-12-26",
+      "atualizado_em": "2026-12-26"
+    },
+    {
+      "id": "toquio-display-ultrafino-pele-eletronica",
+      "slug": "toquio-display-ultrafino-pele-eletronica",
+      "file": "toquio-display-ultrafino-pele-eletronica.html",
+      "titulo": "Universidade de Tóquio demonstra tela ultrafina que acompanha a pele",
+      "subtitulo": "Protótipo de 5,9 micrômetros se adapta aos movimentos do corpo; testes de longa duração ainda são necessários.",
+      "resumo": "Protótipo de 5,9 micrômetros se adapta aos movimentos do corpo; testes de longa duração ainda são necessários.",
+      "categoria": "Ciência e tecnologia",
+      "tags": [
+        "Ciência",
+        "Tecnologia",
+        "Eletrônica"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/toquio-display-ultrafino-pele-eletronica-capa.svg",
+      "capa_alt": "Ilustração editorial: antebraço estilizado com pequenos elementos de uma tela flexível",
+      "seo_titulo": "Universidade de Tóquio demonstra tela ultrafina que acompanha a pele",
+      "seo_descricao": "Protótipo de 5,9 micrômetros se adapta aos movimentos do corpo; testes de longa duração ainda são necessários.",
+      "publicado_em": "2026-12-26",
+      "atualizado_em": "2026-12-26"
+    },
     {
       "id": "deere-aquisicao-inteligencia-agricola-orchard",
       "slug": "deere-aquisicao-inteligencia-agricola-orchard",
