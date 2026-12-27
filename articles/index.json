@@ -1,8 +1,71 @@
 {
   "format": "jr-articles-v1",
   "active": true,
-  "revision": "editorial-2026-12-26",
+  "revision": "editorial-2026-12-27",
   "items": [
+    {
+      "id": "eua-credito-agricultura-precisao-ia",
+      "slug": "eua-credito-agricultura-precisao-ia",
+      "file": "eua-credito-agricultura-precisao-ia.html",
+      "titulo": "EUA determinam expansão do crédito para agricultura de precisão",
+      "subtitulo": "Memorando presidencial de 23 de dezembro inclui tecnologias com inteligência artificial entre as prioridades de financiamento agrícola.",
+      "resumo": "Memorando presidencial de 23 de dezembro inclui tecnologias com inteligência artificial entre as prioridades de financiamento agrícola.",
+      "categoria": "Agronegócio",
+      "tags": [
+        "Agronegócio",
+        "Inteligência Artificial",
+        "Economia"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/eua-credito-agricultura-precisao-ia-capa.svg",
+      "capa_alt": "Ilustração editorial: paisagem agrícola e símbolo de financiamento",
+      "seo_titulo": "EUA determinam expansão do crédito para agricultura de precisão",
+      "seo_descricao": "Memorando presidencial de 23 de dezembro inclui tecnologias com inteligência artificial entre as prioridades de financiamento agrícola.",
+      "publicado_em": "2026-12-27",
+      "atualizado_em": "2026-12-27"
+    },
+    {
+      "id": "springer-nature-incidente-acesso-ciencia",
+      "slug": "springer-nature-incidente-acesso-ciencia",
+      "file": "springer-nature-incidente-acesso-ciencia.html",
+      "titulo": "Springer Nature suspende sistemas após incidente de cibersegurança",
+      "subtitulo": "Editora investiga o caso comunicado em 25/12; bibliotecas e pesquisadores enfrentaram dificuldades para acessar artigos e submeter trabalhos.",
+      "resumo": "Editora investiga o caso comunicado em 25/12; bibliotecas e pesquisadores enfrentaram dificuldades para acessar artigos e submeter trabalhos.",
+      "categoria": "Cibersegurança",
+      "tags": [
+        "Cibersegurança",
+        "Ciência",
+        "Continuidade"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/springer-nature-incidente-acesso-ciencia-capa.svg",
+      "capa_alt": "Ilustração editorial: livros digitais e escudo sobre uma biblioteca",
+      "seo_titulo": "Springer Nature suspende sistemas após incidente de cibersegurança",
+      "seo_descricao": "Editora investiga o caso comunicado em 25/12; bibliotecas e pesquisadores enfrentaram dificuldades para acessar artigos e submeter trabalhos.",
+      "publicado_em": "2026-12-27",
+      "atualizado_em": "2026-12-27"
+    },
+    {
+      "id": "hubble-atmosfera-planeta-ds-tucanae",
+      "slug": "hubble-atmosfera-planeta-ds-tucanae",
+      "file": "hubble-atmosfera-planeta-ds-tucanae.html",
+      "titulo": "Hubble encontra evidência de estrela capturando a atmosfera de um planeta",
+      "subtitulo": "Pesquisa divulgada em 24/12 indica que o campo magnético estelar redireciona hidrogênio que escapa de um exoplaneta jovem.",
+      "resumo": "Pesquisa divulgada em 24/12 indica que o campo magnético estelar redireciona hidrogênio que escapa de um exoplaneta jovem.",
+      "categoria": "Tecnologia espacial",
+      "tags": [
+        "Espaço",
+        "Ciência",
+        "Astronomia"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/hubble-atmosfera-planeta-ds-tucanae-capa.svg",
+      "capa_alt": "Ilustração editorial: estrela e exoplaneta com fluxo de gás estilizado, sem escala",
+      "seo_titulo": "Hubble encontra evidência de estrela capturando a atmosfera de um planeta",
+      "seo_descricao": "Pesquisa divulgada em 24/12 indica que o campo magnético estelar redireciona hidrogênio que escapa de um exoplaneta jovem.",
+      "publicado_em": "2026-12-27",
+      "atualizado_em": "2026-12-27"
+    },
     {
       "id": "india-formacao-ia-agricultura-precisao",
       "slug": "india-formacao-ia-agricultura-precisao",
