@@ -1,8 +1,71 @@
 {
   "format": "jr-articles-v1",
   "active": true,
-  "revision": "editorial-2026-12-27",
+  "revision": "editorial-2026-12-28",
   "items": [
+    {
+      "id": "cadoma-aporte-ia-piscicultura",
+      "slug": "cadoma-aporte-ia-piscicultura",
+      "file": "cadoma-aporte-ia-piscicultura.html",
+      "titulo": "Agtech brasileira de IA na piscicultura recebe aporte de R$ 1 milhão",
+      "subtitulo": "Investimento da Rural Ventures anunciado em 22 de dezembro reforça a presença da tecnologia digital na criação de peixes.",
+      "resumo": "Investimento da Rural Ventures anunciado em 22 de dezembro reforça a presença da tecnologia digital na criação de peixes.",
+      "categoria": "Agronegócio",
+      "tags": [
+        "Agronegócio",
+        "Inteligência Artificial",
+        "Aquicultura"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/cadoma-aporte-ia-piscicultura-capa.svg",
+      "capa_alt": "Ilustração editorial: peixes em um tanque estilizado e símbolo de investimento",
+      "seo_titulo": "Agtech brasileira de IA na piscicultura recebe aporte de R$ 1 milhão",
+      "seo_descricao": "Investimento da Rural Ventures anunciado em 22 de dezembro reforça a presença da tecnologia digital na criação de peixes.",
+      "publicado_em": "2026-12-28",
+      "atualizado_em": "2026-12-28"
+    },
+    {
+      "id": "blackboard-restauracao-plataforma-ensino-incidente",
+      "slug": "blackboard-restauracao-plataforma-ensino-incidente",
+      "file": "blackboard-restauracao-plataforma-ensino-incidente.html",
+      "titulo": "Blackboard inicia recuperação de plataforma após incidente de segurança",
+      "subtitulo": "Serviço de ensino digital foi suspenso globalmente em 26/12; em 27/12, a empresa anunciou o início da restauração.",
+      "resumo": "Serviço de ensino digital foi suspenso globalmente em 26/12; em 27/12, a empresa anunciou o início da restauração.",
+      "categoria": "Cibersegurança",
+      "tags": [
+        "Cibersegurança",
+        "Educação",
+        "Continuidade"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/blackboard-restauracao-plataforma-ensino-incidente-capa.svg",
+      "capa_alt": "Ilustração editorial: livro aberto e tela de ensino digital com escudo",
+      "seo_titulo": "Blackboard inicia recuperação de plataforma após incidente de segurança",
+      "seo_descricao": "Serviço de ensino digital foi suspenso globalmente em 26/12; em 27/12, a empresa anunciou o início da restauração.",
+      "publicado_em": "2026-12-28",
+      "atualizado_em": "2026-12-28"
+    },
+    {
+      "id": "perovskita-modulos-solares-eficiencia-escala",
+      "slug": "perovskita-modulos-solares-eficiencia-escala",
+      "file": "perovskita-modulos-solares-eficiencia-escala.html",
+      "titulo": "Pesquisa chinesa reduz perda de eficiência na ampliação de células solares",
+      "subtitulo": "Estudo publicado em 23/12 obteve 21,51% de eficiência em módulo experimental de perovskita de 10,2 cm².",
+      "resumo": "Estudo publicado em 23/12 obteve 21,51% de eficiência em módulo experimental de perovskita de 10,2 cm².",
+      "categoria": "Ciência e tecnologia",
+      "tags": [
+        "Ciência",
+        "Energia Solar",
+        "Pesquisa"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/perovskita-modulos-solares-eficiencia-escala-capa.svg",
+      "capa_alt": "Ilustração editorial: módulo fotovoltaico estilizado sob o sol",
+      "seo_titulo": "Pesquisa chinesa reduz perda de eficiência na ampliação de células solares",
+      "seo_descricao": "Estudo publicado em 23/12 obteve 21,51% de eficiência em módulo experimental de perovskita de 10,2 cm².",
+      "publicado_em": "2026-12-28",
+      "atualizado_em": "2026-12-28"
+    },
     {
       "id": "eua-credito-agricultura-precisao-ia",
       "slug": "eua-credito-agricultura-precisao-ia",
