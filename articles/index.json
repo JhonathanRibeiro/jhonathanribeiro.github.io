@@ -1,8 +1,71 @@
 {
   "format": "jr-articles-v1",
   "active": true,
-  "revision": "editorial-2026-12-28",
+  "revision": "editorial-2026-12-29",
   "items": [
+    {
+      "id": "icrisat-centros-ia-agricultura-regioes-secas",
+      "slug": "icrisat-centros-ia-agricultura-regioes-secas",
+      "file": "icrisat-centros-ia-agricultura-regioes-secas.html",
+      "titulo": "ICRISAT inaugura centros de pesquisa em IA e agricultura para regiões secas",
+      "subtitulo": "Iniciativa lançada em 18 de dezembro na Índia une pesquisa agrícola e inovação digital, com foco em produtores da Ásia e da África.",
+      "resumo": "Iniciativa lançada em 18 de dezembro na Índia une pesquisa agrícola e inovação digital, com foco em produtores da Ásia e da África.",
+      "categoria": "Agronegócio",
+      "tags": [
+        "Agronegócio",
+        "Inteligência Artificial",
+        "Pesquisa"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/icrisat-centros-ia-agricultura-regioes-secas-capa.svg",
+      "capa_alt": "Ilustração editorial: paisagem agrícola estilizada sob o sol com dois pontos de pesquisa",
+      "seo_titulo": "ICRISAT inaugura centros de pesquisa em IA e agricultura para regiões secas",
+      "seo_descricao": "Iniciativa lançada em 18 de dezembro na Índia une pesquisa agrícola e inovação digital, com foco em produtores da Ásia e da África.",
+      "publicado_em": "2026-12-29",
+      "atualizado_em": "2026-12-29"
+    },
+    {
+      "id": "bandhan-bank-incidente-continuidade-bancaria",
+      "slug": "bandhan-bank-incidente-continuidade-bancaria",
+      "file": "bandhan-bank-incidente-continuidade-bancaria.html",
+      "titulo": "Bandhan Bank informa incidente de segurança sem interrupção dos serviços",
+      "subtitulo": "Banco indiano comunicou o episódio em 28/12 e informou que sua avaliação inicial não indicava impacto operacional.",
+      "resumo": "Banco indiano comunicou o episódio em 28/12 e informou que sua avaliação inicial não indicava impacto operacional.",
+      "categoria": "Cibersegurança",
+      "tags": [
+        "Cibersegurança",
+        "Serviços financeiros",
+        "Continuidade"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/bandhan-bank-incidente-continuidade-bancaria-capa.svg",
+      "capa_alt": "Ilustração editorial: edifício bancário estilizado, escudo e sinal de continuidade",
+      "seo_titulo": "Bandhan Bank informa incidente de segurança sem interrupção dos serviços",
+      "seo_descricao": "Banco indiano comunicou o episódio em 28/12 e informou que sua avaliação inicial não indicava impacto operacional.",
+      "publicado_em": "2026-12-29",
+      "atualizado_em": "2026-12-29"
+    },
+    {
+      "id": "kaist-memoria-bacterias-intestinais-dna",
+      "slug": "kaist-memoria-bacterias-intestinais-dna",
+      "file": "kaist-memoria-bacterias-intestinais-dna.html",
+      "titulo": "Pesquisa registra histórico de mudanças do microbioma no DNA de bactérias",
+      "subtitulo": "Estudo publicado em 10/12 e divulgado pelo KAIST em 27 e 28/12 demonstrou o conceito em experimentos com camundongos.",
+      "resumo": "Estudo publicado em 10/12 e divulgado pelo KAIST em 27 e 28/12 demonstrou o conceito em experimentos com camundongos.",
+      "categoria": "Ciência e tecnologia",
+      "tags": [
+        "Ciência",
+        "Biotecnologia",
+        "Microbioma"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/kaist-memoria-bacterias-intestinais-dna-capa.svg",
+      "capa_alt": "Ilustração editorial: bactéria estilizada com linhas representando registro biológico ao longo do tempo",
+      "seo_titulo": "Pesquisa registra histórico de mudanças do microbioma no DNA de bactérias",
+      "seo_descricao": "Estudo publicado em 10/12 e divulgado pelo KAIST em 27 e 28/12 demonstrou o conceito em experimentos com camundongos.",
+      "publicado_em": "2026-12-29",
+      "atualizado_em": "2026-12-29"
+    },
     {
       "id": "cadoma-aporte-ia-piscicultura",
       "slug": "cadoma-aporte-ia-piscicultura",
