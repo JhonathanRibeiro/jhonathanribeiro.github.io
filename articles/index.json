@@ -1,8 +1,73 @@
 {
   "format": "jr-articles-v1",
   "active": true,
-  "revision": "editorial-2026-12-29",
+  "revision": "editorial-2026-12-30",
   "items": [
+    {
+      "id": "ia-cafe-estudo-limites-previsao-safra",
+      "slug": "ia-cafe-estudo-limites-previsao-safra",
+      "file": "ia-cafe-estudo-limites-previsao-safra.html",
+      "titulo": "IA no café: estudo mostra os limites das previsões de produtividade",
+      "subtitulo": "Pesquisa na Costa Rica compara estimativas de inteligência artificial com o histórico real da colheita.",
+      "resumo": "Pesquisa na Costa Rica compara estimativas de inteligência artificial com o histórico real da colheita.",
+      "categoria": "Agronegócio",
+      "tags": [
+        "Inteligência artificial",
+        "Agronegócio",
+        "Café",
+        "Pesquisa"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/ia-cafe-estudo-limites-previsao-safra-capa.svg",
+      "capa_alt": "Ilustração editorial: Ramo de café com folhas e frutos",
+      "seo_titulo": "IA no café: estudo mostra os limites das previsões de produtividade",
+      "seo_descricao": "Pesquisa na Costa Rica compara estimativas de inteligência artificial com o histórico real da colheita.",
+      "publicado_em": "2026-12-30",
+      "atualizado_em": "2026-12-30"
+    },
+    {
+      "id": "endowus-incidente-fornecedor-dados-clientes",
+      "slug": "endowus-incidente-fornecedor-dados-clientes",
+      "file": "endowus-incidente-fornecedor-dados-clientes.html",
+      "titulo": "Endowus confirma exposição de dados após incidente em fornecedor",
+      "subtitulo": "Plataforma de investimentos de Singapura informa que não encontrou sinais de acesso indevido às contas.",
+      "resumo": "Plataforma de investimentos de Singapura informa que não encontrou sinais de acesso indevido às contas.",
+      "categoria": "Cibersegurança",
+      "tags": [
+        "Cibersegurança",
+        "Fintech",
+        "Proteção de dados"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/endowus-incidente-fornecedor-dados-clientes-capa.svg",
+      "capa_alt": "Ilustração editorial: Pasta de documentos com símbolo de segurança",
+      "seo_titulo": "Endowus confirma exposição de dados após incidente em fornecedor",
+      "seo_descricao": "Plataforma de investimentos de Singapura informa que não encontrou sinais de acesso indevido às contas.",
+      "publicado_em": "2026-12-30",
+      "atualizado_em": "2026-12-30"
+    },
+    {
+      "id": "regensburg-luz-controle-spin-eletrons",
+      "slug": "regensburg-luz-controle-spin-eletrons",
+      "file": "regensburg-luz-controle-spin-eletrons.html",
+      "titulo": "Cientistas controlam a orientação magnética dos elétrons com luz",
+      "subtitulo": "Experimento da Universidade de Regensburg indica novos caminhos para o processamento de informação.",
+      "resumo": "Experimento da Universidade de Regensburg indica novos caminhos para o processamento de informação.",
+      "categoria": "Ciência e tecnologia",
+      "tags": [
+        "Ciência",
+        "Fotônica",
+        "Tecnologia",
+        "Pesquisa"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/regensburg-luz-controle-spin-eletrons-capa.svg",
+      "capa_alt": "Ilustração editorial: Ondas de luz e representação simbólica de elétrons",
+      "seo_titulo": "Cientistas controlam a orientação magnética dos elétrons com luz",
+      "seo_descricao": "Experimento da Universidade de Regensburg indica novos caminhos para o processamento de informação.",
+      "publicado_em": "2026-12-30",
+      "atualizado_em": "2026-12-30"
+    },
     {
       "id": "icrisat-centros-ia-agricultura-regioes-secas",
       "slug": "icrisat-centros-ia-agricultura-regioes-secas",
