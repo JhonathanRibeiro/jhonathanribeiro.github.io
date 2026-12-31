@@ -1,8 +1,74 @@
 {
   "format": "jr-articles-v1",
   "active": true,
-  "revision": "editorial-2026-12-30",
+  "revision": "editorial-2026-12-31",
   "items": [
+    {
+      "id": "faesp-senar-ia-capacitacao-pequenos-produtores",
+      "slug": "faesp-senar-ia-capacitacao-pequenos-produtores",
+      "file": "faesp-senar-ia-capacitacao-pequenos-produtores.html",
+      "titulo": "Inteligência artificial no campo: capacitação mira pequenos e médios produtores",
+      "subtitulo": "Ampliação da formação tecnológica no agro paulista evidencia a importância do acesso ao conhecimento digital.",
+      "resumo": "Ampliação da formação tecnológica no agro paulista evidencia a importância do acesso ao conhecimento digital.",
+      "categoria": "Agronegócio",
+      "tags": [
+        "Inteligência artificial",
+        "Agronegócio",
+        "Capacitação",
+        "São Paulo"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/faesp-senar-ia-capacitacao-pequenos-produtores-capa.svg",
+      "capa_alt": "Ilustração editorial: Livro aberto diante de uma paisagem agrícola",
+      "seo_titulo": "Inteligência artificial no campo: capacitação mira pequenos e médios produtores",
+      "seo_descricao": "Ampliação da formação tecnológica no agro paulista evidencia a importância do acesso ao conhecimento digital.",
+      "publicado_em": "2026-12-31",
+      "atualizado_em": "2026-12-31"
+    },
+    {
+      "id": "zoho-incidente-dados-cadastrais-faturamento",
+      "slug": "zoho-incidente-dados-cadastrais-faturamento",
+      "file": "zoho-incidente-dados-cadastrais-faturamento.html",
+      "titulo": "Zoho informa incidente envolvendo registros cadastrais e comerciais de clientes",
+      "subtitulo": "Comunicado de 30 de dezembro confirma cópia de informações; dados guardados nos aplicativos não foram afetados, segundo a empresa.",
+      "resumo": "Comunicado de 30 de dezembro confirma cópia de informações; dados guardados nos aplicativos não foram afetados, segundo a empresa.",
+      "categoria": "Cibersegurança",
+      "tags": [
+        "Cibersegurança",
+        "Proteção de dados",
+        "Zoho",
+        "Governança"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/zoho-incidente-dados-cadastrais-faturamento-capa.svg",
+      "capa_alt": "Ilustração editorial: Documentos comerciais protegidos por escudo",
+      "seo_titulo": "Zoho informa incidente envolvendo registros cadastrais e comerciais de clientes",
+      "seo_descricao": "Comunicado de 30 de dezembro confirma cópia de informações; dados guardados nos aplicativos não foram afetados, segundo a empresa.",
+      "publicado_em": "2026-12-31",
+      "atualizado_em": "2026-12-31"
+    },
+    {
+      "id": "ninjasat-atividade-solar-orbitas-satelites",
+      "slug": "ninjasat-atividade-solar-orbitas-satelites",
+      "file": "ninjasat-atividade-solar-orbitas-satelites.html",
+      "titulo": "Dados de um pequeno satélite ajudam a compreender o efeito do Sol sobre as órbitas",
+      "subtitulo": "Pesquisas japonesas publicadas em outubro de 2026 ganharam nova divulgação em dezembro e apontam potencial para monitorar o clima espacial.",
+      "resumo": "Pesquisas japonesas publicadas em outubro de 2026 ganharam nova divulgação em dezembro e apontam potencial para monitorar o clima espacial.",
+      "categoria": "Ciência e tecnologia",
+      "tags": [
+        "Tecnologia espacial",
+        "Satélites",
+        "Clima espacial",
+        "Pesquisa"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/ninjasat-atividade-solar-orbitas-satelites-capa.svg",
+      "capa_alt": "Ilustração editorial: Satélite simbólico em órbita da Terra, iluminado pelo Sol",
+      "seo_titulo": "Dados de um pequeno satélite ajudam a compreender o efeito do Sol sobre as órbitas",
+      "seo_descricao": "Pesquisas japonesas publicadas em outubro de 2026 ganharam nova divulgação em dezembro e apontam potencial para monitorar o clima espacial.",
+      "publicado_em": "2026-12-31",
+      "atualizado_em": "2026-12-31"
+    },
     {
       "id": "ia-cafe-estudo-limites-previsao-safra",
       "slug": "ia-cafe-estudo-limites-previsao-safra",
