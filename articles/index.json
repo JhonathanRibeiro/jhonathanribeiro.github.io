@@ -1,8 +1,74 @@
 {
   "format": "jr-articles-v1",
   "active": true,
-  "revision": "editorial-2026-12-31",
+  "revision": "editorial-2027-01-01",
   "items": [
+    {
+      "id": "ia-alerta-gafanhotos-pastagens-china",
+      "slug": "ia-alerta-gafanhotos-pastagens-china",
+      "file": "ia-alerta-gafanhotos-pastagens-china.html",
+      "titulo": "IA ajuda a identificar áreas de risco de surtos de gafanhotos em pastagens",
+      "subtitulo": "Estudos chineses analisam a capacidade de antecipar regiões de risco, com validação em campo de 2023.",
+      "resumo": "Estudos chineses analisam a capacidade de antecipar regiões de risco, com validação em campo de 2023.",
+      "categoria": "Agronegócio",
+      "tags": [
+        "Inteligência artificial",
+        "Agronegócio",
+        "Pesquisa",
+        "Sanidade vegetal"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/ia-alerta-gafanhotos-pastagens-china-capa.svg",
+      "capa_alt": "Ilustração editorial: Gafanhoto sobre vegetação estilizada",
+      "seo_titulo": "IA ajuda a identificar áreas de risco de surtos de gafanhotos em pastagens",
+      "seo_descricao": "Estudos chineses analisam a capacidade de antecipar regiões de risco, com validação em campo de 2023.",
+      "publicado_em": "2027-01-01",
+      "atualizado_em": "2027-01-01"
+    },
+    {
+      "id": "rs-group-incidente-cibernetico-recuperacao-vendas",
+      "slug": "rs-group-incidente-cibernetico-recuperacao-vendas",
+      "file": "rs-group-incidente-cibernetico-recuperacao-vendas.html",
+      "titulo": "RS Group retoma lojas digitais após incidente e alerta para impacto nas vendas",
+      "subtitulo": "Comunicado de 30 de dezembro prevê retomada gradual de outros serviços e possível impacto pontual de até £100 milhões na receita.",
+      "resumo": "Comunicado de 30 de dezembro prevê retomada gradual de outros serviços e possível impacto pontual de até £100 milhões na receita.",
+      "categoria": "Cibersegurança",
+      "tags": [
+        "Cibersegurança",
+        "Continuidade de negócios",
+        "Indústria",
+        "RS Group"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/rs-group-incidente-cibernetico-recuperacao-vendas-capa.svg",
+      "capa_alt": "Ilustração editorial: Centro de distribuição estilizado com escudo",
+      "seo_titulo": "RS Group retoma lojas digitais após incidente e alerta para impacto nas vendas",
+      "seo_descricao": "Comunicado de 30 de dezembro prevê retomada gradual de outros serviços e possível impacto pontual de até £100 milhões na receita.",
+      "publicado_em": "2027-01-01",
+      "atualizado_em": "2027-01-01"
+    },
+    {
+      "id": "baterias-estado-solido-estudo-capacidade-durabilidade",
+      "slug": "baterias-estado-solido-estudo-capacidade-durabilidade",
+      "file": "baterias-estado-solido-estudo-capacidade-durabilidade.html",
+      "titulo": "Estudo sul-coreano aponta avanço em capacidade e durabilidade de baterias de estado sólido",
+      "subtitulo": "Pesquisa publicada na Nature Energy em dezembro apresenta resultados de laboratório com potencial para armazenamento de energia.",
+      "resumo": "Pesquisa publicada na Nature Energy em dezembro apresenta resultados de laboratório com potencial para armazenamento de energia.",
+      "categoria": "Tecnologia",
+      "tags": [
+        "Energia",
+        "Baterias",
+        "Ciência",
+        "Indústria"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/baterias-estado-solido-estudo-capacidade-durabilidade-capa.svg",
+      "capa_alt": "Ilustração editorial: Bateria estilizada com símbolo de energia",
+      "seo_titulo": "Estudo sul-coreano aponta avanço em capacidade e durabilidade de baterias de estado sólido",
+      "seo_descricao": "Pesquisa publicada na Nature Energy em dezembro apresenta resultados de laboratório com potencial para armazenamento de energia.",
+      "publicado_em": "2027-01-01",
+      "atualizado_em": "2027-01-01"
+    },
     {
       "id": "faesp-senar-ia-capacitacao-pequenos-produtores",
       "slug": "faesp-senar-ia-capacitacao-pequenos-produtores",
