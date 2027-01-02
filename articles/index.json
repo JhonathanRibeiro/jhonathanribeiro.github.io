@@ -1,8 +1,74 @@
 {
   "format": "jr-articles-v1",
   "active": true,
-  "revision": "editorial-2027-01-01",
+  "revision": "editorial-2027-01-02",
   "items": [
+    {
+      "id": "ia-adubacao-verde-carbono-arroz",
+      "slug": "ia-adubacao-verde-carbono-arroz",
+      "file": "ia-adubacao-verde-carbono-arroz.html",
+      "titulo": "IA ajuda a avaliar a relação entre adubação verde e produtividade do arroz",
+      "subtitulo": "Síntese de 94 estudos aponta ganhos médios de produtividade e carbono no solo, com resultados que variam entre condições agrícolas.",
+      "resumo": "Síntese de 94 estudos aponta ganhos médios de produtividade e carbono no solo, com resultados que variam entre condições agrícolas.",
+      "categoria": "Agronegócio",
+      "tags": [
+        "Agronegócio",
+        "Inteligência artificial",
+        "Pesquisa",
+        "Sustentabilidade"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/ia-adubacao-verde-carbono-arroz-capa.svg",
+      "capa_alt": "Ilustração editorial: espigas estilizadas de arroz e camadas de solo",
+      "seo_titulo": "IA ajuda a avaliar a relação entre adubação verde e produtividade do arroz",
+      "seo_descricao": "Síntese de 94 estudos aponta ganhos médios de produtividade e carbono no solo, com resultados que variam entre condições agrícolas.",
+      "publicado_em": "2027-01-02",
+      "atualizado_em": "2027-01-02"
+    },
+    {
+      "id": "foxit-incidente-cibernetico-escopo-ampliado",
+      "slug": "foxit-incidente-cibernetico-escopo-ampliado",
+      "file": "foxit-incidente-cibernetico-escopo-ampliado.html",
+      "titulo": "Foxit amplia investigação de incidente cibernético e confirma serviços adicionais afetados",
+      "subtitulo": "Comunicado de 1º de janeiro estima que informações de configuração de cerca de 11 mil organizações podem ter sido acessadas.",
+      "resumo": "Comunicado de 1º de janeiro estima que informações de configuração de cerca de 11 mil organizações podem ter sido acessadas.",
+      "categoria": "Cibersegurança",
+      "tags": [
+        "Cibersegurança",
+        "Privacidade",
+        "Incidentes",
+        "Proteção de dados"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/foxit-incidente-cibernetico-escopo-ampliado-capa.svg",
+      "capa_alt": "Ilustração editorial: documentos protegidos por um escudo estilizado",
+      "seo_titulo": "Foxit amplia investigação de incidente cibernético e confirma serviços adicionais afetados",
+      "seo_descricao": "Comunicado de 1º de janeiro estima que informações de configuração de cerca de 11 mil organizações podem ter sido acessadas.",
+      "publicado_em": "2027-01-02",
+      "atualizado_em": "2027-01-02"
+    },
+    {
+      "id": "ultrassom-robotico-tireoide-validacao-clinica",
+      "slug": "ultrassom-robotico-tireoide-validacao-clinica",
+      "file": "ultrassom-robotico-tireoide-validacao-clinica.html",
+      "titulo": "Ultrassom robótico com IA conclui 91,7% dos exames de tireoide em estudo clínico",
+      "subtitulo": "Pesquisa realizada em dois hospitais chineses envolve 301 participantes e destaca potencial de padronização sob supervisão médica.",
+      "resumo": "Pesquisa realizada em dois hospitais chineses envolve 301 participantes e destaca potencial de padronização sob supervisão médica.",
+      "categoria": "Ciência e tecnologia",
+      "tags": [
+        "Saúde",
+        "Robótica",
+        "Inteligência artificial",
+        "Pesquisa"
+      ],
+      "leitura_min": 2,
+      "capa": "https://jhonathanribeiro.github.io/articles/media/ultrassom-robotico-tireoide-validacao-clinica-capa.svg",
+      "capa_alt": "Ilustração editorial: braço robótico estilizado próximo a monitor de ultrassom",
+      "seo_titulo": "Ultrassom robótico com IA conclui 91,7% dos exames de tireoide em estudo clínico",
+      "seo_descricao": "Pesquisa realizada em dois hospitais chineses envolve 301 participantes e destaca potencial de padronização sob supervisão médica.",
+      "publicado_em": "2027-01-02",
+      "atualizado_em": "2027-01-02"
+    },
     {
       "id": "ia-alerta-gafanhotos-pastagens-china",
       "slug": "ia-alerta-gafanhotos-pastagens-china",
